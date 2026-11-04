@@ -121,10 +121,11 @@
     /* ---- hero: dish showcase (morphing colour, spinning plates, drifting ingredients) ---- */
     const heroEl = document.getElementById('top');
     const dishes = [...heroEl.querySelectorAll('.h-title')];
-    const N = dishes.length, DUR = 5600;
+    const N = dishes.length, DUR = 4000;
     if (heroEl && N > 1) {
       const colours = ['c1', 'c2', 'c3'];
       let cur = 0, timer = 0, inView = true, switching = false, queued = null;
+      heroEl.style.setProperty('--dur', DUR + 'ms'); // the thin progress line at the bottom runs for exactly one slide
       const bar = document.getElementById('hbar'), strip = heroEl.querySelector('.h-thumbs');
       const all = (i) => heroEl.querySelectorAll(`[data-i="${i}"]`);
       const thumbs = [...heroEl.querySelectorAll('.th')];
@@ -144,7 +145,7 @@
         setTimeout(() => {
           all(from).forEach((e) => e.classList.remove('out')); switching = false;
           if (queued) { const q = queued; queued = null; go(q[0], q[1]); }
-        }, 1300);
+        }, 1050);
         schedule();
       }
       function schedule() {
