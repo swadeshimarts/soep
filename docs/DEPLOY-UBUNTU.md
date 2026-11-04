@@ -24,7 +24,7 @@ node -v   # must be >= 22.13
 ```bash
 sudo useradd --system --create-home --shell /usr/sbin/nologin menucard
 sudo mkdir -p /opt/digital-menu /var/lib/digital-menu
-sudo git clone https://github.com/vignaventure/digital-menu.git /opt/digital-menu
+sudo git clone https://github.com/falfoxbusiness/digital-menu.git /opt/digital-menu
 cd /opt/digital-menu && sudo npm ci --omit=dev
 sudo chown -R menucard:menucard /opt/digital-menu /var/lib/digital-menu
 ```

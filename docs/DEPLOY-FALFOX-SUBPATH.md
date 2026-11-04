@@ -30,7 +30,7 @@ Do this only if no other project on the server depends on an older Node.
 ```bash
 useradd --system --create-home --shell /usr/sbin/nologin digital-menu
 mkdir -p /opt/digital-menu /var/lib/digital-menu /etc/digital-menu
-git clone https://github.com/vignaventure/digital-menu.git /opt/digital-menu     # private repo: use a deploy key or token
+git clone https://github.com/falfoxbusiness/digital-menu.git /opt/digital-menu     # private repo: use a deploy key or token
 cd /opt/digital-menu && npm ci --omit=dev
 chown -R digital-menu:digital-menu /opt/digital-menu /var/lib/digital-menu
 ```

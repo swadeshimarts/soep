@@ -123,7 +123,7 @@ Gotchas:
 
 ```
 Project name:        digital-menu (digital menu card + QR, SaaS for restaurants)
-Repo:                https://github.com/vignaventure/digital-menu
+Repo:                https://github.com/falfoxbusiness/digital-menu
 Domain:              menu.vignadigital.com
 Local port:          3000
 Runtime / version:   Node >= 22.13 (use 24). Database: MongoDB Atlas
