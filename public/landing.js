@@ -125,7 +125,7 @@
     if (heroEl && N > 1) {
       const colours = ['c1', 'c2', 'c3'];
       let cur = 0, timer = 0, inView = true, switching = false, queued = null;
-      const bar = document.getElementById('hbar'), cnt = document.getElementById('hc-cur');
+      const bar = document.getElementById('hbar'), strip = heroEl.querySelector('.h-thumbs');
       const all = (i) => heroEl.querySelectorAll(`[data-i="${i}"]`);
       const thumbs = [...heroEl.querySelectorAll('.th')];
       function runBar() { if (!bar) return; bar.classList.remove('run'); void bar.offsetWidth; if (!reduce) bar.classList.add('run'); }
@@ -140,7 +140,7 @@
         all(n).forEach((e) => { e.classList.remove('out'); e.classList.add('on'); });
         colours.forEach((c) => heroEl.style.setProperty('--' + c, dishes[n].dataset[c]));
         thumbs.forEach((t, k) => { t.classList.toggle('on', k === n); t.setAttribute('aria-selected', k === n); });
-        if (cnt) cnt.textContent = String(n + 1).padStart(2, '0');
+        const on = thumbs[n]; if (strip && on) strip.scrollTo({ left: on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }); // keep the current dish in view in the thumbnail strip
         setTimeout(() => {
           all(from).forEach((e) => e.classList.remove('out')); switching = false;
           if (queued) { const q = queued; queued = null; go(q[0], q[1]); }
@@ -152,7 +152,6 @@
         if (reduce || !inView || document.hidden) return;
         timer = setTimeout(() => go(cur + 1, 1), DUR);
       }
-      heroEl.querySelectorAll('.hb').forEach((b) => b.addEventListener('click', () => go(cur + Number(b.dataset.dir), Number(b.dataset.dir))));
       thumbs.forEach((t, k) => t.addEventListener('click', () => go(k, k > cur ? 1 : -1)));
       addEventListener('keydown', (e) => {
         if (!inView || /input|textarea|select/i.test(e.target.tagName)) return;
