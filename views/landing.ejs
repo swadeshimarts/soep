@@ -76,7 +76,7 @@ const dishes = [
       <div class="h-title<%= i===0?' on':'' %>" data-i="<%= i %>" data-c1="<%= d.c1 %>" data-c2="<%= d.c2 %>" data-c3="<%= d.c3 %>" style="--n:<%= d.name.length %><%= d.name.length <= 3 ? ';--ls:.22em' : '' %>"><% [...d.name].forEach((ch,k) => { %><span class="l" style="--i:<%= k %>"><%= ch %></span><% }) %></div><% }) %>
     </div>
     <div class="h-plates"><% dishes.forEach((d,i) => { %>
-      <div class="h-plate<%= i===0?' on':'' %>" data-i="<%= i %>"><div class="plate-i"><div class="spin"><img decoding="async" src="/img/hero-<%= d.img %>.jpg" alt="" width="900" height="900"<%= i? ' loading="lazy"':'' %>></div></div></div><% }) %>
+      <div class="h-plate<%= i===0?' on':'' %>" data-i="<%= i %>"><div class="plate-i"><div class="spin"><% if (i < 2) { %><img decoding="async" src="/img/hero-<%= d.img %>.jpg" alt="" width="900" height="900"><% } else { %><img decoding="async" data-src="/img/hero-<%= d.img %>.jpg" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" alt="" width="900" height="900"><% } %></div></div></div><% }) %>
     </div>
     <div class="h-ings"><% dishes.forEach((d,i) => { %>
       <div class="h-ing<%= i===0?' on':'' %>" data-i="<%= i %>"><% d.ing.forEach((g,k) => { %>
@@ -98,7 +98,7 @@ const dishes = [
   </div>
 
   <div class="h-thumbs" role="tablist" aria-label="Choose a dish"><% dishes.forEach((d,i) => { %>
-    <button type="button" role="tab" class="th<%= i===0?' on':'' %>" data-go="<%= i %>" aria-label="<%= d.name.charAt(0)+d.name.slice(1).toLowerCase() %>" aria-selected="<%= i===0 %>"><img decoding="async" src="/img/<%= d.img %>.jpg" alt="" width="64" height="64"></button><% }) %>
+    <button type="button" role="tab" class="th<%= i===0?' on':'' %>" data-go="<%= i %>" aria-label="<%= d.name.charAt(0)+d.name.slice(1).toLowerCase() %>" aria-selected="<%= i===0 %>"><img decoding="async" src="/img/<%= d.img %>.jpg" alt="" width="64" height="64"<%- i > 5 ? ' loading="lazy"' : '' %>></button><% }) %>
   </div>
   <div class="h-bar" aria-hidden="true"><i id="hbar"></i></div>
 </section>

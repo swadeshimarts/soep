@@ -125,18 +125,28 @@
     if (heroEl && N > 1) {
       const colours = ['c1', 'c2', 'c3'];
       let cur = 0, timer = 0, inView = true, switching = false, queued = null;
+      // The plate rolls the full width of the screen: it travels to just past the edge, and turns exactly as much as a wheel of its size would on that distance.
+      const setRoll = () => {
+        const plate = heroEl.querySelector('.h-plate'), ps = plate ? plate.offsetWidth : 0; if (!ps) return;
+        const dist = innerWidth / 2 + ps / 2 + 140;
+        heroEl.style.setProperty('--roll-x', dist.toFixed(0) + 'px'); heroEl.style.setProperty('--roll-a', (dist / (ps / 2) * 180 / Math.PI).toFixed(0) + 'deg');
+      };
+      setRoll(); let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(setRoll, 150); });
       heroEl.style.setProperty('--dur', DUR + 'ms'); // the thin progress line at the bottom runs for exactly one slide
       const bar = document.getElementById('hbar'), strip = heroEl.querySelector('.h-thumbs');
       const all = (i) => heroEl.querySelectorAll(`[data-i="${i}"]`);
       const thumbs = [...heroEl.querySelectorAll('.th')];
       function runBar() { if (!bar) return; bar.classList.remove('run'); void bar.offsetWidth; if (!reduce) bar.classList.add('run'); }
+      // the big photos are fetched only when a dish is two steps away, so the page does not download all fourteen up front and a plate never rolls in empty
+      const warm = (i) => { const im = heroEl.querySelector(`.h-plate[data-i="${(i + N) % N}"] img`); if (im?.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } };
+      warm(2); warm(3);
       function go(n, dir) {
         n = (n + N) % N;
         if (switching) { queued = [n, dir]; return; }   // a click during a transition plays right after it
         if (n === cur) return;
         switching = true;
         heroEl.style.setProperty('--dir', dir);
-        const from = cur; cur = n;
+        const from = cur; cur = n; warm(n); warm(n + 1); warm(n + 2);
         all(from).forEach((e) => { e.classList.remove('on'); e.classList.add('out'); });
         all(n).forEach((e) => { e.classList.remove('out'); e.classList.add('on'); });
         colours.forEach((c) => heroEl.style.setProperty('--' + c, dishes[n].dataset[c]));
@@ -145,7 +155,7 @@
         setTimeout(() => {
           all(from).forEach((e) => e.classList.remove('out')); switching = false;
           if (queued) { const q = queued; queued = null; go(q[0], q[1]); }
-        }, 1050);
+        }, 1350);
         schedule();
       }
       function schedule() {
