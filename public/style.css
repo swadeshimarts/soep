@@ -45,6 +45,12 @@ svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-widt
 .side .logout { background: transparent; color: var(--side-ink); border: 1px solid var(--line); width: 100%; } .side .logout:hover { color: var(--brand-600); background: var(--brand-50); }
 main.main { padding: 28px 32px 56px; min-width: 0; max-width: 1280px; width: 100%; }
 .page-head { margin-bottom: 22px; } .page-head h1 { font-size: 26px; margin: 0; } .page-head p { margin: 2px 0 0; color: var(--muted); }
+main.main .page-head { position: relative; overflow: hidden; border-radius: 26px; padding: 28px 32px; color: #fff; box-shadow: 0 24px 50px -28px rgba(0,0,0,.45); }
+main.main .page-head::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-radial-gradient(circle at 88% 50%, transparent 0 70px, rgba(255,255,255,.14) 71px 72px); -webkit-mask-image: radial-gradient(circle at 88% 50%, #000 0, transparent 70%); mask-image: radial-gradient(circle at 88% 50%, #000 0, transparent 70%); }
+main.main .page-head::after { content: ''; position: absolute; right: -34px; top: 50%; translate: 0 -50%; width: 190px; height: 190px; border-radius: 50%; background: url(/img/hero-pizza.jpg) center / cover; box-shadow: 0 0 0 7px rgba(255,255,255,.94), 0 26px 44px -14px rgba(0,0,0,.5); pointer-events: none; }
+main.main .page-head > * { position: relative; z-index: 1; }
+main.main .page-head h1 { color: #fff; text-shadow: 0 6px 20px rgba(0,0,0,.22); } main.main .page-head p { color: rgba(255,255,255,.9); max-width: calc(100% - 170px); }
+@media (max-width: 860px) { main.main .page-head { padding: 22px 20px; border-radius: 20px; } main.main .page-head::after { display: none; } main.main .page-head p { max-width: none; } }
 @media (max-width: 860px) {
   .shell { grid-template-columns: 1fr; }
   .side { position: sticky; top: 0; z-index: 5; height: auto; flex-direction: row; align-items: center; padding: 10px 12px; gap: 8px; overflow-x: auto; }
@@ -60,6 +66,30 @@ main.main { padding: 28px 32px 56px; min-width: 0; max-width: 1280px; width: 100
 .auth .panel .fx { text-align: left; padding: 0; }
 @media (max-width: 860px) { .side .fx { display: none; } }
 .hide-wide .fx { padding-top: 22px; } @media (min-width: 861px) { .hide-wide { display: none; } }
+
+/* ---- the hero's colour gradient, shared by the login page and the dashboards ---- */
+@property --c1 { syntax: '<color>'; inherits: true; initial-value: #ff1844; }
+@property --c2 { syntax: '<color>'; inherits: true; initial-value: #ff6b81; }
+@property --c3 { syntax: '<color>'; inherits: true; initial-value: #8f0020; }
+@keyframes fxShift {
+  0%, 100% { --c1: #ff1844; --c2: #ff6b81; --c3: #8f0020; }
+  10% { --c1: #ff5a1f; --c2: #ffa066; --c3: #8f2c00; }
+  20% { --c1: #f0a10f; --c2: #ffd46e; --c3: #8a5200; }
+  30% { --c1: #b3202f; --c2: #f0566a; --c3: #4f0912; }
+  40% { --c1: #d6477a; --c2: #ff9fbd; --c3: #6e1a3d; }
+  50% { --c1: #8e2a6f; --c2: #e48bbf; --c3: #3f0f33; }
+  60% { --c1: #e2461f; --c2: #ff8a5c; --c3: #7a1c05; }
+  70% { --c1: #b45309; --c2: #f6a93b; --c3: #5e2a02; }
+  80% { --c1: #6b4128; --c2: #c4936b; --c3: #26150b; }
+  90% { --c1: #f57c00; --c2: #ffc766; --c3: #9a3d00; }
+}
+.fx-grad, .auth, main.main .page-head { --c1: #ff1844; --c2: #ff6b81; --c3: #8f0020; }
+.fx-grad, .auth .panel, main.main .page-head { background: radial-gradient(120% 95% at 50% 22%, var(--c2) 0%, var(--c1) 50%, var(--c3) 100%); }
+@media (prefers-reduced-motion: no-preference) { .fx-grad, .auth, main.main .page-head { animation: fxShift 48s ease-in-out infinite; } }
+/* the login button and links follow the same colour */
+.auth .box button.lg { background: linear-gradient(110deg, var(--c2), var(--c1) 60%, var(--c3)); box-shadow: 0 12px 30px -12px var(--c1); } .auth .box button.lg:hover { background: linear-gradient(110deg, var(--c2), var(--c1) 60%, var(--c3)); filter: brightness(1.08); }
+.auth .box a { color: var(--c1); } .auth input:focus { border-color: var(--c1); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c1) 22%, transparent); }
+@keyframes fxBob { 50% { transform: translateY(-12px); } }
 
 /* ---- surfaces ---- */
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 24px; margin-bottom: 18px; box-shadow: var(--shadow); }
@@ -136,10 +166,17 @@ tbody tr:last-child td { border-bottom: 0; } th { color: var(--muted); font-size
 .nav { display: flex; align-items: center; justify-content: space-between; max-width: 1080px; margin: 0 auto; padding: 18px 20px; } .nav .brand { color: var(--ink); padding: 0; }
 .hero { max-width: 760px; margin: 0 auto; padding: 56px 20px; text-align: center; } .hero h1 { font-size: clamp(32px, 5vw, 50px); letter-spacing: -.035em; } .hero h1 em { font-style: normal; color: var(--brand); } .hero p { font-size: 18px; color: var(--muted); }
 .auth { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
-.auth .panel { color: var(--ink); padding: 48px; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid var(--line); position: relative; overflow: hidden;
-  background: radial-gradient(circle at 50% 42%, rgba(59,59,255,.22) 0, rgba(111,125,255,.1) 30%, transparent 62%), repeating-radial-gradient(circle at 50% 42%, transparent 0 96px, rgba(1,1,157,.13) 97px 98px), var(--bg-2); }
+.auth .panel { color: #fff; padding: 48px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; border-radius: 0 40px 40px 0; }
+.auth .panel::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-radial-gradient(circle at 50% 46%, transparent 0 96px, rgba(255,255,255,.14) 97px 98px); -webkit-mask-image: radial-gradient(circle at 50% 46%, #000 0, transparent 72%); mask-image: radial-gradient(circle at 50% 46%, #000 0, transparent 72%); }
+.auth .panel::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(90% 60% at 50% 115%, rgba(0,0,0,.35), transparent 62%); }
+.auth .panel .brand { color: #fff; } .auth .panel .brand .mark { background: #fff; color: var(--c1); box-shadow: 0 8px 22px -8px rgba(0,0,0,.4); }
+.auth .panel .muted, .auth .panel small { color: rgba(255,255,255,.88); }
+.auth .panel .fx { color: rgba(255,255,255,.85); } .auth .panel .fx b { color: #fff; }
+.auth .panel > .lg-plate { position: absolute; z-index: 1; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 7px rgba(255,255,255,.94), 0 30px 50px -14px rgba(0,0,0,.55); }
+@media (prefers-reduced-motion: no-preference) { .lg-plate { animation: fxBob 6s ease-in-out infinite; } .lg-plate.b { animation-delay: -3s; } }
+.lg-plate.a { width: 190px; height: 190px; right: 8%; top: 16%; } .lg-plate.b { width: 128px; height: 128px; right: 24%; bottom: 17%; }
 .auth .panel > * { position: relative; }
-.auth .panel h2 { font-size: 32px; max-width: 380px; } .auth .panel p { color: var(--muted); max-width: 360px; }
+.auth .panel h2 { font-size: 34px; max-width: 380px; color: #fff; text-shadow: 0 8px 24px rgba(0,0,0,.2); } .auth .panel p { color: rgba(255,255,255,.9); max-width: 360px; }
 .auth .form { display: grid; place-items: center; padding: 32px 20px; } .auth .box { width: 100%; max-width: 420px; } .auth .box h1 { font-size: 28px; margin-bottom: 4px; }
 @media (max-width: 860px) { .auth { grid-template-columns: 1fr; } .auth .panel { display: none; } }
 .demo { margin-top: 22px; border: 1px dashed var(--line); border-radius: 12px; padding: 12px 14px; background: var(--raised); } .demo-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 6px; }

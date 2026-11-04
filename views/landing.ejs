@@ -10,6 +10,10 @@
 <linearGradient id="g-chi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a52"/><stop offset="1" stop-color="#a80010"/></linearGradient>
 <radialGradient id="g-ber" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#7d8cf0"/><stop offset="1" stop-color="#1b2470"/></radialGradient>
 <linearGradient id="g-str" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b81"/><stop offset="1" stop-color="#c2123d"/></linearGradient>
+<radialGradient id="g-bean" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#9b6a46"/><stop offset="1" stop-color="#34200f"/></radialGradient>
+<radialGradient id="g-ora" cx=".4" cy=".35" r=".85"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#f57c00"/></radialGradient>
+<symbol id="s-bean" viewBox="0 0 100 100"><g transform="rotate(28 50 50)"><ellipse cx="50" cy="50" rx="31" ry="43" fill="url(#g-bean)"/><path d="M44 10C60 34 38 62 56 92" stroke="#24130a" stroke-width="5" fill="none" stroke-linecap="round"/></g></symbol>
+<symbol id="s-orange" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="url(#g-ora)"/><circle cx="50" cy="50" r="39" fill="#ffd27a"/><g stroke="#ffb347" stroke-width="3" stroke-linecap="round"><path d="M50 50V14M50 50L82 32M50 50L82 68M50 50V86M50 50L18 68M50 50L18 32"/></g><circle cx="50" cy="50" r="5" fill="#fff3d6"/></symbol>
 <symbol id="s-leaf" viewBox="0 0 100 100"><path d="M8 62C8 26 40 6 92 8C94 58 62 94 22 88C14 80 8 72 8 62Z" fill="url(#g-leaf)"/><path d="M12 84C34 62 56 40 86 14" stroke="#eaf9dc" stroke-opacity=".7" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
 <symbol id="s-tomato" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="url(#g-tom)"/><circle cx="50" cy="50" r="36" fill="#ff9a9a" fill-opacity=".5"/><g fill="#ffe0e0" fill-opacity=".85"><g transform="rotate(0 50 50)"><ellipse cx="50" cy="31" rx="6" ry="11"/></g><g transform="rotate(72 50 50)"><ellipse cx="50" cy="31" rx="6" ry="11"/></g><g transform="rotate(144 50 50)"><ellipse cx="50" cy="31" rx="6" ry="11"/></g><g transform="rotate(216 50 50)"><ellipse cx="50" cy="31" rx="6" ry="11"/></g><g transform="rotate(288 50 50)"><ellipse cx="50" cy="31" rx="6" ry="11"/></g></g><path d="M22 34A34 34 0 0 1 48 16" stroke="#fff" stroke-opacity=".6" stroke-width="4" fill="none" stroke-linecap="round"/></symbol>
 <symbol id="s-lemon" viewBox="0 0 100 100"><path d="M4 62A46 46 0 0 1 96 62Z" fill="#f7b500"/><path d="M11 58A39 39 0 0 1 89 58Z" fill="#fff1a8"/><path d="M50 58V22M50 58L24 30M50 58L76 30M50 58L14 44M50 58L86 44" stroke="#ffd43b" stroke-width="3" stroke-linecap="round"/></symbol>
@@ -41,7 +45,15 @@ const dishes = [
   { img:'momos',   name:'MOMOS',      desc:'Hand-folded steamed dumplings, served with a fiery red chilli dip.', c1:'#8e2a6f', c2:'#e48bbf', c3:'#3f0f33',
     ing:[['chili',9,25,90,50,0,.6],['leaf',88,20,80,35,2,.8],['ring',21,78,86,0,3,.5],['chili',85,75,84,-40,0,.5],['leaf',60,15,56,20,1,.3]] },
   { img:'tacos',   name:'TACOS',      desc:'Soft shells loaded with slow-cooked filling, fresh coriander and onion.', c1:'#5f8a1f', c2:'#c5e07a', c3:'#26400a',
-    ing:[['lemon',9,24,104,-10,0,.6],['leaf',88,20,86,35,2,.8],['tomato',21,77,92,10,3,.5],['chili',85,76,76,40,0,.5],['leaf',54,15,62,-30,1,.3]] }
+    ing:[['lemon',9,24,104,-10,0,.6],['leaf',88,20,86,35,2,.8],['tomato',21,77,92,10,3,.5],['chili',85,76,76,40,0,.5],['leaf',54,15,62,-30,1,.3]] },
+  { img:'bunjam',  name:'BUN JAM',    desc:'A soft, fluffy bun with a thick spread of butter and sweet strawberry jam.', c1:'#b0184a', c2:'#f06292', c3:'#4a0620',
+    ing:[['straw',9,24,100,-15,0,.6],['berry',88,20,60,0,2,.8],['leaf',21,77,80,30,3,.5],['straw',86,74,108,20,4,.4],['berry',30,15,40,0,1,.3]] },
+  { img:'tea',     name:'TEA',        desc:'Hot, strong masala chai, brewed with ginger and cardamom, the way it should be.', c1:'#9a4a1a', c2:'#e8a56a', c3:'#43200a',
+    ing:[['leaf',9,24,100,30,0,.6],['lemon',88,21,100,-20,2,.8],['leaf',21,77,84,-20,3,.5],['leaf',85,76,92,40,4,.4],['lemon',54,15,56,10,1,.3]] },
+  { img:'coffee',  name:'COFFEE',     desc:'Smooth, freshly brewed coffee with a velvety foam and a rich, roasted finish.', c1:'#6b4128', c2:'#c4936b', c3:'#26150b',
+    ing:[['bean',9,24,82,30,0,.6],['bean',88,20,70,-30,2,.8],['bean',21,77,76,50,3,.5],['bean',85,75,92,-10,4,.4],['leaf',54,15,56,20,1,.3]] },
+  { img:'juice',   name:'JUICE',      desc:'Fresh-pressed fruit juice, chilled and served with no added sugar.', c1:'#f57c00', c2:'#ffc766', c3:'#9a3d00',
+    ing:[['orange',8,24,104,0,0,.6],['leaf',88,20,80,35,2,.8],['orange',21,78,88,20,3,.5],['orange',85,75,112,-10,4,.4],['leaf',54,15,58,-30,1,.3]] }
 ];
 %>
 <div class="lp-progress" id="prog" aria-hidden="true"></div>
@@ -61,7 +73,7 @@ const dishes = [
 <section class="lp-hero" id="top" style="--c1:<%= dishes[0].c1 %>;--c2:<%= dishes[0].c2 %>;--c3:<%= dishes[0].c3 %>" aria-roledescription="carousel" aria-label="Featured dishes">
   <div class="h-stage" aria-hidden="true">
     <div class="h-titles"><% dishes.forEach((d,i) => { %>
-      <div class="h-title<%= i===0?' on':'' %>" data-i="<%= i %>" data-c1="<%= d.c1 %>" data-c2="<%= d.c2 %>" data-c3="<%= d.c3 %>" style="--n:<%= d.name.length %>"><% [...d.name].forEach((ch,k) => { %><span class="l" style="--i:<%= k %>"><%= ch %></span><% }) %></div><% }) %>
+      <div class="h-title<%= i===0?' on':'' %>" data-i="<%= i %>" data-c1="<%= d.c1 %>" data-c2="<%= d.c2 %>" data-c3="<%= d.c3 %>" style="--n:<%= d.name.length %><%= d.name.length <= 3 ? ';--ls:.22em' : '' %>"><% [...d.name].forEach((ch,k) => { %><span class="l" style="--i:<%= k %>"><%= ch %></span><% }) %></div><% }) %>
     </div>
     <div class="h-plates"><% dishes.forEach((d,i) => { %>
       <div class="h-plate<%= i===0?' on':'' %>" data-i="<%= i %>"><div class="plate-i"><div class="spin"><img decoding="async" src="/img/hero-<%= d.img %>.jpg" alt="" width="900" height="900"<%= i? ' loading="lazy"':'' %>></div></div></div><% }) %>
