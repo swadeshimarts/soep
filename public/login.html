@@ -9,14 +9,24 @@
     <div><small class="muted">Restaurants are onboarded by our team. Your login is shared with you after onboarding.</small><div style="margin-top:14px"><a class="fx" href="https://falfox.com" target="_blank" rel="noopener">A <b>Falfox</b> Product</a></div></div>
   </div>
   <div class="form"><div class="box">
-    <h1>Welcome back</h1><p class="muted">Log in to your dashboard.</p>
-    <form id="f">
-      <label for="identifier">Mobile number or email</label><input id="identifier" name="identifier" type="text" required autocomplete="username" autofocus placeholder="9876543210 or you@restaurant.com">
-      <label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password">
-      <div class="err" id="err" role="alert"></div>
-      <button class="lg" style="width:100%">Log in</button>
-    </form>
-    <p class="small muted" style="margin-top:18px"><a href="/">← Back to home</a></p>
+    <div class="lg-card">
+      <div class="lg-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></div>
+      <h1>Welcome back</h1>
+      <p class="lg-sub">Log in to manage your menu, orders and team.</p>
+      <form id="f" novalidate>
+        <label for="identifier">Mobile number or email</label>
+        <div class="lg-field"><span class="lg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+          <input id="identifier" name="identifier" type="text" required autocomplete="username" autofocus placeholder="9876543210 or you@restaurant.com"></div>
+        <label for="password">Password</label>
+        <div class="lg-field"><span class="lg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span>
+          <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Your password">
+          <button class="lg-eye" type="button" id="eye" aria-label="Show password" aria-pressed="false"></button></div>
+        <div class="err" id="err" role="alert"></div>
+        <button class="lg lg-submit">Log in <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </form>
+      <div class="lg-help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg><span>Forgot your password? Ask your restaurant owner, or the Falfox team who set you up.</span></div>
+    </div>
+    <p class="lg-back"><a href="/">← Back to home</a></p>
     <div class="hide-wide"><a class="fx" href="https://falfox.com" target="_blank" rel="noopener">A <b>Falfox</b> Product</a></div>
   </div></div>
 </div>
@@ -26,6 +36,13 @@ $('#f').addEventListener('submit', async (e) => {
   e.preventDefault(); $('#err').textContent = '';
   try { const { role } = await api('/api/v1/auth/session', 'POST', Object.fromEntries(new FormData(e.target))); location.href = role === 'admin' ? '/admin' : '/dashboard'; }
   catch (er) { $('#err').textContent = er.message; }
+});
+// show / hide the password
+$('#eye').innerHTML = ico('eye');
+$('#eye').addEventListener('click', () => {
+  const pw = $('#password'), show = pw.type === 'password';
+  pw.type = show ? 'text' : 'password'; $('#eye').innerHTML = ico(show ? 'eyeoff' : 'eye');
+  $('#eye').setAttribute('aria-pressed', show); $('#eye').setAttribute('aria-label', show ? 'Hide password' : 'Show password'); pw.focus();
 });
 </script>
 </body></html>
