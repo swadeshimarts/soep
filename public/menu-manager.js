@@ -2,7 +2,7 @@
 // MenuManager.mount(container, { base, themeColor, onChange }) draws into `container` and talks to `base`
 // (e.g. /api/v1/admin/restaurants/2). Needs app.js (api, $, esc, rupees, toast, openModal, closeModal, confirmDialog, resizeImage, ico).
 window.MenuManager = (() => {
-  function mount(el, { base, themeColor = '#d9480f', onChange } = {}) {
+  function mount(el, { base, themeColor = '#2a2aff', onChange } = {}) {
     let categories = [], items = [];
     const q = (s, root = el) => root.querySelector(s);
     el.innerHTML = `
