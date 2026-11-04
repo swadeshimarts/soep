@@ -183,6 +183,32 @@
     if (strip && 'IntersectionObserver' in window) new IntersectionObserver((es) => strip.classList.toggle('off', !es[0].isIntersecting)).observe(strip);
 
 
+
+    /* ---- "Why restaurants love it": one demo scene per feature, auto-advancing and clickable ---- */
+    const wy = document.getElementById('wy-demo'), wySec = document.getElementById('why');
+    if (wy && wySec) {
+      const items = [...document.querySelectorAll('#wyList li')]; let k = 1, timer = 0, running = false;
+      // the demo stage is built at 540px; it is scaled to fit its wrapper on narrower screens
+      const wrap = wy.parentElement;
+      const fit = () => { const f = Math.min(1, wrap.clientWidth / 540); wy.style.transform = f < 1 ? `scale(${f.toFixed(4)})` : ''; };
+      fit(); addEventListener('resize', fit);
+      const show = (n) => { k = n; wy.dataset.s = n; items.forEach((l) => l.classList.toggle('on', Number(l.dataset.wy) === n)); };
+      const replay = () => { wy.dataset.s = 0; void wy.offsetWidth; wy.dataset.s = k; };   // restarts the scene's own animation (the forced reflow makes the browser see the change)
+      const stop = () => clearInterval(timer), start = () => { stop(); timer = setInterval(() => show(k % 4 + 1), 5600); };
+      items.forEach((l) => {
+        const go = () => { show(Number(l.dataset.wy)); replay(); if (running) start(); };
+        l.addEventListener('click', go);
+        l.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+      });
+      if (reduce) show(3);
+      else if ('IntersectionObserver' in window) {
+        new IntersectionObserver((es) => {
+          const vis = es[0].isIntersecting; wySec.classList.toggle('off', !vis);
+          if (vis && !running) { running = true; replay(); start(); } else if (!vis && running) { running = false; stop(); }
+        }, { threshold: .25 }).observe(wySec);
+      } else { running = true; start(); }
+    }
+
     /* ---- AR "on your table" demo: scan -> surface found -> the dish lands on the table -> add to order -> next dish ---- */
     const arEl = document.getElementById('ar-demo'), arSec = document.getElementById('ar');
     if (arEl && arSec) {
