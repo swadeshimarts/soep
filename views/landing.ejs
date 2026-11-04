@@ -25,6 +25,9 @@
 
 
 <%
+const wa = (msg) => 'https://wa.me/' + whatsapp + '?text=' + encodeURIComponent(msg);
+const REGISTER = wa('Hi Falfox team, I would like to register my restaurant for Digital Menu (QR menu and ordering). Could you please get in touch with me?');
+const ENQUIRY = wa('Hi Falfox team, I have an enquiry about Digital Menu for restaurants. Could you please get in touch with me?');
 const dishes = [
   { img:'pizza',   name:'PIZZA',      desc:'Wood-fired, blistered crust with fresh basil and molten mozzarella.', c1:'#ff1844', c2:'#ff6b81', c3:'#8f0020',
     ing:[['tomato',8,22,96,-20,0,.7],['leaf',21,76,74,40,2,.5],['leaf',86,17,84,-30,1,.9],['tomato',88,68,120,25,4,.4],['chili',72,86,62,10,0,.6]] },
@@ -62,10 +65,9 @@ const dishes = [
     <a class="lp-logo" href="#top"><span class="lp-bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>Digital Menu</a>
     <nav class="lp-links" id="links" aria-label="Main">
       <i class="lp-ind" aria-hidden="true"></i>
-      <a href="#top">Home</a><a href="#why">Features</a><a href="#menu">Guest menu</a><a href="#how">How it works</a>
+      <a href="#top">Home</a><a href="#why">Features</a><a href="#ar">On your table</a><a href="#how">How it works</a>
     </nav>
-    <div class="lp-auth"><a class="lp-login" href="/login">Login</a>
-      <% if (contact) { %><a class="rbtn line" href="mailto:<%= contact %>?subject=Digital%20menu%20for%20my%20restaurant">Get your menu</a><% } %></div>
+    <div class="lp-auth"><a class="rbtn solid sm lp-loginbtn" href="/login">Login</a><a class="rbtn line sm" href="<%= REGISTER %>" target="_blank" rel="noopener">Register</a></div>
   </div>
 </div></div>
 
@@ -113,25 +115,121 @@ const dishes = [
 
 <section class="lp-marquee" aria-hidden="true"><div class="track"><div class="set"><span><img decoding="async" src="/img/pizza.jpg" alt="" width="640" height="480" loading="lazy">Wood-fired pizza</span><i>✦</i><span><img decoding="async" src="/img/burger.jpg" alt="" width="640" height="480" loading="lazy">Juicy burgers</span><i>✦</i><span><img decoding="async" src="/img/chicken.jpg" alt="" width="640" height="480" loading="lazy">Crispy fried chicken</span><i>✦</i><span><img decoding="async" src="/img/rice.jpg" alt="" width="640" height="480" loading="lazy">Fragrant biryani</span><i>✦</i><span><img decoding="async" src="/img/salad.jpg" alt="" width="640" height="480" loading="lazy">Fresh salads</span><i>✦</i><span><img decoding="async" src="/img/cake.jpg" alt="" width="640" height="480" loading="lazy">Creamy cheesecake</span><i>✦</i><span><img decoding="async" src="/img/fries.jpg" alt="" width="640" height="480" loading="lazy">Golden fries</span><i>✦</i></div><div class="set"><span><img decoding="async" src="/img/pizza.jpg" alt="" width="640" height="480" loading="lazy">Wood-fired pizza</span><i>✦</i><span><img decoding="async" src="/img/burger.jpg" alt="" width="640" height="480" loading="lazy">Juicy burgers</span><i>✦</i><span><img decoding="async" src="/img/chicken.jpg" alt="" width="640" height="480" loading="lazy">Crispy fried chicken</span><i>✦</i><span><img decoding="async" src="/img/rice.jpg" alt="" width="640" height="480" loading="lazy">Fragrant biryani</span><i>✦</i><span><img decoding="async" src="/img/salad.jpg" alt="" width="640" height="480" loading="lazy">Fresh salads</span><i>✦</i><span><img decoding="async" src="/img/cake.jpg" alt="" width="640" height="480" loading="lazy">Creamy cheesecake</span><i>✦</i><span><img decoding="async" src="/img/fries.jpg" alt="" width="640" height="480" loading="lazy">Golden fries</span><i>✦</i></div></div></section>
 
-<section id="why" class="lp-sec lp-grey"><div class="lp-wrap">
-  <h2 class="lp-title" data-reveal>Why <em>Restaurants</em> Love It</h2>
-  <p class="lp-sub" data-reveal style="--d:.1s">Everything a menu needs, with nothing for you to install or print.</p>
-  <div class="lp-why" data-stagger>
-    <div><span style="--b:#fff0f3">📱</span><h3>Made for phones</h3><p>A fast, thumb-friendly card grid that works on any screen, with no app to install.</p></div>
-    <div><span style="--b:#fffceb">⚡</span><h3>Instant updates</h3><p>Change a price or hide a sold-out dish and every guest sees it immediately.</p></div>
-    <div><span style="--b:#ffebfc">🖼️</span><h3>Photo cards</h3><p>Show off your dishes with images, descriptions and prices, grouped by category.</p></div>
-    <div><span style="--b:#ecefff">🔒</span><h3>Your own login</h3><p>A private web dashboard for your team to manage the menu, from any browser.</p></div>
+<section id="why" class="lp-why2"><div class="lp-wrap lp-wy-grid">
+  <div class="wy-wrap" data-reveal="scale"><div class="wy" id="wy-demo" data-s="1" aria-hidden="true">
+    <!-- 1 · made for phones -->
+    <div class="wy-sc sc1">
+      <div class="wy-phone"><i class="wy-notch"></i>
+        <div class="wy-app"><b>Spice Garden</b><span>Menu</span></div>
+        <div class="wy-tabs"><u class="on">Starters</u><u>Mains</u><u>Desserts</u></div>
+        <div class="wy-feed"><div class="wy-mc"><img src="/img/pizza.jpg" alt="" width="640" height="480" loading="lazy"><b>Pizza</b><i>₹320</i></div><div class="wy-mc"><img src="/img/burger.jpg" alt="" width="640" height="480" loading="lazy"><b>Burger</b><i>₹240</i></div><div class="wy-mc"><img src="/img/rice.jpg" alt="" width="640" height="480" loading="lazy"><b>Biryani</b><i>₹290</i></div><div class="wy-mc"><img src="/img/chicken.jpg" alt="" width="640" height="480" loading="lazy"><b>Fried chicken</b><i>₹349</i></div><div class="wy-mc"><img src="/img/cake.jpg" alt="" width="640" height="480" loading="lazy"><b>Cheesecake</b><i>₹210</i></div><div class="wy-mc"><img src="/img/dosa.jpg" alt="" width="640" height="480" loading="lazy"><b>Masala dosa</b><i>₹180</i></div><div class="wy-mc"><img src="/img/tacos.jpg" alt="" width="640" height="480" loading="lazy"><b>Tacos</b><i>₹220</i></div><div class="wy-mc"><img src="/img/kebab.jpg" alt="" width="640" height="480" loading="lazy"><b>Kebab</b><i>₹350</i></div><div class="wy-mc"><img src="/img/pizza.jpg" alt="" width="640" height="480" loading="lazy"><b>Pizza</b><i>₹320</i></div><div class="wy-mc"><img src="/img/burger.jpg" alt="" width="640" height="480" loading="lazy"><b>Burger</b><i>₹240</i></div><div class="wy-mc"><img src="/img/rice.jpg" alt="" width="640" height="480" loading="lazy"><b>Biryani</b><i>₹290</i></div><div class="wy-mc"><img src="/img/chicken.jpg" alt="" width="640" height="480" loading="lazy"><b>Fried chicken</b><i>₹349</i></div><div class="wy-mc"><img src="/img/cake.jpg" alt="" width="640" height="480" loading="lazy"><b>Cheesecake</b><i>₹210</i></div><div class="wy-mc"><img src="/img/dosa.jpg" alt="" width="640" height="480" loading="lazy"><b>Masala dosa</b><i>₹180</i></div><div class="wy-mc"><img src="/img/tacos.jpg" alt="" width="640" height="480" loading="lazy"><b>Tacos</b><i>₹220</i></div><div class="wy-mc"><img src="/img/kebab.jpg" alt="" width="640" height="480" loading="lazy"><b>Kebab</b><i>₹350</i></div></div>
+        <i class="wy-tap"></i>
+      </div>
+      <div class="wy-chip c1"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Works on every phone</div>
+      <div class="wy-chip c2"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>No app to install</div>
+      <div class="wy-qr"><svg viewBox="0 0 29 29" shape-rendering="crispEdges"><rect width="29" height="29" fill="#fff"/><g fill="#151515"><path d="M2 2h7v7H2zM20 2h7v7h-7zM2 20h7v7H2z"/><g fill="#fff"><path d="M3 3h5v5H3zM21 3h5v5h-5zM3 21h5v5H3z"/></g><path d="M4 4h3v3H4zM22 4h3v3h-3zM4 22h3v3H4z"/><path d="M11 2h2v2h-2zM14 4h3v2h-3zM11 7h2v2h-2zM16 8h2v3h-2zM11 11h3v2h-3zM2 11h2v2H2zM6 12h3v2H6zM2 15h3v2H2zM8 16h2v3H8zM12 14h2v3h-2zM15 12h3v2h-3zM20 11h2v3h-2zM24 12h3v2h-3zM19 16h3v2h-3zM24 16h2v3h-2zM12 19h3v2h-3zM17 20h2v3h-2zM21 20h3v2h-3zM25 22h2v3h-2zM13 24h3v3h-3zM20 25h3v2h-3z"/></g></svg><span>Scan</span></div>
+    </div>
+    <!-- 2 · instant updates -->
+    <div class="wy-sc sc2">
+      <div class="wy-dash">
+        <div class="wy-dh"><span>Menu items</span><em>Dashboard</em></div>
+        <div class="wy-row"><img src="/img/rice.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Chicken Biryani</b><small>Mains</small></div>
+          <div class="wy-price"><s>₹290</s><u>₹310</u></div></div>
+        <div class="wy-row2"><span>Available</span><div class="wy-sw"><i></i></div></div>
+        <div class="wy-save">Saved</div>
+      </div>
+      <div class="wy-link"><i></i><i></i><em>Live</em></div>
+      <div class="wy-phone sm"><i class="wy-notch"></i>
+        <div class="wy-app"><b>Spice Garden</b><span>Menu</span></div>
+        <div class="wy-gi"><img src="/img/rice.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Biryani</b><span class="g1">₹290</span><span class="g2">₹310</span></div><em class="so">Sold out</em></div>
+        <div class="wy-gi plain"><img src="/img/pizza.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Pizza</b><span>₹320</span></div></div>
+        <div class="wy-gi plain"><img src="/img/burger.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Burger</b><span>₹240</span></div></div>
+        <div class="wy-gi plain"><img src="/img/dosa.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Masala dosa</b><span>₹180</span></div></div>
+      </div>
+      <div class="wy-chip c3"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Guests see it instantly</div>
+    </div>
+    <!-- 3 · photo cards -->
+    <div class="wy-sc sc3">
+      <div class="wy-cats"><u class="on">Starters</u><u>Mains</u><u>Desserts</u><u>Drinks</u></div>
+      <div class="wy-pgrid"><div class="wy-pc" style="--i:0"><img src="/img/pizza.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Wood-fired pizza</b><i>₹320</i></div></div><div class="wy-pc hl" style="--i:1"><img src="/img/burger.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Smash burger</b><i>₹240</i></div></div><div class="wy-pc" style="--i:2"><img src="/img/rice.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Chicken biryani</b><i>₹290</i></div></div><div class="wy-pc" style="--i:3"><img src="/img/cake.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Cheesecake</b><i>₹210</i></div></div><div class="wy-pc" style="--i:4"><img src="/img/dosa.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Masala dosa</b><i>₹180</i></div></div><div class="wy-pc" style="--i:5"><img src="/img/tacos.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Street tacos</b><i>₹220</i></div></div></div>
+      <div class="wy-chip c4"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Photo, price and description</div>
+    </div>
+    <!-- 4 · your own login -->
+    <div class="wy-sc sc4">
+      <div class="wy-win">
+        <div class="wy-bar"><i></i><i></i><i></i><span>digital-menu.falfox.com/dashboard</span></div>
+        <div class="wy-body">
+          <div class="wy-side"><b></b><u class="on"></u><u></u><u></u><u></u></div>
+          <div class="wy-main">
+            <div class="wy-banner"><b>Menu items</b><small>Add dishes with a photo, price and category</small></div>
+            <div class="wy-stats"><div><small>Items</small><b>24</b></div><div><small>Available</small><b>22</b></div><div><small>Hidden</small><b>2</b></div></div>
+            <div class="wy-list2"><i></i><i></i><i></i></div>
+          </div>
+        </div>
+        <div class="wy-login"><div class="wy-lc">
+          <div class="wy-lb"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></div><b>Welcome back</b>
+          <div class="wy-in"><span class="ty a">9876543210</span></div>
+          <div class="wy-in"><span class="ty b">••••••••••</span></div>
+          <div class="wy-btn">Log in</div></div></div>
+      </div>
+      <div class="wy-chip c5"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Your own private login</div>
+      <div class="wy-chip c6"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>From any browser</div>
+    </div>
+  </div></div>
+
+  <div class="lp-wy-copy" data-reveal>
+    <span class="lp-eyebrow2">Features</span>
+    <h2>Why <em>Restaurants</em> Love It</h2>
+    <p>Everything a menu needs, with nothing for you to install or print.</p>
+    <ul class="wy-features" id="wyList">
+      <li data-wy="1" class="on" tabindex="0" role="button"><span class="ico" style="--b:#2a1218">📱</span><div><b>Made for phones</b><small>A fast, thumb-friendly card grid that works on any screen, with no app to install.</small></div></li>
+      <li data-wy="2" tabindex="0" role="button"><span class="ico" style="--b:#2a2312">⚡</span><div><b>Instant updates</b><small>Change a price or hide a sold-out dish and every guest sees it immediately.</small></div></li>
+      <li data-wy="3" tabindex="0" role="button"><span class="ico" style="--b:#27162a">🖼️</span><div><b>Photo cards</b><small>Show off your dishes with images, descriptions and prices, grouped by category.</small></div></li>
+      <li data-wy="4" tabindex="0" role="button"><span class="ico" style="--b:#141a2e">🔒</span><div><b>Your own login</b><small>A private web dashboard for your team to manage the menu, from any browser.</small></div></li>
+    </ul>
+  </div>
+</div></section>
+
+<section id="ar" class="lp-ar"><div class="lp-wrap lp-ar-grid">
+  <div class="lp-ar-copy" data-reveal>
+    <span class="lp-eyebrow2">On your table</span>
+    <h2>See every dish on the table <em>before you order</em></h2>
+    <p>Point the phone at the table and the dish appears at full size, with its name, price and an Add button. Guests choose with their eyes, and order in one tap.</p>
+    <ol class="ar-steps" id="arSteps">
+      <li data-st="1"><i>1</i><div><b>Scan the table</b><span>Open the menu from the QR code on the table.</span></div></li>
+      <li data-st="2"><i>2</i><div><b>Dish appears on the table</b><span>It lands where the guest is sitting, in real size.</span></div></li>
+      <li data-st="3"><i>3</i><div><b>Add to order</b><span>One tap, and it goes straight to your team.</span></div></li>
+    </ol>
+    <small class="ar-cap">Concept preview. The pictures show the idea.</small>
   </div>
 
-  <div id="menu" class="lp-label" data-reveal><b>Guest menu</b><i></i></div>
-  <h2 class="lp-title" data-reveal>A Peek At <em>Your</em> Menu</h2>
-  <p class="lp-sub" data-reveal style="--d:.1s">This is how dishes look on a guest's phone: photo, name, price and a short description.</p>
-  <div class="lp-dishes" aria-hidden="true" data-stagger>
-    <div><img decoding="async" src="/img/chicken.jpg" alt="" loading="lazy" width="640" height="480"><div class="row"><b>Chicken</b><strong>₹349</strong></div><p>Golden and crispy on the outside, tender on the inside, served with creamy mashed potatoes.</p><span>View dish</span></div>
-    <div><img decoding="async" src="/img/rice.jpg" alt="" loading="lazy" width="640" height="480"><div class="row"><b>Saffron Rice</b><strong>₹290</strong></div><p>Fluffy basmati rice infused with the rich aroma of saffron, seasoned with cardamom.</p><span>View dish</span></div>
-    <div><img decoding="async" src="/img/burger.jpg" alt="" loading="lazy" width="640" height="480"><div class="row"><b>Chicken Burger</b><strong>₹260</strong></div><p>Tender chicken breast topped with smoky BBQ sauce, crispy onions and melted cheese.</p><span>View dish</span></div>
+  <div class="ar" id="ar-demo" data-reveal="scale" aria-hidden="true">
+    <div class="ar-phone">
+      <i class="ar-notch"></i>
+      <div class="ar-screen">
+        <div class="ar-bg"></div>
+        <div class="ar-top"><span class="ar-pill"><i></i>AR view</span><b id="arStatus">Scanning the table…</b></div>
+        <div class="ar-view">
+          <div class="ar-world" id="arWorld">
+            <div class="ar-table"></div>
+            <div class="ar-grid"></div>
+            <div class="ar-shadow"></div>
+            <div class="ar-plate"><img id="arImg" alt="" width="900" height="900" src="/img/hero-rice.jpg"></div>
+          </div>
+        </div>
+        <div class="ar-reticle"><i></i><i></i><i></i><i></i></div>
+        <div class="ar-scan"></div>
+        <div class="ar-steam"><i></i><i></i><i></i></div>
+        <div class="ar-tag t1"><b id="arName">Chicken Biryani</b><span id="arPrice">₹290</span></div>
+        <div class="ar-tag t2"><span>Freshly cooked</span><em>Serves 1</em></div>
+        <button class="ar-add" type="button" tabindex="-1"><span class="a">+ Add to order</span><span class="b">✓ Added</span></button>
+      </div>
+    </div>
+    <div class="ar-orbit"><i></i><i></i></div>
   </div>
+</div></section>
 
+<section class="lp-sec lp-grey lp-grey2"><div class="lp-wrap">
   <div id="how" class="lp-label" data-reveal><b>How it works</b><i></i></div>
   <h2 class="lp-title" data-reveal>Up And Running In <em>Three</em> Steps</h2>
   <p class="lp-sub" data-reveal style="--d:.1s">From sign-up to a printed QR code in one sitting.</p>
@@ -143,8 +241,8 @@ const dishes = [
 
   <div class="lp-banner" data-reveal="scale">
     <div class="lp-plates" aria-hidden="true"><img decoding="async" src="/img/rice.jpg" alt="" loading="lazy" width="640" height="480"><img decoding="async" src="/img/pizza.jpg" alt="" loading="lazy" width="640" height="480"></div>
-    <div class="lp-bt"><h2>Ready to go digital?</h2><p>Already a customer? Sign in to manage your menu, or talk to us to get yours set up.</p>
-      <div class="lp-cta"><a class="rbtn white" href="/login">Login</a><% if (contact) { %><a class="rbtn ghostw" href="mailto:<%= contact %>?subject=Digital%20menu%20for%20my%20restaurant">Contact us</a><% } %></div></div>
+    <div class="lp-bt"><h2>Ready to go digital?</h2><p>Register your restaurant, or send us an enquiry and we will set up your menu for you.</p>
+      <div class="lp-cta"><a class="rbtn white" href="<%= REGISTER %>" target="_blank" rel="noopener">Register</a><a class="rbtn ghostw" href="<%= ENQUIRY %>" target="_blank" rel="noopener">Enquiry</a></div></div>
     <div class="lp-qrbig" aria-hidden="true"><svg viewBox="0 0 120 60"><path d="M4 50C14 8 60 -4 100 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M92 14l10 11-14 3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b>QR</b></div>
   </div>
 </div></section>
@@ -154,6 +252,7 @@ const dishes = [
     <div class="lp-fgrid" data-stagger>
       <div class="lp-fl"><h4>Contact</h4>
         <% if (contact) { %><a href="mailto:<%= contact %>"><%= contact %></a><% } %>
+        <a href="<%= ENQUIRY %>" target="_blank" rel="noopener">Enquiry on WhatsApp</a>
         <a href="/login">Restaurant login</a></div>
       <div class="lp-fc"><a class="lp-logo" href="/"><span class="lp-bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>Digital Menu</a>
         <p>Give your restaurant a digital menu. Guests scan a QR code and browse your dishes with photos and prices.</p>

@@ -48,6 +48,15 @@ test('pages are served', async () => {
   assert.equal(home.status, 200);
   assert.match(home.body.toString(), /with One <em class="ul">Scan<\/em>/);
   assert.match(home.body.toString(), /A <b>Falfox<\/b> Product/);
+  const html = home.body.toString();
+  assert.match(html, /class="rbtn solid sm lp-loginbtn" href="\/login"/);          // the header Login is a real button
+  assert.match(html, /wa\.me\/919840195428\?text=/);                               // Register / Enquiry open WhatsApp (Falfox's enquiry route)
+  assert.match(html, /id="ar-demo"/);                                               // the AR "dish on the table" demo
+  assert.doesNotMatch(html, /A Peek At/);
+  assert.match(html, /id="wy-demo"/);                                               // the animated "Why restaurants love it" demo
+  assert.match(html, /Why <em>Restaurants<\/em> Love It/);
+  assert.match(html, /Everything a menu needs, with nothing for you to install or print\./);
+  assert.equal((html.match(/data-wy="/g) || []).length, 4);                         // the four features                                           // the old sample-dish cards are gone
   for (const p of ['/login', '/admin', '/dashboard']) {
     const r = await call('GET', p);
     assert.equal(r.status, 200, p);
