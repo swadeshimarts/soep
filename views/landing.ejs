@@ -3,7 +3,7 @@
 <title>Digital Menu · QR menus for restaurants · A Falfox Product</title>
 <meta name="description" content="Give your restaurant a digital menu. Guests scan a QR code and browse your full menu with photos and prices on their phone. A Falfox product.">
 <meta name="theme-color" content="#fff5e9">
-<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/landing.css"><script src="/landing.js"></script></head><body class="lp">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/landing.css"><script src="/landing.js"></script><script src="/lenis.min.js" defer></script></head><body class="lp">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <linearGradient id="g-leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9be07a"/><stop offset="1" stop-color="#2a8a3a"/></linearGradient>
 <radialGradient id="g-tom" cx=".38" cy=".34" r=".8"><stop offset="0" stop-color="#ff7b7b"/><stop offset="1" stop-color="#cf2236"/></radialGradient>
@@ -54,7 +54,7 @@ const dishes = [
       <div class="h-title<%= i===0?' on':'' %>" data-i="<%= i %>" data-c1="<%= d.c1 %>" data-c2="<%= d.c2 %>" data-c3="<%= d.c3 %>" style="--n:<%= d.name.length %>"><% [...d.name].forEach((ch,k) => { %><span class="l" style="--i:<%= k %>"><%= ch %></span><% }) %></div><% }) %>
     </div>
     <div class="h-plates"><% dishes.forEach((d,i) => { %>
-      <div class="h-plate<%= i===0?' on':'' %>" data-i="<%= i %>"><div class="plate-i"><div class="spin"><img src="/img/hero-<%= d.img %>.jpg" alt="" width="900" height="900"<%= i? ' loading="lazy"':'' %>></div></div></div><% }) %>
+      <div class="h-plate<%= i===0?' on':'' %>" data-i="<%= i %>"><div class="plate-i"><div class="spin"><img decoding="async" src="/img/hero-<%= d.img %>.jpg" alt="" width="900" height="900"<%= i? ' loading="lazy"':'' %>></div></div></div><% }) %>
     </div>
     <div class="h-ings"><% dishes.forEach((d,i) => { %>
       <div class="h-ing<%= i===0?' on':'' %>" data-i="<%= i %>"><% d.ing.forEach((g,k) => { %>
@@ -81,7 +81,7 @@ const dishes = [
     <button class="hb" type="button" data-dir="1" aria-label="Next dish"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
   </div>
   <div class="h-thumbs" role="tablist" aria-label="Choose a dish"><% dishes.forEach((d,i) => { %>
-    <button type="button" role="tab" class="th<%= i===0?' on':'' %>" data-go="<%= i %>" aria-label="<%= d.name.charAt(0)+d.name.slice(1).toLowerCase() %>" aria-selected="<%= i===0 %>"><img src="/img/<%= d.img %>.jpg" alt="" width="64" height="64"></button><% }) %>
+    <button type="button" role="tab" class="th<%= i===0?' on':'' %>" data-go="<%= i %>" aria-label="<%= d.name.charAt(0)+d.name.slice(1).toLowerCase() %>" aria-selected="<%= i===0 %>"><img decoding="async" src="/img/<%= d.img %>.jpg" alt="" width="64" height="64"></button><% }) %>
   </div>
   <div class="h-bar" aria-hidden="true"><i id="hbar"></i></div>
 </section>
@@ -94,7 +94,7 @@ const dishes = [
   <div><b>Instant</b><span>Dish and price updates</span></div>
 </div></section>
 
-<section class="lp-marquee" aria-hidden="true"><div class="track"><div class="set"><span><img src="/img/pizza.jpg" alt="" width="640" height="480" loading="lazy">Wood-fired pizza</span><i>✦</i><span><img src="/img/burger.jpg" alt="" width="640" height="480" loading="lazy">Juicy burgers</span><i>✦</i><span><img src="/img/chicken.jpg" alt="" width="640" height="480" loading="lazy">Crispy fried chicken</span><i>✦</i><span><img src="/img/rice.jpg" alt="" width="640" height="480" loading="lazy">Fragrant biryani</span><i>✦</i><span><img src="/img/salad.jpg" alt="" width="640" height="480" loading="lazy">Fresh salads</span><i>✦</i><span><img src="/img/cake.jpg" alt="" width="640" height="480" loading="lazy">Creamy cheesecake</span><i>✦</i><span><img src="/img/fries.jpg" alt="" width="640" height="480" loading="lazy">Golden fries</span><i>✦</i></div><div class="set"><span><img src="/img/pizza.jpg" alt="" width="640" height="480" loading="lazy">Wood-fired pizza</span><i>✦</i><span><img src="/img/burger.jpg" alt="" width="640" height="480" loading="lazy">Juicy burgers</span><i>✦</i><span><img src="/img/chicken.jpg" alt="" width="640" height="480" loading="lazy">Crispy fried chicken</span><i>✦</i><span><img src="/img/rice.jpg" alt="" width="640" height="480" loading="lazy">Fragrant biryani</span><i>✦</i><span><img src="/img/salad.jpg" alt="" width="640" height="480" loading="lazy">Fresh salads</span><i>✦</i><span><img src="/img/cake.jpg" alt="" width="640" height="480" loading="lazy">Creamy cheesecake</span><i>✦</i><span><img src="/img/fries.jpg" alt="" width="640" height="480" loading="lazy">Golden fries</span><i>✦</i></div></div></section>
+<section class="lp-marquee" aria-hidden="true"><div class="track"><div class="set"><span><img decoding="async" src="/img/pizza.jpg" alt="" width="640" height="480" loading="lazy">Wood-fired pizza</span><i>✦</i><span><img decoding="async" src="/img/burger.jpg" alt="" width="640" height="480" loading="lazy">Juicy burgers</span><i>✦</i><span><img decoding="async" src="/img/chicken.jpg" alt="" width="640" height="480" loading="lazy">Crispy fried chicken</span><i>✦</i><span><img decoding="async" src="/img/rice.jpg" alt="" width="640" height="480" loading="lazy">Fragrant biryani</span><i>✦</i><span><img decoding="async" src="/img/salad.jpg" alt="" width="640" height="480" loading="lazy">Fresh salads</span><i>✦</i><span><img decoding="async" src="/img/cake.jpg" alt="" width="640" height="480" loading="lazy">Creamy cheesecake</span><i>✦</i><span><img decoding="async" src="/img/fries.jpg" alt="" width="640" height="480" loading="lazy">Golden fries</span><i>✦</i></div><div class="set"><span><img decoding="async" src="/img/pizza.jpg" alt="" width="640" height="480" loading="lazy">Wood-fired pizza</span><i>✦</i><span><img decoding="async" src="/img/burger.jpg" alt="" width="640" height="480" loading="lazy">Juicy burgers</span><i>✦</i><span><img decoding="async" src="/img/chicken.jpg" alt="" width="640" height="480" loading="lazy">Crispy fried chicken</span><i>✦</i><span><img decoding="async" src="/img/rice.jpg" alt="" width="640" height="480" loading="lazy">Fragrant biryani</span><i>✦</i><span><img decoding="async" src="/img/salad.jpg" alt="" width="640" height="480" loading="lazy">Fresh salads</span><i>✦</i><span><img decoding="async" src="/img/cake.jpg" alt="" width="640" height="480" loading="lazy">Creamy cheesecake</span><i>✦</i><span><img decoding="async" src="/img/fries.jpg" alt="" width="640" height="480" loading="lazy">Golden fries</span><i>✦</i></div></div></section>
 
 <section id="why" class="lp-sec lp-grey"><div class="lp-wrap">
   <h2 class="lp-title" data-reveal>Why <em>Restaurants</em> Love It</h2>
@@ -110,9 +110,9 @@ const dishes = [
   <h2 class="lp-title" data-reveal>A Peek At <em>Your</em> Menu</h2>
   <p class="lp-sub" data-reveal style="--d:.1s">This is how dishes look on a guest's phone: photo, name, price and a short description.</p>
   <div class="lp-dishes" aria-hidden="true" data-stagger>
-    <div><img src="/img/chicken.jpg" alt="" loading="lazy" width="640" height="480"><div class="row"><b>Chicken</b><strong>₹349</strong></div><p>Golden and crispy on the outside, tender on the inside, served with creamy mashed potatoes.</p><span>View dish</span></div>
-    <div><img src="/img/rice.jpg" alt="" loading="lazy" width="640" height="480"><div class="row"><b>Saffron Rice</b><strong>₹290</strong></div><p>Fluffy basmati rice infused with the rich aroma of saffron, seasoned with cardamom.</p><span>View dish</span></div>
-    <div><img src="/img/burger.jpg" alt="" loading="lazy" width="640" height="480"><div class="row"><b>Chicken Burger</b><strong>₹260</strong></div><p>Tender chicken breast topped with smoky BBQ sauce, crispy onions and melted cheese.</p><span>View dish</span></div>
+    <div><img decoding="async" src="/img/chicken.jpg" alt="" loading="lazy" width="640" height="480"><div class="row"><b>Chicken</b><strong>₹349</strong></div><p>Golden and crispy on the outside, tender on the inside, served with creamy mashed potatoes.</p><span>View dish</span></div>
+    <div><img decoding="async" src="/img/rice.jpg" alt="" loading="lazy" width="640" height="480"><div class="row"><b>Saffron Rice</b><strong>₹290</strong></div><p>Fluffy basmati rice infused with the rich aroma of saffron, seasoned with cardamom.</p><span>View dish</span></div>
+    <div><img decoding="async" src="/img/burger.jpg" alt="" loading="lazy" width="640" height="480"><div class="row"><b>Chicken Burger</b><strong>₹260</strong></div><p>Tender chicken breast topped with smoky BBQ sauce, crispy onions and melted cheese.</p><span>View dish</span></div>
   </div>
 
   <div id="how" class="lp-label" data-reveal><b>How it works</b><i></i></div>
@@ -125,7 +125,7 @@ const dishes = [
   </div>
 
   <div class="lp-banner" data-reveal="scale">
-    <div class="lp-plates" aria-hidden="true"><img src="/img/rice.jpg" alt="" loading="lazy" width="640" height="480"><img src="/img/pizza.jpg" alt="" loading="lazy" width="640" height="480"></div>
+    <div class="lp-plates" aria-hidden="true"><img decoding="async" src="/img/rice.jpg" alt="" loading="lazy" width="640" height="480"><img decoding="async" src="/img/pizza.jpg" alt="" loading="lazy" width="640" height="480"></div>
     <div class="lp-bt"><h2>Ready to go digital?</h2><p>Already a customer? Sign in to manage your menu, or talk to us to get yours set up.</p>
       <div class="lp-cta"><a class="rbtn white" href="/login">Login</a><% if (contact) { %><a class="rbtn ghostw" href="mailto:<%= contact %>?subject=Digital%20menu%20for%20my%20restaurant">Contact us</a><% } %></div></div>
     <div class="lp-qrbig" aria-hidden="true"><svg viewBox="0 0 120 60"><path d="M4 50C14 8 60 -4 100 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M92 14l10 11-14 3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b>QR</b></div>
