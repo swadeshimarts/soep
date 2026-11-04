@@ -94,16 +94,66 @@
       el.textContent = '0' + suf; requestAnimationFrame(tick);
     }
 
-    /* ---- pointer parallax on the hero visual ---- */
-    const stage = document.querySelector('.lp-stage');
-    if (stage && fine && !reduce) {
-      let mx = 0, my = 0, pend = false;
-      hero.addEventListener('pointermove', (e) => {
-        const r = hero.getBoundingClientRect();
-        mx = ((e.clientX - r.left) / r.width - .5) * 2; my = ((e.clientY - r.top) / r.height - .5) * 2;
-        if (!pend) { pend = true; requestAnimationFrame(() => { stage.style.setProperty('--mx', mx.toFixed(3)); stage.style.setProperty('--my', my.toFixed(3)); pend = false; }); }
+    /* ---- hero: dish showcase (morphing colour, spinning plates, drifting ingredients) ---- */
+    const heroEl = document.getElementById('top');
+    const dishes = [...heroEl.querySelectorAll('.h-title')];
+    const N = dishes.length, DUR = 5600;
+    if (heroEl && N > 1) {
+      const colours = ['c1', 'c2', 'c3'];
+      let cur = 0, timer = 0, inView = true, switching = false, queued = null;
+      const bar = document.getElementById('hbar'), cnt = document.getElementById('hc-cur');
+      const all = (i) => heroEl.querySelectorAll(`[data-i="${i}"]`);
+      const thumbs = [...heroEl.querySelectorAll('.th')];
+      function runBar() { if (!bar) return; bar.classList.remove('run'); void bar.offsetWidth; if (!reduce) bar.classList.add('run'); }
+      function go(n, dir) {
+        n = (n + N) % N;
+        if (switching) { queued = [n, dir]; return; }   // a click during a transition plays right after it
+        if (n === cur) return;
+        switching = true;
+        heroEl.style.setProperty('--dir', dir);
+        const from = cur; cur = n;
+        all(from).forEach((e) => { e.classList.remove('on'); e.classList.add('out'); });
+        all(n).forEach((e) => { e.classList.remove('out'); e.classList.add('on'); });
+        colours.forEach((c) => heroEl.style.setProperty('--' + c, dishes[n].dataset[c]));
+        thumbs.forEach((t, k) => { t.classList.toggle('on', k === n); t.setAttribute('aria-selected', k === n); });
+        if (cnt) cnt.textContent = String(n + 1).padStart(2, '0');
+        setTimeout(() => {
+          all(from).forEach((e) => e.classList.remove('out')); switching = false;
+          if (queued) { const q = queued; queued = null; go(q[0], q[1]); }
+        }, 1300);
+        schedule();
+      }
+      function schedule() {
+        clearTimeout(timer); runBar();
+        if (reduce || !inView || document.hidden) return;
+        timer = setTimeout(() => go(cur + 1, 1), DUR);
+      }
+      heroEl.querySelectorAll('.hb').forEach((b) => b.addEventListener('click', () => go(cur + Number(b.dataset.dir), Number(b.dataset.dir))));
+      thumbs.forEach((t, k) => t.addEventListener('click', () => go(k, k > cur ? 1 : -1)));
+      addEventListener('keydown', (e) => {
+        if (!inView || /input|textarea|select/i.test(e.target.tagName)) return;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') go(cur + 1, 1); else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') go(cur - 1, -1);
       });
-      hero.addEventListener('pointerleave', () => { stage.style.setProperty('--mx', 0); stage.style.setProperty('--my', 0); });
+      let sx = 0, sy = 0;
+      heroEl.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      heroEl.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+      }, { passive: true });
+      new IntersectionObserver((es) => { inView = es[0].isIntersecting; schedule(); }, { threshold: .25 }).observe(heroEl);
+      document.addEventListener('visibilitychange', schedule);
+      schedule();
+    }
+
+    /* ---- pointer parallax on the hero ---- */
+    if (heroEl && fine && !reduce) {
+      let mx = 0, my = 0, pend = false;
+      heroEl.addEventListener('pointermove', (e) => {
+        const r = heroEl.getBoundingClientRect();
+        mx = ((e.clientX - r.left) / r.width - .5) * 2; my = ((e.clientY - r.top) / r.height - .5) * 2;
+        if (!pend) { pend = true; requestAnimationFrame(() => { heroEl.style.setProperty('--mx', mx.toFixed(3)); heroEl.style.setProperty('--my', my.toFixed(3)); pend = false; }); }
+      });
+      heroEl.addEventListener('pointerleave', () => { heroEl.style.setProperty('--mx', 0); heroEl.style.setProperty('--my', 0); });
     }
   });
 })();
