@@ -1,4 +1,4 @@
-/* Homepage motion: eased scroll-to-section, scroll-spy, reveals, counters, parallax. No libraries. */
+/* Homepage motion: soft scrolling (Lenis), eased scroll-to-section, scroll-spy, reveals, counters, parallax. */
 (() => {
   const root = document.documentElement;
   root.classList.add('js');
@@ -14,11 +14,19 @@
     const hero = document.querySelector('.lp-hero');
     const navH = () => (navbar ? navbar.offsetHeight : 0);
 
+    /* ---- soft inertial scrolling (Lenis). Touch keeps the phone's own native momentum. ---- */
+    let lenis = null;
+    if (!reduce && window.Lenis) {
+      lenis = new window.Lenis({ lerp: .085, wheelMultiplier: .9, smoothWheel: true, syncTouch: false });
+      const frame = (t) => { lenis.raf(t); requestAnimationFrame(frame); };
+      requestAnimationFrame(frame);
+    }
+
     /* ---- smooth scroll to a section (menu clicks) ---- */
     let raf = 0;
     const cancel = () => { cancelAnimationFrame(raf); raf = 0; };
-    const targetY = (el) => (el.id === 'top' ? 0 : Math.max(0, el.getBoundingClientRect().top + scrollY - navH() - 14));
     function scrollToY(y) {
+      if (lenis) { lenis.scrollTo(y, { duration: Math.min(1.5, .7 + Math.abs(y - scrollY) / 3200), easing: (t) => 1 - Math.pow(1 - t, 4) }); return; }
       cancel();
       const from = scrollY, dist = y - from;
       if (reduce || Math.abs(dist) < 2) { scrollTo(0, y); return; }
@@ -31,6 +39,17 @@
       raf = requestAnimationFrame(step);
     }
     ['wheel', 'touchstart', 'keydown'].forEach((e) => addEventListener(e, cancel, { passive: true }));
+
+    /* ---- section positions are measured once (and again when the layout changes), never while scrolling ---- */
+    const spy = links.map((a) => ({ a, el: document.querySelector(a.getAttribute('href')) })).filter((x) => x.el);
+    let tops = [], maxScroll = 0, navHeight = 0, heroH = 0;
+    function measure() {
+      const y = scrollY;
+      navHeight = navH(); heroH = hero ? hero.offsetHeight : 0;
+      tops = spy.map((s) => (s.el.id === 'top' ? 0 : s.el.getBoundingClientRect().top + y));
+      maxScroll = root.scrollHeight - innerHeight;
+    }
+    const targetY = (el) => (el.id === 'top' ? 0 : Math.max(0, el.getBoundingClientRect().top + scrollY - navHeight - 14));
     document.addEventListener('click', (e) => {
       const a = e.target.closest('a[href^="#"]'); if (!a) return;
       const el = document.querySelector(a.getAttribute('href')); if (!el) return;
@@ -39,34 +58,39 @@
     });
 
     /* ---- scroll-spy: highlight the current section and slide the pill ---- */
-    const spy = links.map((a) => ({ a, el: document.querySelector(a.getAttribute('href')) })).filter((x) => x.el);
     function moveInd(a) {
       if (!ind || !a) return;
       ind.style.width = a.offsetWidth + 'px'; ind.style.transform = `translateX(${a.offsetLeft}px)`; ind.style.opacity = 1;
     }
     let current = null;
-    function spyUpdate() {
-      const line = scrollY + navH() + innerHeight * .35;
-      let best = spy[0];
-      for (const s of spy) if (s.el.id === 'top' ? true : s.el.getBoundingClientRect().top + scrollY <= line) best = s;
-      if (best && best.a !== current) {
-        current = best.a; links.forEach((l) => l.classList.toggle('on', l === current)); moveInd(current);
+    function spyUpdate(y) {
+      const line = y + navHeight + innerHeight * .35;
+      let best = 0;
+      for (let i = 0; i < tops.length; i++) if (tops[i] <= line) best = i;
+      const hit = spy[best];
+      if (hit && hit.a !== current) {
+        current = hit.a; links.forEach((l) => l.classList.toggle('on', l === current)); moveInd(current);
         const bar = current.parentElement; if (bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: current.offsetLeft - 40, behavior: reduce ? 'auto' : 'smooth' });
       }
     }
-    addEventListener('resize', () => moveInd(current));
+    addEventListener('resize', () => { measure(); moveInd(current); });
+    addEventListener('load', measure);
+    if ('ResizeObserver' in window) { let t; new ResizeObserver(() => { clearTimeout(t); t = setTimeout(measure, 120); }).observe(document.body); }
 
-    /* ---- one rAF-throttled scroll handler: bar, progress, hero parallax ---- */
-    let ticking = false;
+    /* ---- one rAF-throttled scroll handler. It only reads scrollY and writes cheap, compositor-only properties. ---- */
+    const stageEl = document.querySelector('.h-stage');
+    let ticking = false, wasScrolled = false;
     function onScroll() {
-      const y = scrollY, max = root.scrollHeight - innerHeight;
-      navbar && navbar.classList.toggle('scrolled', y > 8);
-      prog && prog.style.setProperty('--p', max > 0 ? (y / max).toFixed(4) : 0);
-      if (hero && !reduce) hero.style.setProperty('--sy', Math.min(y, 700));
-      spyUpdate(); ticking = false;
+      ticking = false;
+      const y = scrollY;
+      const sc = y > 8;
+      if (sc !== wasScrolled) { wasScrolled = sc; navbar && navbar.classList.toggle('scrolled', sc); }
+      prog && (prog.style.transform = `scaleX(${maxScroll > 0 ? Math.min(1, y / maxScroll).toFixed(4) : 0})`);
+      if (stageEl && !reduce && y < heroH) stageEl.style.transform = `translate3d(0,${(y * -.05).toFixed(1)}px,0)`;
+      spyUpdate(y);
     }
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-    onScroll();
+    measure(); onScroll();
 
     /* ---- reveal on scroll (with automatic stagger inside [data-stagger]) ---- */
     document.querySelectorAll('[data-stagger]').forEach((p) => [...p.children].forEach((c, i) => {
@@ -140,10 +164,13 @@
         const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
         if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
       }, { passive: true });
-      new IntersectionObserver((es) => { inView = es[0].isIntersecting; schedule(); }, { threshold: .25 }).observe(heroEl);
+      new IntersectionObserver((es) => { inView = es[0].isIntersecting; heroEl.classList.toggle('off', !es[0].isIntersecting); schedule(); }, { threshold: 0 }).observe(heroEl);
       document.addEventListener('visibilitychange', schedule);
       schedule();
     }
+
+    const strip = document.querySelector('.lp-marquee');
+    if (strip && 'IntersectionObserver' in window) new IntersectionObserver((es) => strip.classList.toggle('off', !es[0].isIntersecting)).observe(strip);
 
     /* ---- pointer parallax on the hero ---- */
     if (heroEl && fine && !reduce) {
