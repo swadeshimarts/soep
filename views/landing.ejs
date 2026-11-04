@@ -1,93 +1,117 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Falfox Digital Menu · QR menus for restaurants</title>
+<title>Digital Menu · QR menus for restaurants · A Falfox Product</title>
 <meta name="description" content="Give your restaurant a digital menu. Guests scan a QR code and browse your full menu with photos and prices on their phone. A Falfox product.">
-<meta name="theme-color" content="#f6f7ff">
+<meta name="theme-color" content="#fff5e9">
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/landing.css"></head><body class="lp">
 
-<header class="lp-nav"><div class="lp-wrap">
-  <a class="lp-logo" href="/"><span class="lp-mark"><svg viewBox="220 241 1200 1200" aria-hidden="true"><path d="M466 638H1115L1124 672L1256 639L384 1045L777 759Z"/></svg></span>Falfox <small>Digital Menu</small></a>
-  <nav>
-    <a class="lp-link" href="#how">How it works</a>
-    <a class="lp-link" href="#features">Features</a>
-    <a class="btn lp-ink" href="/login">Restaurant login</a>
-  </nav>
-</div></header>
+<header class="lp-hero-wrap">
+<div class="lp-wrap">
+  <div class="lp-nav">
+    <a class="lp-logo" href="/"><span class="lp-bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>Digital Menu</a>
+    <nav class="lp-links" aria-label="Main">
+      <a class="on" href="#top">Home</a><a href="#why">Features</a><a href="#menu">Guest menu</a><a href="#how">How it works</a>
+    </nav>
+    <div class="lp-auth"><a class="lp-login" href="/login">Login</a>
+      <% if (contact) { %><a class="rbtn line" href="mailto:<%= contact %>?subject=Digital%20menu%20for%20my%20restaurant">Get your menu</a><% } %></div>
+  </div>
 
-<section class="lp-hero">
-  <div class="lp-bg" aria-hidden="true"></div>
-  <div class="lp-wrap lp-center">
-    <div class="lp-pill"><i class="dot"></i><span class="lp-pill-t">Digital menus for restaurants</span> <b>A Falfox Product</b></div>
-    <h1>Your whole menu,<br><span class="gt">one scan away.</span></h1>
-    <p class="lp-lead">Guests point their phone at a QR code on the table and see your menu as beautiful photo cards. You update dishes and prices in seconds, with no reprinting.</p>
-    <div class="lp-cta">
-      <a class="btn lg" href="/login">Restaurant login <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      <% if (contact) { %><a class="btn ghost lg" href="mailto:<%= contact %>?subject=Digital%20menu%20for%20my%20restaurant">Get your menu</a><% } else { %><a class="btn ghost lg" href="#how">See how it works</a><% } %>
+  <div class="lp-hero" id="top">
+    <div class="lp-copy">
+      <p class="lp-eye"><i></i>DIGITAL MENUS FOR RESTAURANTS</p>
+      <h1><em>Serve</em> Your Best<br>with One <em class="ul">Scan</em></h1>
+      <p class="lp-lead">Guests point their phone at a QR code on the table and see your menu as beautiful photo cards. You update dishes and prices in seconds, with no reprinting.</p>
+      <div class="lp-cta">
+        <a class="rbtn solid" href="/login">Restaurant login</a>
+        <a class="rbtn line play" href="#how"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l8 5-8 5z"/></svg></span>How it works</a>
+      </div>
+      <div class="lp-spin" aria-hidden="true">
+        <svg viewBox="0 0 200 200"><defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+          <text><textPath href="#circ" startOffset="0">SCAN • ORDER • ENJOY • SCAN • ORDER • ENJOY • </textPath></text></svg>
+        <span><b>🍽️</b></span>
+      </div>
     </div>
-    <p class="lp-trust">No app to install · Update dishes in seconds · Your own QR code</p>
 
-    <div class="lp-visual" aria-hidden="true">
+    <div class="lp-stage" aria-hidden="true">
       <div class="lp-phone">
         <div class="lp-notch"></div>
         <div class="lp-phone-head">Your Restaurant</div>
         <div class="lp-chips"><span class="on">Starters</span><span>Mains</span><span>Desserts</span></div>
         <div class="lp-cards">
-          <div><i style="--c:#ffd8a8">🍕</i><b>Margherita</b><em>12.00</em></div>
-          <div><i style="--c:#ffc9c9">🍔</i><b>Smash Burger</b><em>9.50</em></div>
-          <div><i style="--c:#c3fae8">🥗</i><b>Garden Salad</b><em>7.00</em></div>
-          <div><i style="--c:#eebefa">🍰</i><b>Cheesecake</b><em>6.50</em></div>
+          <div><i style="--c:#ffd8a8">🍕</i><b>Margherita</b><em>₹320</em></div>
+          <div><i style="--c:#ffc9c9">🍔</i><b>Smash Burger</b><em>₹240</em></div>
+          <div><i style="--c:#c3fae8">🥗</i><b>Garden Salad</b><em>₹180</em></div>
+          <div><i style="--c:#eebefa">🍰</i><b>Cheesecake</b><em>₹210</em></div>
         </div>
       </div>
-      <div class="lp-qr">
-        <svg viewBox="0 0 29 29" width="84" height="84" shape-rendering="crispEdges">
-          <rect width="29" height="29" fill="#fff"/>
-          <g fill="#070726">
-            <path d="M2 2h7v7H2zM20 2h7v7h-7zM2 20h7v7H2z"/>
-            <g fill="#fff"><path d="M3 3h5v5H3zM21 3h5v5h-5zM3 21h5v5H3z"/></g>
-            <path d="M4 4h3v3H4zM22 4h3v3h-3zM4 22h3v3H4z"/>
-            <path d="M11 2h2v2h-2zM14 4h3v2h-3zM11 7h2v2h-2zM16 8h2v3h-2zM11 11h3v2h-3zM2 11h2v2H2zM6 12h3v2H6zM2 15h3v2H2zM8 16h2v3H8zM12 14h2v3h-2zM15 12h3v2h-3zM20 11h2v3h-2zM24 12h3v2h-3zM19 16h3v2h-3zM24 16h2v3h-2zM12 19h3v2h-3zM17 20h2v3h-2zM21 20h3v2h-3zM25 22h2v3h-2zM13 24h3v3h-3zM20 25h3v2h-3z"/>
-          </g>
-        </svg>
-        <span>Scan for menu</span>
+      <div class="lp-float"><i>🍕</i><div><b>Italian Pizza</b><span>★★★★☆</span><strong><u>₹</u>320</strong></div></div>
+      <div class="lp-side">
+        <div><i>🍔</i><b>Burger</b><span>Mushroom Sauce</span><strong><u>₹</u>240</strong></div>
+        <div><i>🍟</i><b>Food Combo</b><span>Mushroom Sauce</span><strong><u>₹</u>380</strong></div>
+        <div><i>🍕</i><b>Pizza</b><span>Mushroom Sauce</span><strong><u>₹</u>320</strong></div>
       </div>
     </div>
   </div>
-</section>
+</div>
+</header>
 
-<section id="how" class="lp-sec"><div class="lp-wrap">
-  <div class="lp-head"><span class="lp-eyebrow">How it works</span><h2>Up and running in three steps</h2></div>
+<section class="lp-band"><div class="lp-wrap lp-stats">
+  <div><b>0</b><span>Apps to install</span></div>
+  <div><b>1</b><span>QR code for your menu</span></div>
+  <div><b>100%</b><span>Phone friendly</span></div>
+  <div><b>Instant</b><span>Dish and price updates</span></div>
+</div></section>
+
+<section id="why" class="lp-sec lp-grey"><div class="lp-wrap">
+  <h2 class="lp-title">Why <em>Restaurants</em> Love It</h2>
+  <p class="lp-sub">Everything a menu needs, with nothing for you to install or print.</p>
+  <div class="lp-why">
+    <div><span style="--b:#fff0f3">📱</span><h3>Made for phones</h3><p>A fast, thumb-friendly card grid that works on any screen, with no app to install.</p></div>
+    <div><span style="--b:#fffceb">⚡</span><h3>Instant updates</h3><p>Change a price or hide a sold-out dish and every guest sees it immediately.</p></div>
+    <div><span style="--b:#ffebfc">🖼️</span><h3>Photo cards</h3><p>Show off your dishes with images, descriptions and prices, grouped by category.</p></div>
+    <div><span style="--b:#ecefff">🔒</span><h3>Your own login</h3><p>A private web dashboard for your team to manage the menu, from any browser.</p></div>
+  </div>
+
+  <div id="menu" class="lp-label"><b>Guest menu</b><i></i></div>
+  <h2 class="lp-title">A Peek At <em>Your</em> Menu</h2>
+  <p class="lp-sub">This is how dishes look on a guest's phone: photo, name, price and a short description.</p>
+  <div class="lp-dishes" aria-hidden="true">
+    <div><i style="--c:#ffe3cf">🍗</i><div class="row"><b>Chicken</b><strong>₹349</strong></div><p>Golden and crispy on the outside, tender on the inside, served with creamy mashed potatoes.</p><span>View dish</span></div>
+    <div><i style="--c:#fff0c9">🥘</i><div class="row"><b>Saffron Rice</b><strong>₹290</strong></div><p>Fluffy basmati rice infused with the rich aroma of saffron, seasoned with cardamom.</p><span>View dish</span></div>
+    <div><i style="--c:#ffd9de">🍔</i><div class="row"><b>Chicken Burger</b><strong>₹260</strong></div><p>Tender chicken breast topped with smoky BBQ sauce, crispy onions and melted cheese.</p><span>View dish</span></div>
+  </div>
+
+  <div id="how" class="lp-label"><b>How it works</b><i></i></div>
+  <h2 class="lp-title">Up And Running In <em>Three</em> Steps</h2>
+  <p class="lp-sub">From sign-up to a printed QR code in one sitting.</p>
   <div class="lp-steps">
-    <div class="lp-tile"><span class="lp-num">01</span><h3>We set you up</h3><p>Sign up and get your own dashboard login. Your restaurant gets a private menu page right away.</p></div>
-    <div class="lp-tile"><span class="lp-num">02</span><h3>Add your dishes</h3><p>Create categories, then add each item with a photo, name, description and price.</p></div>
-    <div class="lp-tile"><span class="lp-num">03</span><h3>Print the QR code</h3><p>Download your QR code from the dashboard and place it on tables, counters or flyers.</p></div>
+    <div><span>1</span><h3>We set you up</h3><p>Sign up and get your own dashboard login. Your restaurant gets a private menu page right away.</p></div>
+    <div><span>2</span><h3>Add your dishes</h3><p>Create categories, then add each item with a photo, name, description and price.</p></div>
+    <div><span>3</span><h3>Print the QR code</h3><p>Download your QR code from the dashboard and place it on tables, counters or flyers.</p></div>
   </div>
-</div></section>
 
-<section id="features" class="lp-sec lp-alt"><div class="lp-wrap">
-  <div class="lp-head"><span class="lp-eyebrow">Features</span><h2>Everything a menu needs</h2></div>
-  <div class="lp-feats">
-    <div class="lp-tile"><span class="lp-ico">📱</span><h3>Made for phones</h3><p>A fast, thumb-friendly card grid that works on any screen, with no app to install.</p></div>
-    <div class="lp-tile"><span class="lp-ico">🖼️</span><h3>Photo cards</h3><p>Show off your dishes with images, descriptions and prices, grouped by category.</p></div>
-    <div class="lp-tile"><span class="lp-ico">⚡</span><h3>Instant updates</h3><p>Change a price or hide a sold-out dish and every guest sees it immediately.</p></div>
-    <div class="lp-tile"><span class="lp-ico">🔳</span><h3>Your own QR code</h3><p>Download or print a high-resolution QR code that always points to your latest menu.</p></div>
-    <div class="lp-tile"><span class="lp-ico">🔒</span><h3>Your own login</h3><p>A private web dashboard for your team to manage the menu, from any browser.</p></div>
-    <div class="lp-tile"><span class="lp-ico">🧾</span><h3>Tidy by category</h3><p>Starters, mains, drinks, desserts: guests jump straight to what they want.</p></div>
-  </div>
-</div></section>
-
-<section class="lp-sec"><div class="lp-wrap">
   <div class="lp-banner">
-    <div><h2>Ready to go digital?</h2><p>Already a customer? Sign in to manage your menu.</p></div>
-    <div class="lp-cta">
-      <a class="btn lg lp-inv" href="/login">Login</a>
-      <% if (contact) { %><a class="btn lg lp-outline" href="mailto:<%= contact %>?subject=Digital%20menu%20for%20my%20restaurant">Contact us</a><% } %>
-    </div>
+    <div class="lp-plates" aria-hidden="true"><span>🍝</span><span>🍕</span></div>
+    <div class="lp-bt"><h2>Ready to go digital?</h2><p>Already a customer? Sign in to manage your menu, or talk to us to get yours set up.</p>
+      <div class="lp-cta"><a class="rbtn white" href="/login">Login</a><% if (contact) { %><a class="rbtn ghostw" href="mailto:<%= contact %>?subject=Digital%20menu%20for%20my%20restaurant">Contact us</a><% } %></div></div>
+    <div class="lp-qrbig" aria-hidden="true"><svg viewBox="0 0 120 60"><path d="M4 50C14 8 60 -4 100 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M92 14l10 11-14 3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b>QR</b></div>
   </div>
 </div></section>
 
-<footer class="lp-foot"><div class="lp-wrap">
-  <a class="lp-logo" href="/"><span class="lp-mark"><svg viewBox="220 241 1200 1200" aria-hidden="true"><path d="M466 638H1115L1124 672L1256 639L384 1045L777 759Z"/></svg></span>Falfox <small>Digital Menu</small></a>
-  <span>© <%= new Date().getFullYear() %> · <a href="https://falfox.com" target="_blank" rel="noopener">A <b>Falfox</b> Product</a></span>
-  <a href="/login">Restaurant login</a>
-</div></footer>
+<footer class="lp-foot">
+  <div class="lp-wrap">
+    <div class="lp-fgrid">
+      <div class="lp-fl"><h4>Contact</h4>
+        <% if (contact) { %><a href="mailto:<%= contact %>"><%= contact %></a><% } %>
+        <a href="/login">Restaurant login</a></div>
+      <div class="lp-fc"><a class="lp-logo" href="/"><span class="lp-bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>Digital Menu</a>
+        <p>Give your restaurant a digital menu. Guests scan a QR code and browse your dishes with photos and prices.</p>
+        <a class="rbtn solid" href="/login">Restaurant login</a></div>
+      <div class="lp-fr"><h4>Built by</h4>
+        <a class="lp-fx" href="https://falfox.com" target="_blank" rel="noopener">A <b>Falfox</b> Product</a>
+        <a href="https://falfox.com" target="_blank" rel="noopener">falfox.com</a></div>
+    </div>
+    <p class="lp-copy2">© <%= new Date().getFullYear() %> Digital Menu. <a href="https://falfox.com" target="_blank" rel="noopener">A <b>Falfox</b> Product</a>. All rights reserved.</p>
+  </div>
+</footer>
 </body></html>

@@ -46,7 +46,7 @@ const settle = () => new Promise(r => setTimeout(r, 100)); // file deletes are f
 test('pages are served', async () => {
   const home = await call('GET', '/');
   assert.equal(home.status, 200);
-  assert.match(home.body.toString(), /one scan away\./);
+  assert.match(home.body.toString(), /with One <em class="ul">Scan<\/em>/);
   assert.match(home.body.toString(), /A <b>Falfox<\/b> Product/);
   for (const p of ['/login', '/admin', '/dashboard']) {
     const r = await call('GET', p);

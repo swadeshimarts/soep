@@ -3,6 +3,9 @@
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(/fonts/inter-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 /* latin */
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(/fonts/inter-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* Montserrat, self-hosted: the homepage and guest menu headings */
+@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(/fonts/montserrat-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Montserrat'; font-style: italic; font-weight: 100 900; font-display: swap; src: url(/fonts/montserrat-latin-italic.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122; }
 /* Sora, self-hosted: headings, as on falfox.com */
 @font-face { font-family: 'Sora'; font-style: normal; font-weight: 100 800; font-display: swap; src: url(/fonts/sora-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122; }
 
@@ -258,3 +261,24 @@ body.menu-page .loadbar::after { background: linear-gradient(90deg, transparent,
 .skel-hero { height: 190px; border-radius: 0; background-color: var(--theme, var(--brand)); background-image: linear-gradient(90deg, transparent 25%, rgba(255,255,255,.18) 37%, transparent 63%); }
 .is-busy { opacity: .45; transition: opacity .15s; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .skel, .btn-loading::before, .loadbar::after { animation-duration: 3s; } }
+
+/* ---- guest menu: red / cream restaurant design (same for every restaurant) ---- */
+body.menu-page { --theme: #ff1844; --bg: #f7f7f7; --ink: #151515; --muted: #5b5b5b; --line: #ececec; --radius: 6px; --shadow: none; --brand: #ff1844; --brand-600: #e00f37; }
+body.menu-page h1, body.menu-page h2 { font-family: 'Montserrat', 'Inter', sans-serif; }
+body.menu-page .m-hero { background: #fff5e9; background-image: none; color: #151515; padding: 34px 16px 30px; }
+body.menu-page .m-hero img { border-radius: 50%; box-shadow: 0 0 0 4px #fff, 0 0 0 6px #ff1844; padding: 6px; }
+body.menu-page .m-hero h1 { font: italic 800 clamp(1.7rem, 6vw, 2.5rem)/1.25 'Montserrat', sans-serif; margin: 14px 0 6px; }
+body.menu-page .m-hero p { color: #5b5b5b; opacity: 1; } body.menu-page .m-hero .small { color: #ff1844; font-weight: 600; opacity: 1; }
+body.menu-page .m-bar { background: #fff; }
+body.menu-page .chip { border-radius: 6px; } body.menu-page .chip.on { background: #ff1844; border-color: #ff1844; }
+body.menu-page .m-sec h2 { font-weight: 600; font-size: 1.15rem; } body.menu-page .m-sec h2 span { color: #ff1844; }
+body.menu-page .m-card { border-radius: 6px; border: 0; background: #fff; }
+body.menu-page .m-card .thumb { aspect-ratio: 4 / 3; }
+body.menu-page .m-card .b { display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 10px; row-gap: 2px; padding: 12px 14px 14px; }
+body.menu-page .m-card .nm { grid-column: 1; font-weight: 700; }
+body.menu-page .m-card .pr { grid-column: 2; grid-row: 1; margin: 0; padding: 0; color: #151515; font: 600 1.1rem 'Inter', sans-serif; }
+body.menu-page .m-card .ds { grid-column: 1 / -1; grid-row: 2; }
+body.menu-page .m-foot { background: #0b0f12; color: #cfcfcf; padding: 30px 16px 34px; margin-top: 24px; }
+body.menu-page .m-foot a { color: #fff; } body.menu-page .m-foot .fx { color: #cfcfcf; padding-top: 14px; } body.menu-page .m-foot .fx b { color: #ff1844; }
+body.menu-page .skel-hero { background-color: #fff5e9; background-image: none; }
+body.menu-page .loadbar::after { background: linear-gradient(90deg, transparent, #ff1844, transparent); }
