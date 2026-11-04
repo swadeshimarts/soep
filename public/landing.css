@@ -175,13 +175,12 @@ html.js{scroll-behavior:auto} html:not(.js){scroll-behavior:smooth} [id]{scroll-
 
 .h-plate{position:absolute;left:50%;top:var(--cy);width:var(--ps);aspect-ratio:1;margin:calc(var(--ps) / -2) 0 0 calc(var(--ps) / -2);z-index:2;
   translate:calc(var(--mx,0)*-14px) calc(var(--my,0)*-10px + var(--sy,0)*.07px);pointer-events:none}
-.plate-i{width:100%;height:100%;border-radius:50%;opacity:0;transform:scale(.35) rotate(calc(-150deg * var(--dir,1)));
+.plate-i{width:100%;height:100%;border-radius:50%;opacity:0;transform:translateY(calc(70px * var(--dir,1))) scale(.55);
   box-shadow:0 0 0 clamp(6px,.9vw,12px) rgba(255,255,255,.94),0 50px 90px -20px rgba(0,0,0,.55),0 20px 40px rgba(0,0,0,.25)}
 .h-plate.on .plate-i{opacity:1;transform:none;transition:transform 1.25s var(--e) .12s,opacity .5s .12s}
-.h-plate.out .plate-i{opacity:0;transform:scale(.5) rotate(calc(130deg * var(--dir,1)));transition:transform .85s var(--e),opacity .5s .2s}
-.spin{width:100%;height:100%;border-radius:50%;overflow:hidden;animation:spin 80s linear infinite}
+.h-plate.out .plate-i{opacity:0;transform:translateY(calc(-70px * var(--dir,1))) scale(.6);transition:transform .85s var(--e),opacity .5s .2s}
+.spin{width:100%;height:100%;border-radius:50%;overflow:hidden}
 .spin img{width:100%;height:100%;object-fit:cover;display:block}
-@keyframes spin{to{transform:rotate(360deg)}}
 
 .h-ing{position:absolute;inset:0;z-index:3;pointer-events:none}
 .ing{position:absolute;left:var(--x);top:var(--y);width:calc(var(--s)*1px*var(--hk,1));height:calc(var(--s)*1px*var(--hk,1));margin:calc(var(--s)*-.5px*var(--hk,1)) 0 0 calc(var(--s)*-.5px*var(--hk,1));
@@ -230,4 +229,4 @@ html.js{scroll-behavior:auto} html:not(.js){scroll-behavior:smooth} [id]{scroll-
   .h-nav{display:none}
 }
 @media(max-width:560px){.h-thumbs{top:60%}.h-eye{display:none}.h-cta .rbtn{padding:12px 20px}}
-@media(prefers-reduced-motion:reduce){.spin,.ing svg{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.ing svg{animation:none!important}}
