@@ -1,0 +1,389 @@
+// The ordering flow end to end: customer -> manager -> kitchen -> table supplier -> payment, with the safety rules.
+const os = require('os');
+const fs = require('fs');
+const path = require('path');
+const http = require('http');
+const crypto = require('crypto');
+process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'menucard-ord-'));
+process.env.ADMIN_EMAIL = 'admin@test.com';
+process.env.ADMIN_PASSWORD = 'AdminPass123';
+process.env.BASE_URL = 'http://test.local';
+process.env.LOGIN_RATE_LIMIT = '10000';
+process.env.ORDER_RATE_LIMIT = '10000';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { startMongo } = require('./helpers');
+
+let base, server, mongo, db, payments;
+test.before(async () => {
+  mongo = await startMongo();
+  db = require('../lib/db');
+  payments = require('../lib/payments');
+  const app = require('../app');
+  await db.init();
+  await new Promise(r => { server = app.listen(0, () => { base = `http://localhost:${server.address().port}`; r(); }); });
+});
+test.after(async () => { server.close(); await db.close(); await mongo.stop(); fs.rmSync(process.env.DATA_DIR, { recursive: true, force: true }); });
+
+const call = async (method, url, { token, json, headers = {}, raw, sig } = {}) => {
+  const h = { ...headers };
+  if (token) h.authorization = `Bearer ${token}`;
+  if (json || raw) h['content-type'] = 'application/json';
+  if (sig) h['x-razorpay-signature'] = sig;
+  const res = await fetch(base + url, { method, headers: h, body: raw ?? (json ? JSON.stringify(json) : undefined) });
+  const type = res.headers.get('content-type') || '';
+  return { status: res.status, headers: res.headers, body: type.includes('json') ? await res.json() : Buffer.from(await res.arrayBuffer()) };
+};
+const login = async (identifier, password) => (await call('POST', '/api/v1/auth/login', { json: { identifier, password } })).body.token;
+const until = async (fn, ms = 3000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await new Promise(r => setTimeout(r, 25)); } return false; };
+
+// minimal Server-Sent Events client
+const sse = (url, headers = {}) => new Promise((resolve, reject) => {
+  const events = [];
+  const req = http.get(base + url, { headers }, res => {
+    let buf = '';
+    res.setEncoding('utf8');
+    res.on('data', d => {
+      buf += d;
+      let i;
+      while ((i = buf.indexOf('\n\n')) >= 0) {
+        const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+        const ev = /^event: (.+)$/m.exec(chunk)?.[1], data = /^data: (.+)$/m.exec(chunk)?.[1];
+        if (ev) events.push({ ev, data: JSON.parse(data) });
+      }
+    });
+    resolve({ events, status: res.statusCode, type: res.headers['content-type'], close: () => req.destroy() });
+  });
+  req.on('error', reject);
+});
+
+// ---- one restaurant with a full team, and a second one to prove they stay apart ----
+const S = {};
+async function setup(name, mobile, tag) {
+  const admin = await login('admin@test.com', 'AdminPass123');
+  const rest = (await call('POST', '/api/v1/admin/restaurants', { token: admin, json: { name, mobile, password: 'secret12' } })).body;
+  const owner = await login(mobile, 'secret12');
+  const cat = (await call('POST', '/api/v1/categories', { token: owner, json: { name: 'Mains' } })).body;
+  const add = async (n, price) => (await call('POST', '/api/v1/items', { token: owner, json: { name: n, price, category_id: cat.id } })).body;
+  const pizza = await add('Pizza', 320), cola = await add('Cola', 60.5);
+  const staff = {};
+  for (const role of ['manager', 'kitchen', 'waiter']) {
+    const r = await call('POST', '/api/v1/team', { token: owner, json: { role, name: `${tag} ${role}`, mobile: `${mobile.slice(0, -2)}${{ manager: 11, kitchen: 22, waiter: 33 }[role]}`, password: 'staff123' } });
+    assert.equal(r.status, 201, JSON.stringify(r.body));
+    staff[role] = await login(`${mobile.slice(0, -2)}${{ manager: 11, kitchen: 22, waiter: 33 }[role]}`, 'staff123');
+  }
+  return { rest, owner, slug: rest.slug, pizza, cola, staff };
+}
+test('setup: restaurants, menus and staff logins', async () => {
+  S.a = await setup('Order Cafe', '9100000000', 'A');
+  S.b = await setup('Other Cafe', '9200000000', 'B');
+  assert.ok(S.a.staff.manager && S.a.staff.kitchen && S.a.staff.waiter);
+});
+
+const place = (r, extra = {}) => call('POST', `/api/v1/public/menu/${r.slug}/orders`, { json: { name: 'Asha', mobile: '9876543210', table: '7', items: [{ item_id: r.pizza.id, qty: 2 }, { item_id: r.cola.id, qty: 1 }], idem_key: crypto.randomUUID(), ...extra } });
+const asCust = (o, token) => ({ headers: { 'x-order-token': token } });
+
+test('ordering is off until the owner switches it on', async () => {
+  let m = (await call('GET', `/api/v1/public/menu/${S.a.slug}`)).body;
+  assert.equal(m.restaurant.ordering, false);
+  assert.equal((await place(S.a)).status, 403);
+  const s = await call('PUT', '/api/v1/ordering/settings', { token: S.a.owner, json: { ordering_enabled: true, table_count: 12 } });
+  assert.equal(s.body.ordering_enabled, true);
+  await call('PUT', '/api/v1/ordering/settings', { token: S.b.owner, json: { ordering_enabled: true } });
+  m = (await call('GET', `/api/v1/public/menu/${S.a.slug}`)).body;
+  assert.equal(m.restaurant.ordering, true); assert.equal(m.restaurant.table_count, 12); assert.equal(m.restaurant.pay_online, false);
+});
+
+test('customer places an order: totals come from the menu, a double tap makes one order', async () => {
+  const key = crypto.randomUUID();
+  // a tampered price / name in the request is ignored
+  const r1 = await place(S.a, { idem_key: key, items: [{ item_id: S.a.pizza.id, qty: 2, price: 1, name: 'Free' }, { item_id: S.a.cola.id, qty: 1 }] });
+  assert.equal(r1.status, 201);
+  assert.equal(r1.body.order.total, 700.5);        // 2 x 320 + 60.50
+  assert.equal(r1.body.order.status, 'placed');
+  assert.match(r1.body.order.number, /^#\d{3}$/);
+  assert.ok(r1.body.token);
+  const r2 = await place(S.a, { idem_key: key }); // the same tap arrives again
+  assert.equal(r2.status, 200);
+  assert.equal(r2.body.order.id, r1.body.order.id);
+  assert.equal(r2.body.token, r1.body.token);
+  assert.equal(await db.cols.orders.countDocuments({ restaurant_id: S.a.rest.id, idem_key: key }), 1);
+  // two simultaneous submits with a fresh key: still exactly one order
+  const k2 = crypto.randomUUID();
+  const both = await Promise.all([place(S.a, { idem_key: k2 }), place(S.a, { idem_key: k2 })]);
+  assert.equal(new Set(both.map(r => r.body.order.id)).size, 1);
+  assert.equal(await db.cols.orders.countDocuments({ idem_key: k2 }), 1);
+  S.o1 = r1.body;
+});
+
+test('order input is validated', async () => {
+  assert.equal((await place(S.a, { name: '' })).status, 400);
+  assert.equal((await place(S.a, { mobile: 'abc' })).status, 400);
+  assert.equal((await place(S.a, { table: '' })).status, 400);
+  assert.equal((await place(S.a, { items: [] })).status, 400);
+  assert.equal((await place(S.a, { items: [{ item_id: S.a.pizza.id, qty: 999 }] })).status, 400);
+  assert.equal((await place(S.a, { items: [{ item_id: S.b.pizza.id, qty: 1 }] })).status, 409); // another restaurant's dish
+  await call('PATCH', `/api/v1/items/${S.a.cola.id}/availability`, { token: S.a.owner, json: { available: false } });
+  assert.equal((await place(S.a, { items: [{ item_id: S.a.cola.id, qty: 1 }] })).status, 409);   // sold out
+  await call('PATCH', `/api/v1/items/${S.a.cola.id}/availability`, { token: S.a.owner, json: { available: true } });
+});
+
+test('only the customer holding the token can see or change an order', async () => {
+  const { order, token } = S.o1;
+  assert.equal((await call('GET', `/api/v1/public/orders/${order.id}`, asCust(order, token))).status, 200);
+  assert.equal((await call('GET', `/api/v1/public/orders/${order.id}`, asCust(order, 'wrong'))).status, 404);
+  assert.equal((await call('GET', `/api/v1/public/orders/${order.id}`)).status, 404);
+  const other = await place(S.a);
+  assert.equal((await call('GET', `/api/v1/public/orders/${order.id}`, asCust(order, other.body.token))).status, 404);
+  assert.equal((await call('POST', `/api/v1/public/orders/${order.id}/cancel`, asCust(order, other.body.token))).status, 404);
+  await call('POST', `/api/v1/public/orders/${other.body.order.id}/cancel`, asCust(other.body.order, other.body.token));
+});
+
+test('roles: each person sees and does only their part', async () => {
+  const id = S.o1.order.id;
+  const { manager, kitchen, waiter } = S.a.staff;
+  // the manager sees it, with customer and money; the kitchen and table supplier do not see it yet
+  const m = await call('GET', '/api/v1/staff/orders', { token: manager });
+  const mo = m.body.orders.find(o => o.id === id);
+  assert.equal(mo.customer.mobile, '9876543210'); assert.equal(mo.total, 700.5);
+  assert.deepEqual((await call('GET', '/api/v1/staff/orders', { token: kitchen })).body.orders, []);
+  assert.deepEqual((await call('GET', '/api/v1/staff/orders', { token: waiter })).body.orders, []);
+  // wrong role -> 403
+  assert.equal((await call('POST', `/api/v1/staff/orders/${id}/confirm`, { token: kitchen, json: {} })).status, 403);
+  assert.equal((await call('POST', `/api/v1/staff/orders/${id}/ready`, { token: waiter, json: {} })).status, 403);
+  assert.equal((await call('POST', `/api/v1/staff/orders/${id}/served`, { token: kitchen, json: {} })).status, 403);
+  assert.equal((await call('POST', `/api/v1/staff/orders/${id}/paid`, { token: waiter, json: { method: 'cash' } })).status, 403);
+  assert.equal((await call('GET', '/api/v1/staff/menu', { token: kitchen })).status, 403);
+  assert.equal((await call('GET', '/api/v1/staff/orders')).status, 401);
+  // staff cannot use the owner's setup
+  assert.equal((await call('GET', '/api/v1/team', { token: manager })).status, 403);
+  assert.equal((await call('PUT', '/api/v1/ordering/settings', { token: manager, json: {} })).status, 403);
+  // out of order is refused: it is not confirmed, so the kitchen cannot mark it ready
+  const early = await call('POST', `/api/v1/staff/orders/${id}/ready`, { token: manager, json: {} });
+  assert.equal(early.status, 409);
+});
+
+test('another restaurant cannot see or touch the order', async () => {
+  const id = S.o1.order.id, mb = S.b.staff.manager;
+  assert.deepEqual((await call('GET', '/api/v1/staff/orders', { token: mb })).body.orders.filter(o => o.id === id), []);
+  assert.equal((await call('POST', `/api/v1/staff/orders/${id}/confirm`, { token: mb, json: {} })).status, 404);
+  assert.equal((await call('PATCH', `/api/v1/staff/orders/${id}/items`, { token: mb, json: { items: [] } })).status, 404);
+});
+
+test('the manager edits the order, stale edits are refused, then confirms (KOT)', async () => {
+  const id = S.o1.order.id, { manager, kitchen } = S.a.staff;
+  let o = (await call('GET', '/api/v1/staff/orders', { token: manager })).body.orders.find(x => x.id === id);
+  // remove the cola, make it 3 pizzas
+  const edit = await call('PATCH', `/api/v1/staff/orders/${id}/items`, { token: manager, json: { version: o.version, items: [{ item_id: S.a.pizza.id, qty: 3 }] } });
+  assert.equal(edit.status, 200, JSON.stringify(edit.body));
+  assert.equal(edit.body.order.total, 960); assert.equal(edit.body.order.items.length, 1);
+  // someone else still holding the old version cannot overwrite it
+  const stale = await call('PATCH', `/api/v1/staff/orders/${id}/items`, { token: manager, json: { version: o.version, items: [{ item_id: S.a.pizza.id, qty: 1 }] } });
+  assert.equal(stale.status, 409); assert.equal(stale.body.order.total, 960); // and gets the current order back
+  assert.equal((await call('PATCH', `/api/v1/staff/orders/${id}/items`, { token: manager, json: { version: edit.body.order.version, items: [] } })).status, 400);
+  // the customer sees the change
+  const c = (await call('GET', `/api/v1/public/orders/${id}`, { headers: { 'x-order-token': S.o1.token } })).body.order;
+  assert.equal(c.total, 960); assert.equal(c.edited, true);
+  // confirm sends the KOT; a stale version is refused
+  assert.equal((await call('POST', `/api/v1/staff/orders/${id}/confirm`, { token: manager, json: { version: o.version } })).status, 409);
+  const conf = await call('POST', `/api/v1/staff/orders/${id}/confirm`, { token: manager, json: { version: edit.body.order.version } });
+  assert.equal(conf.status, 200); assert.equal(conf.body.order.status, 'confirmed'); assert.equal(conf.body.order.kot.no, S.o1.order.number);
+  // the kitchen now sees it, without customer details or money
+  const k = (await call('GET', '/api/v1/staff/orders', { token: kitchen })).body.orders.find(x => x.id === id);
+  assert.equal(k.items[0].name, 'Pizza'); assert.equal(k.items[0].qty, 3);
+  assert.equal(k.customer, undefined); assert.equal(k.total, undefined); assert.equal(k.items[0].price, undefined);
+  // the manager can still change it while it is in the kitchen; the kitchen gets a change list
+  const e2 = await call('PATCH', `/api/v1/staff/orders/${id}/items`, { token: manager, json: { version: conf.body.order.version, items: [{ item_id: S.a.pizza.id, qty: 3 }, { item_id: S.a.cola.id, qty: 2 }] } });
+  assert.equal(e2.status, 200);
+  const k2 = (await call('GET', '/api/v1/staff/orders', { token: kitchen })).body.orders.find(x => x.id === id);
+  assert.equal(k2.kot.rev, 1); assert.deepEqual(k2.kot.changes.map(c => [c.type, c.name]), [['added', 'Cola']]);
+});
+
+test('two people pressing the same button: one wins, the other is told', async () => {
+  const fresh = (await place(S.a)).body.order;
+  const m = S.a.staff.manager;
+  const v = (await call('GET', '/api/v1/staff/orders', { token: m })).body.orders.find(o => o.id === fresh.id).version;
+  const rs = await Promise.all([1, 2, 3, 4].map(() => call('POST', `/api/v1/staff/orders/${fresh.id}/confirm`, { token: m, json: { version: v } })));
+  assert.deepEqual(rs.map(r => r.status).sort(), [200, 409, 409, 409]);
+  const lose = rs.find(r => r.status === 409);
+  assert.equal(lose.body.order.status, 'confirmed');
+  // reject vs confirm race on a new order
+  const o2 = (await place(S.a)).body.order;
+  const rr = await Promise.all([call('POST', `/api/v1/staff/orders/${o2.id}/confirm`, { token: m, json: {} }), call('POST', `/api/v1/staff/orders/${o2.id}/reject`, { token: m, json: { reason: 'Out of stock' } })]);
+  assert.equal(rr.filter(r => r.status === 200).length >= 1, true);
+  const final = await db.cols.orders.findOne({ _id: o2.id });
+  assert.ok(['confirmed', 'cancelled'].includes(final.status));
+});
+
+test('kitchen: Food Ready, then the table supplier delivers; customer is told', async () => {
+  const id = S.o1.order.id, { kitchen, waiter } = S.a.staff;
+  const stream = await sse(`/api/v1/public/orders/${id}/stream?t=${S.o1.token}`);
+  assert.match(stream.type, /text\/event-stream/);
+  await until(() => stream.events.some(e => e.ev === 'hello'));
+  const ready = await call('POST', `/api/v1/staff/orders/${id}/ready`, { token: kitchen, json: {} });
+  assert.equal(ready.status, 200); assert.equal(ready.body.order.status, 'ready');
+  assert.equal((await call('POST', `/api/v1/staff/orders/${id}/ready`, { token: kitchen, json: {} })).status, 409); // pressed twice
+  // the customer's open page receives "food ready" by itself
+  assert.ok(await until(() => stream.events.some(e => e.ev === 'order' && e.data.order.status === 'ready')), 'customer was not told');
+  const w = (await call('GET', '/api/v1/staff/orders', { token: waiter })).body.orders.find(o => o.id === id);
+  assert.ok(w); assert.equal(w.table, '7'); assert.equal(w.customer, undefined);
+  assert.equal((await call('GET', '/api/v1/staff/orders', { token: kitchen })).body.orders.some(o => o.id === id), false); // it left the kitchen board
+  const served = await call('POST', `/api/v1/staff/orders/${id}/served`, { token: waiter, json: {} });
+  assert.equal(served.body.order.status, 'served');
+  assert.ok(await until(() => stream.events.some(e => e.ev === 'order' && e.data.order.status === 'served')));
+  stream.close();
+});
+
+test('payment: tip, pay at the counter, manager records it', async () => {
+  const id = S.o1.order.id, t = S.o1.token, m = S.a.staff.manager;
+  const H = { headers: { 'x-order-token': t } };
+  const tip = await call('PATCH', `/api/v1/public/orders/${id}/tip`, { ...H, json: { tip: 50 } });
+  assert.equal(tip.body.order.tip, 50); assert.equal(tip.body.order.total, 1131); // 3 pizza 960 + 2 cola 121 + tip 50
+  assert.equal((await call('PATCH', `/api/v1/public/orders/${id}/tip`, { ...H, json: { tip: -5 } })).status, 400);
+  assert.equal((await call('PATCH', `/api/v1/public/orders/${id}/tip`, { ...H, json: { tip: 'lots' } })).status, 400);
+  // online payment is not set up at this restaurant
+  assert.equal((await call('POST', `/api/v1/public/orders/${id}/pay/online`, H)).status, 409);
+  // "I will pay at the counter" alerts the manager
+  const mgr = await sse('/api/v1/staff/stream', { authorization: `Bearer ${S.a.staff.manager}` });
+  const ktc = await sse('/api/v1/staff/stream', { authorization: `Bearer ${S.a.staff.kitchen}` });
+  await until(() => mgr.events.length && ktc.events.length);
+  const req = await call('POST', `/api/v1/public/orders/${id}/pay/counter`, H);
+  assert.equal(req.body.order.payment.requested, 'counter');
+  assert.ok(await until(() => mgr.events.some(e => e.ev === 'attention' && e.data.kind === 'pay-counter')));
+  await new Promise(r => setTimeout(r, 100));
+  assert.equal(ktc.events.some(e => e.ev === 'attention'), false, 'the kitchen must not get payment alerts');
+  assert.equal((await call('POST', `/api/v1/staff/orders/${id}/paid`, { token: m, json: { method: 'bitcoin' } })).status, 400);
+  const paid = await call('POST', `/api/v1/staff/orders/${id}/paid`, { token: m, json: { method: 'upi', tip: 80 } });
+  assert.equal(paid.status, 200); assert.equal(paid.body.order.status, 'paid'); assert.equal(paid.body.order.total, 1161); assert.equal(paid.body.order.payment.method, 'upi');
+  // paid is final: nothing moves, nothing is paid twice, the tip is locked
+  assert.equal((await call('POST', `/api/v1/staff/orders/${id}/paid`, { token: m, json: { method: 'cash' } })).status, 409);
+  assert.equal((await call('PATCH', `/api/v1/public/orders/${id}/tip`, { ...H, json: { tip: 1 } })).status, 409);
+  assert.equal((await call('PATCH', `/api/v1/staff/orders/${id}/items`, { token: m, json: { version: paid.body.order.version, items: [{ item_id: S.a.pizza.id, qty: 1 }] } })).status, 409);
+  mgr.close(); ktc.close();
+});
+
+test('online payment with Razorpay: verified signature, webhook, wrong amount ignored', async () => {
+  const KEY = 'rzp_test_abc123', SECRET = 'key_secret_value', HOOK = 'hook_secret_value';
+  const bad = await call('PUT', '/api/v1/ordering/settings', { token: S.a.owner, json: { razorpay_key_id: 'nonsense' } });
+  assert.equal(bad.status, 400);
+  const set = await call('PUT', '/api/v1/ordering/settings', { token: S.a.owner, json: { razorpay_key_id: KEY, razorpay_key_secret: SECRET, razorpay_webhook_secret: HOOK } });
+  assert.equal(set.body.can_pay_online, true); assert.equal(set.body.has_razorpay_secret, true);
+  assert.equal(JSON.stringify(set.body).includes(SECRET), false, 'secrets must never be sent back');
+  assert.equal((await call('GET', `/api/v1/public/menu/${S.a.slug}`)).body.restaurant.pay_online, true);
+
+  let created = 0;
+  payments.setCreateOrder(async ({ keyId, secret, amount }) => { created++; assert.equal(keyId, KEY); assert.equal(secret, SECRET); return { id: 'order_T' + created, amount }; });
+  const flow = async () => {
+    const o = (await place(S.a)).body, id = o.order.id, H = { headers: { 'x-order-token': o.token } };
+    const m = S.a.staff.manager;
+    await call('POST', `/api/v1/staff/orders/${id}/confirm`, { token: m, json: {} });
+    await call('POST', `/api/v1/staff/orders/${id}/ready`, { token: S.a.staff.kitchen, json: {} });
+    await call('POST', `/api/v1/staff/orders/${id}/served`, { token: S.a.staff.waiter, json: {} });
+    return { id, H };
+  };
+  // too early: the bill cannot be paid before the food is served
+  const early = (await place(S.a)).body;
+  assert.equal((await call('POST', `/api/v1/public/orders/${early.order.id}/pay/online`, { headers: { 'x-order-token': early.token } })).status, 409);
+
+  const { id, H } = await flow();
+  await call('PATCH', `/api/v1/public/orders/${id}/tip`, { ...H, json: { tip: 30 } });
+  const start = await call('POST', `/api/v1/public/orders/${id}/pay/online`, H);
+  assert.equal(start.status, 200, JSON.stringify(start.body));
+  assert.equal(start.body.amount, 70050 + 3000); assert.equal(start.body.key_id, KEY); assert.equal(start.body.currency, 'INR');
+  const rzOrder = start.body.razorpay_order_id;
+  const sign = (o, p, k = SECRET) => crypto.createHmac('sha256', k).update(`${o}|${p}`).digest('hex');
+  // a forged signature does not pay
+  const forged = await call('POST', `/api/v1/public/orders/${id}/pay/online/confirm`, { ...H, json: { razorpay_order_id: rzOrder, razorpay_payment_id: 'pay_1', razorpay_signature: sign(rzOrder, 'pay_1', 'wrong') } });
+  assert.equal(forged.status, 400);
+  assert.equal((await call('GET', `/api/v1/public/orders/${id}`, H)).body.order.status, 'served');
+  // a signature for a different Razorpay order does not pay this one
+  assert.equal((await call('POST', `/api/v1/public/orders/${id}/pay/online/confirm`, { ...H, json: { razorpay_order_id: 'order_other', razorpay_payment_id: 'pay_1', razorpay_signature: sign('order_other', 'pay_1') } })).status, 400);
+  const ok = await call('POST', `/api/v1/public/orders/${id}/pay/online/confirm`, { ...H, json: { razorpay_order_id: rzOrder, razorpay_payment_id: 'pay_1', razorpay_signature: sign(rzOrder, 'pay_1') } });
+  assert.equal(ok.status, 200); assert.equal(ok.body.order.status, 'paid'); assert.equal(ok.body.order.payment.method, 'online');
+  // the browser retrying the same confirmation is harmless
+  assert.equal((await call('POST', `/api/v1/public/orders/${id}/pay/online/confirm`, { ...H, json: { razorpay_order_id: rzOrder, razorpay_payment_id: 'pay_1', razorpay_signature: sign(rzOrder, 'pay_1') } })).status, 200);
+
+  // webhook: the customer closed the page right after paying
+  const w = await flow();
+  const st = (await call('POST', `/api/v1/public/orders/${w.id}/pay/online`, w.H)).body;
+  const body = (amount, extra = {}) => JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { id: 'pay_W', order_id: st.razorpay_order_id, amount, ...extra } } } });
+  const hook = (raw, key = HOOK) => call('POST', `/api/v1/webhooks/razorpay/${S.a.rest.id}`, { raw, sig: crypto.createHmac('sha256', key).update(raw).digest('hex') });
+  assert.equal((await hook(body(70050), 'wrong-secret')).status, 400);                  // bad signature
+  assert.equal((await call('POST', `/api/v1/webhooks/razorpay/${S.a.rest.id}`, { raw: body(70050) })).status, 400); // no signature
+  await hook(body(1));                                                                   // wrong amount is ignored
+  assert.equal((await call('GET', `/api/v1/public/orders/${w.id}`, w.H)).body.order.status, 'served');
+  assert.equal((await hook(body(70050))).status, 200);
+  assert.equal((await call('GET', `/api/v1/public/orders/${w.id}`, w.H)).body.order.status, 'paid');
+  assert.equal((await hook(body(70050))).status, 200);                                  // delivered twice: still fine
+  assert.equal(await db.cols.orders.countDocuments({ _id: w.id, status: 'paid' }), 1);
+  // a tip change after a Razorpay order exists forces a fresh one (no stale amount)
+  const t = await flow();
+  const s1 = (await call('POST', `/api/v1/public/orders/${t.id}/pay/online`, t.H)).body;
+  await call('PATCH', `/api/v1/public/orders/${t.id}/tip`, { ...t.H, json: { tip: 99 } });
+  assert.equal((await db.cols.orders.findOne({ _id: t.id })).payment.razorpay_order_id, null);
+  assert.equal((await call('POST', `/api/v1/public/orders/${t.id}/pay/online/confirm`, { ...t.H, json: { razorpay_order_id: s1.razorpay_order_id, razorpay_payment_id: 'pay_2', razorpay_signature: sign(s1.razorpay_order_id, 'pay_2') } })).status, 400);
+});
+
+test('live updates: staff screens get only what their role may see', async () => {
+  const mgr = await sse('/api/v1/staff/stream', { authorization: `Bearer ${S.a.staff.manager}` });
+  const ktc = await sse('/api/v1/staff/stream', { authorization: `Bearer ${S.a.staff.kitchen}` });
+  const wtr = await sse('/api/v1/staff/stream', { authorization: `Bearer ${S.a.staff.waiter}` });
+  const other = await sse('/api/v1/staff/stream', { authorization: `Bearer ${S.b.staff.manager}` });
+  await until(() => [mgr, ktc, wtr, other].every(s => s.events.length));
+  const o = (await place(S.a)).body;
+  assert.ok(await until(() => mgr.events.some(e => e.ev === 'order' && e.data.order.id === o.order.id && e.data.order.customer)), 'manager not told');
+  assert.ok(mgr.events.some(e => e.ev === 'attention' && e.data.kind === 'new-order'));
+  await new Promise(r => setTimeout(r, 150));
+  assert.equal(ktc.events.filter(e => e.ev === 'order').length + wtr.events.filter(e => e.ev === 'order').length, 0, 'kitchen/waiter must not see an order the manager has not confirmed');
+  assert.equal(other.events.some(e => e.ev === 'order'), false, 'another restaurant must see nothing');
+  await call('POST', `/api/v1/staff/orders/${o.order.id}/confirm`, { token: S.a.staff.manager, json: {} });
+  assert.ok(await until(() => ktc.events.some(e => e.ev === 'order' && e.data.order.id === o.order.id)));
+  const kev = ktc.events.find(e => e.ev === 'order').data.order;
+  assert.equal(kev.customer, undefined); assert.equal(kev.total, undefined);
+  [mgr, ktc, wtr, other].forEach(s => s.close());
+  // a stream needs a login (staff) or the order token (customer)
+  assert.equal((await call('GET', '/api/v1/staff/stream')).status, 401);
+  assert.equal((await call('GET', `/api/v1/public/orders/${o.order.id}/stream?t=nope`)).status, 404);
+});
+
+test('cancel: the customer can until the manager confirms; the manager can reject', async () => {
+  const a = (await place(S.a)).body;
+  const c = await call('POST', `/api/v1/public/orders/${a.order.id}/cancel`, { headers: { 'x-order-token': a.token } });
+  assert.equal(c.body.order.status, 'cancelled');
+  const b = (await place(S.a)).body;
+  await call('POST', `/api/v1/staff/orders/${b.order.id}/confirm`, { token: S.a.staff.manager, json: {} });
+  const late = await call('POST', `/api/v1/public/orders/${b.order.id}/cancel`, { headers: { 'x-order-token': b.token } });
+  assert.equal(late.status, 409); assert.equal(late.body.order.status, 'confirmed');
+  const rej = await call('POST', `/api/v1/staff/orders/${b.order.id}/reject`, { token: S.a.staff.manager, json: { reason: 'Kitchen closed' } });
+  assert.equal(rej.body.order.status, 'cancelled'); assert.equal(rej.body.order.cancel_reason, 'Kitchen closed');
+  assert.equal((await call('POST', `/api/v1/staff/orders/${b.order.id}/ready`, { token: S.a.staff.kitchen, json: {} })).status, 409);
+});
+
+test('staff accounts: owner manages them; disabled, deleted or other restaurants lose access', async () => {
+  const dup = await call('POST', '/api/v1/team', { token: S.a.owner, json: { role: 'waiter', name: 'Dup', mobile: '9100000011', password: 'abcdef' } });
+  assert.equal(dup.status, 409);
+  assert.equal((await call('POST', '/api/v1/team', { token: S.a.owner, json: { role: 'admin', name: 'X', mobile: '9100000099' } })).status, 400);
+  const made = await call('POST', '/api/v1/team', { token: S.a.owner, json: { role: 'waiter', name: 'Temp', mobile: '9100000055' } });
+  assert.equal(made.status, 201); assert.ok(made.body.generated_password);
+  const tok = await login('9100000055', made.body.generated_password);
+  assert.equal((await call('GET', '/api/v1/staff/orders', { token: tok })).status, 200);
+  assert.equal((await call('PATCH', `/api/v1/team/${made.body.id}`, { token: S.b.owner, json: { disabled: true } })).status, 404); // not their staff
+  await call('PATCH', `/api/v1/team/${made.body.id}`, { token: S.a.owner, json: { disabled: true } });
+  assert.equal((await call('GET', '/api/v1/staff/orders', { token: tok })).status, 401);
+  assert.equal((await call('POST', '/api/v1/auth/login', { json: { identifier: '9100000055', password: made.body.generated_password } })).status, 403);
+  const listed = await call('GET', '/api/v1/team', { token: S.a.owner });
+  assert.equal(listed.body.staff.length, 4); assert.equal(listed.body.staff.some(s => s.password_hash), false);
+  assert.equal((await call('DELETE', `/api/v1/team/${made.body.id}`, { token: S.a.owner })).status, 204);
+  // switching the restaurant off locks its staff out and hides the menu ordering
+  const admin = await login('admin@test.com', 'AdminPass123');
+  await call('PATCH', `/api/v1/admin/restaurants/${S.b.rest.id}`, { token: admin, json: { active: false } });
+  assert.equal((await call('GET', '/api/v1/staff/orders', { token: S.b.staff.manager })).status, 401);
+  assert.equal((await place(S.b)).status, 404);
+});
+
+test('table QR codes carry the table number', async () => {
+  const r = await call('GET', '/api/v1/ordering/table-qr.png?table=5', { token: S.a.owner });
+  assert.equal(r.status, 200); assert.equal(r.headers.get('content-type'), 'image/png');
+  assert.equal((await call('GET', '/api/v1/ordering/table-qr.png?table=5')).status, 401);
+});

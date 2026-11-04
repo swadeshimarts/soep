@@ -1,0 +1,103 @@
+// Ordering API: customer (public, proved by an order token), staff (manager / kitchen / table supplier, login), owner setup.
+const express = require('express');
+const rateLimit = require('express-rate-limit');
+const QRCode = require('qrcode');
+const { BASE_URL } = require('../lib/config');
+const svc = require('../lib/service');
+const { HttpError } = svc;
+const orders = require('../lib/orders');
+const team = require('../lib/team');
+const realtime = require('../lib/realtime');
+const { cols } = require('../lib/db');
+
+module.exports = function ordersRoutes(auth) {
+  const router = express.Router();
+  const placeLimiter = rateLimit({
+    // many guests share a restaurant's Wi-Fi (one IP), so this only stops abuse, not a busy evening
+    windowMs: 10 * 60 * 1000, limit: Number(process.env.ORDER_RATE_LIMIT) || 300, standardHeaders: true, legacyHeaders: false,
+    message: { error: 'Too many orders from this network. Please wait a few minutes.' },
+  });
+  const noStore = (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); };
+  const tokenOf = req => String(req.get('x-order-token') || req.query.t || req.body?.token || '');
+  const id = req => Number(req.params.id);
+
+  // A 409 carries the order as it is NOW, so the screen can refresh instead of showing a stale card.
+  const withConflict = (viewer, fn) => async (req, res, next) => {
+    try { await fn(req, res); }
+    catch (e) {
+      if (e.order) return res.status(e.status || 409).json({ error: e.message, order: orders.view(viewer(req), e.order) });
+      next(e);
+    }
+  };
+
+  // ======== customer ========
+  router.post('/public/menu/:slug/orders', placeLimiter, noStore, async (req, res) => {
+    const { order, token, duplicate } = await orders.placeOrder(req.params.slug, req.body || {});
+    res.status(duplicate ? 200 : 201).json({ order: orders.customerView(order), token });
+  });
+  router.get('/public/orders/:id', noStore, async (req, res) => res.json({ order: orders.customerView(await orders.ofCustomer(req.params.id, tokenOf(req))) }));
+  router.get('/public/orders/:id/stream', async (req, res) => {
+    const o = await orders.ofCustomer(req.params.id, tokenOf(req));
+    realtime.subscribe(`o:${o._id}`, req, res, { role: 'customer' });
+  });
+  const cust = viewer => withConflict(() => 'customer', viewer);
+  router.post('/public/orders/:id/cancel', noStore, cust(async (req, res) => res.json({ order: orders.customerView(await orders.cancelByCustomer(req.params.id, tokenOf(req))) })));
+  router.patch('/public/orders/:id/tip', noStore, cust(async (req, res) => res.json({ order: orders.customerView(await orders.setTip(req.params.id, tokenOf(req), req.body.tip)) })));
+  router.post('/public/orders/:id/pay/counter', noStore, cust(async (req, res) => res.json({ order: orders.customerView(await orders.requestCounterPayment(req.params.id, tokenOf(req))) })));
+  router.post('/public/orders/:id/pay/online', noStore, cust(async (req, res) => res.json(await orders.startOnlinePayment(req.params.id, tokenOf(req)))));
+  router.post('/public/orders/:id/pay/online/confirm', noStore, cust(async (req, res) => res.json({ order: orders.customerView(await orders.confirmOnlinePayment(req.params.id, tokenOf(req), req.body || {})) })));
+
+  // Razorpay calls this itself (signed with the restaurant's webhook secret), so it has no login.
+  router.post('/webhooks/razorpay/:rid', async (req, res) => {
+    if (!req.rawBody) throw new HttpError(400, 'Empty body');
+    res.json(await orders.razorpayWebhook(Number(req.params.rid), req.rawBody, req.get('x-razorpay-signature')));
+  });
+
+  // ======== staff ========
+  const STAFF = auth(['owner', 'manager', 'kitchen', 'waiter']);
+  const viewRole = req => (req.user.role === 'owner' ? 'manager' : req.user.role); // the owner sees what a manager sees
+  const need = (...roles) => (req, res, next) => (roles.includes(req.user.role) ? next() : next(new HttpError(403, 'Your role cannot do this')));
+  const MANAGE = ['owner', 'manager'];
+  const staffAct = (roles, fn) => [STAFF, need(...roles), noStore, withConflict(viewRole, fn)];
+  const rid = req => req.user.restaurant_id;
+
+  router.get('/staff/me', STAFF, noStore, async (req, res) => {
+    const r = await cols.restaurants.findOne({ _id: rid(req) });
+    res.json({
+      user: { id: req.user.id, name: req.user.name || '', role: req.user.role },
+      restaurant: { name: r.name, slug: r.slug, ordering_enabled: !!r.ordering_enabled, theme_color: r.theme_color },
+      can_manage: MANAGE.includes(req.user.role),
+    });
+  });
+  router.get('/staff/orders', STAFF, noStore, async (req, res) => res.json({ orders: await orders.listFor(rid(req), viewRole(req)), now: Date.now() }));
+  router.get('/staff/stream', STAFF, async (req, res) => realtime.subscribe(`r:${rid(req)}`, req, res, { role: viewRole(req) }));
+  router.get('/staff/menu', STAFF, need(...MANAGE), noStore, async (req, res) => {
+    const cats = await svc.listCategories(rid(req));
+    const items = await svc.listItems(rid(req));
+    res.json({ categories: cats.map(c => ({ id: c.id, name: c.name, items: items.filter(i => i.category_id === c.id && i.available).map(i => ({ id: i.id, name: i.name, price: i.price })) })).filter(c => c.items.length) });
+  });
+  router.post('/staff/orders/:id/confirm', ...staffAct(MANAGE, async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.confirm(req.user, id(req), req.body.version)) })));
+  router.post('/staff/orders/:id/reject', ...staffAct(MANAGE, async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.reject(req.user, id(req), req.body.reason)) })));
+  router.patch('/staff/orders/:id/items', ...staffAct(MANAGE, async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.editItems(req.user, id(req), req.body.version, req.body.items)) })));
+  router.post('/staff/orders/:id/ready', ...staffAct(['owner', 'manager', 'kitchen'], async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.foodReady(req.user, id(req))) })));
+  router.post('/staff/orders/:id/served', ...staffAct(['owner', 'manager', 'waiter'], async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.delivered(req.user, id(req))) })));
+  router.post('/staff/orders/:id/paid', ...staffAct(MANAGE, async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.markPaidAtCounter(req.user, id(req), req.body)) })));
+
+  // ======== owner setup ========
+  const OWNER = auth('owner');
+  router.get('/ordering/settings', OWNER, noStore, async (req, res) => res.json(await team.getSettings(rid(req))));
+  router.put('/ordering/settings', OWNER, async (req, res) => res.json(await team.updateSettings(rid(req), req.body)));
+  router.get('/ordering/table-qr.png', OWNER, async (req, res) => {
+    const r = await cols.restaurants.findOne({ _id: rid(req) });
+    const table = svc.text(req.query.table, 20);
+    const url = `${BASE_URL}/m/${r.slug}${table ? `?table=${encodeURIComponent(table)}` : ''}`;
+    res.type('png').set('Content-Disposition', req.query.download ? `attachment; filename="${r.slug}-table-${table || 'any'}.png"` : 'inline');
+    res.send(await QRCode.toBuffer(url, { width: Math.min(Math.max(Number(req.query.size) || 800, 128), 2048), margin: 2, errorCorrectionLevel: 'M' }));
+  });
+  router.get('/team', OWNER, noStore, async (req, res) => res.json({ staff: await team.listStaff(rid(req)), roles: team.ROLES }));
+  router.post('/team', OWNER, async (req, res) => res.status(201).json(await team.createStaff(rid(req), req.body)));
+  router.patch('/team/:id', OWNER, async (req, res) => res.json(await team.updateStaff(rid(req), id(req), req.body)));
+  router.delete('/team/:id', OWNER, async (req, res) => { await team.deleteStaff(rid(req), id(req)); res.status(204).end(); });
+
+  return router;
+};

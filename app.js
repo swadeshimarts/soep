@@ -29,7 +29,7 @@ app.use(helmet({
     },
   },
 }));
-app.use(compression());
+app.use(compression({ filter: (req, res) => (req.path.endsWith('/stream') ? false : compression.filter(req, res)) })); // never buffer the live event streams
 
 // Liveness/readiness probe for the host.
 app.get('/health', async (req, res) => {

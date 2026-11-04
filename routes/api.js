@@ -10,7 +10,8 @@ const svc = require('../lib/service');
 const { HttpError } = svc;
 
 const router = express.Router();
-router.use(express.json({ limit: '3mb' })); // photos arrive as base64 data URLs (resized in the browser first)
+// photos arrive as base64 data URLs (resized in the browser first); webhooks keep the raw bytes for their signature check
+router.use(express.json({ limit: '3mb', verify: (req, res, buf) => { if (req.originalUrl.includes('/webhooks/')) req.rawBody = buf; } }));
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, limit: Number(process.env.LOGIN_RATE_LIMIT) || 20, standardHeaders: true, legacyHeaders: false,
@@ -39,7 +40,7 @@ const auth = role => async (req, res, next) => {
   if (!u) throw new HttpError(401, 'Missing, invalid or expired login');
   // cookie-authenticated writes must come from this site (defence in depth on top of SameSite=Lax)
   if (viaCookie && !SAFE.has(req.method) && !sameOrigin(req)) throw new HttpError(403, 'Cross-site request blocked');
-  if (role && u.role !== role) throw new HttpError(403, 'Forbidden');
+  if (role && !(Array.isArray(role) ? role.includes(u.role) : u.role === role)) throw new HttpError(403, 'Forbidden');
   req.user = u;
   next();
 };
@@ -61,6 +62,7 @@ router.get('/public/menu/:slug', async (req, res) => {
     restaurant: {
       name: r.name, slug: r.slug, tagline: r.tagline, theme_color: r.theme_color, city: r.city, address: r.address,
       phone: r.contact_phone, logo: r.logo ? `${BASE_PATH}/uploads/${r.logo}` : null,
+      ordering: !!r.ordering_enabled, table_count: r.table_count || 0, pay_online: !!(r.rzp_key_id && r.rzp_secret_enc),
     },
     categories: m.sections.map(s => ({ id: s.id, name: s.name, items: s.items.map(svc.itemOut) })),
   });
@@ -147,6 +149,9 @@ adminMenu.use(async (req, res, next) => { await svc.getRestaurant(Number(req.par
 menuRoutes(adminMenu, req => Number(req.params.id));
 admin.use('/restaurants/:id', adminMenu);
 router.use('/admin', admin);
+
+// ---- ordering: customers (order token), staff roles, owner setup ----
+router.use(require('./orders')(auth));
 
 // ---- restaurant owner ----
 const owner = express.Router();

@@ -8,6 +8,7 @@ router.get('/login', (req, res) => sendPage(res, 'login.html'));
 router.get('/admin', (req, res) => sendPage(res, 'admin.html'));
 router.get('/api/docs', (req, res) => sendPage(res, 'api-docs.html'));
 router.get('/dashboard', (req, res) => sendPage(res, 'dashboard.html'));
+router.get('/staff', (req, res) => sendPage(res, 'staff.html'));
 // The menu page loads its data from the API; a missing/inactive/expired menu gets a real 404 status.
 router.get('/m/:slug', async (req, res) => { res.status(await svc.getMenu(req.params.slug) ? 200 : 404); sendPage(res, 'menu.html'); });
 
