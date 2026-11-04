@@ -5,7 +5,8 @@ const compression = require('compression');
 const path = require('path');
 const multer = require('multer');
 const db = require('./lib/db');
-const { isProd, UPLOAD_DIR, SESSION_SECRET } = require('./lib/config');
+const { isProd, UPLOAD_DIR, SESSION_SECRET, BASE_PATH } = require('./lib/config');
+const basepath = require('./lib/basepath');
 const { MongoStore } = require('./lib/store');
 const { HttpError } = require('./lib/service');
 
@@ -38,6 +39,7 @@ app.get('/health', async (req, res) => {
 
 // Pages, scripts and styles are re-checked on every load (cheap 304 when unchanged), so a deploy shows up immediately
 // and a browser never mixes an old script with a new one. Fonts never change, so they are cached for a year.
+app.use(basepath.assets); // under a sub-path, pages/scripts/styles are sent with their links prefixed (no effect otherwise)
 app.use(express.static(path.join(__dirname, 'public'), {
   setHeaders: (res, file) => res.setHeader('Cache-Control', /[\\/]fonts[\\/]/.test(file) ? 'public, max-age=31536000, immutable' : 'no-cache'),
 }));
@@ -52,7 +54,7 @@ app.use(session({
   secret: SESSION_SECRET,
   store: new MongoStore(() => db.cols.sessions),
   resave: false, saveUninitialized: false,
-  cookie: { httpOnly: true, sameSite: 'lax', secure: isProd ? 'auto' : false, maxAge: 1000 * 60 * 60 * 12 },
+  cookie: { path: BASE_PATH || '/', httpOnly: true, sameSite: 'lax', secure: isProd ? 'auto' : false, maxAge: 1000 * 60 * 60 * 12 },
 }));
 app.use('/api/v1', require('./routes/api'));
 app.use(require('./routes/web'));
@@ -70,4 +72,12 @@ app.use((err, req, res, next) => {
   res.status(status).send(status < 500 ? message : 'Something went wrong');
 });
 
-module.exports = app;
+if (!BASE_PATH) module.exports = app;
+else {
+  // Under a sub-path the whole app lives at BASE_PATH; /health also answers at the root for the host's own checks.
+  const outer = express();
+  outer.disable('x-powered-by');
+  outer.use(BASE_PATH, app);
+  outer.get('/health', app);
+  module.exports = outer;
+}

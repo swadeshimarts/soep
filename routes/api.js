@@ -3,7 +3,7 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const QRCode = require('qrcode');
-const { BASE_URL, SESSION_SECRET } = require('../lib/config');
+const { BASE_URL, BASE_PATH, SESSION_SECRET } = require('../lib/config');
 const { upload } = require('../lib/uploads');
 const { sign, verify } = require('../lib/token');
 const svc = require('../lib/service');
@@ -49,7 +49,7 @@ const id = req => Number(req.params.id);
 const photo = req => req.file?.filename || (typeof req.body.image === 'string' && req.body.image.startsWith('data:') ? svc.saveImageData(req.body.image) : null);
 
 // ---- docs ----
-router.get('/openapi.json', (req, res) => res.json(require('../lib/openapi')));
+router.get('/openapi.json', (req, res) => res.json({ ...require('../lib/openapi'), servers: [{ url: `${BASE_PATH}/api/v1` }] }));
 
 // ---- public ----
 router.get('/public/menu/:slug', async (req, res) => {
@@ -60,7 +60,7 @@ router.get('/public/menu/:slug', async (req, res) => {
   res.json({
     restaurant: {
       name: r.name, slug: r.slug, tagline: r.tagline, theme_color: r.theme_color, city: r.city, address: r.address,
-      phone: r.contact_phone, logo: r.logo ? `/uploads/${r.logo}` : null,
+      phone: r.contact_phone, logo: r.logo ? `${BASE_PATH}/uploads/${r.logo}` : null,
     },
     categories: m.sections.map(s => ({ id: s.id, name: s.name, items: s.items.map(svc.itemOut) })),
   });
@@ -82,7 +82,7 @@ router.post('/auth/session', loginLimiter, async (req, res, next) => {
   });
 });
 router.delete('/auth/session', (req, res) => {
-  const done = () => { res.clearCookie('sid'); res.status(204).end(); };
+  const done = () => { res.clearCookie('sid', { path: BASE_PATH || '/' }); res.status(204).end(); };
   req.session ? req.session.destroy(done) : done();
 });
 router.get('/auth/me', auth(), (req, res) => res.json({ user: svc.publicUser(req.user) }));
