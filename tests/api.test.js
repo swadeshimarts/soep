@@ -56,7 +56,11 @@ test('pages are served', async () => {
   assert.match(html, /id="wy-demo"/);                                               // the animated "Why restaurants love it" demo
   assert.match(html, /Why <em>Restaurants<\/em> Love It/);
   assert.match(html, /Everything a menu needs, with nothing for you to install or print\./);
-  assert.equal((html.match(/data-wy="/g) || []).length, 4);                         // the four features                                           // the old sample-dish cards are gone
+  assert.equal((html.match(/data-wy="/g) || []).length, 4);                         // the four features
+  assert.match(html, /id="hw-demo"/);                                               // the animated "How it works" demo
+  assert.match(html, /Up And Running In <em>Three<\/em> Steps/);
+  assert.match(html, /From sign-up to a printed QR code in one sitting\./);
+  assert.equal((html.match(/data-hw="/g) || []).length, 3);                         // the three steps                                           // the old sample-dish cards are gone
   for (const p of ['/login', '/admin', '/dashboard']) {
     const r = await call('GET', p);
     assert.equal(r.status, 200, p);

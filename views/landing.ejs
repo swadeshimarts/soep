@@ -229,16 +229,72 @@ const dishes = [
   </div>
 </div></section>
 
-<section class="lp-sec lp-grey lp-grey2"><div class="lp-wrap">
-  <div id="how" class="lp-label" data-reveal><b>How it works</b><i></i></div>
-  <h2 class="lp-title" data-reveal>Up And Running In <em>Three</em> Steps</h2>
-  <p class="lp-sub" data-reveal style="--d:.1s">From sign-up to a printed QR code in one sitting.</p>
-  <div class="lp-steps" data-stagger>
-    <div><span>1</span><h3>We set you up</h3><p>Sign up and get your own dashboard login. Your restaurant gets a private menu page right away.</p></div>
-    <div><span>2</span><h3>Add your dishes</h3><p>Create categories, then add each item with a photo, name, description and price.</p></div>
-    <div><span>3</span><h3>Print the QR code</h3><p>Download your QR code from the dashboard and place it on tables, counters or flyers.</p></div>
+<section id="how" class="lp-why2 lp-how2"><div class="lp-wrap lp-wy-grid">
+  <div class="lp-wy-copy" data-reveal>
+    <span class="lp-eyebrow2">How it works</span>
+    <h2>Up And Running In <em>Three</em> Steps</h2>
+    <p>From sign-up to a printed QR code in one sitting.</p>
+    <ul class="wy-features" id="hwList">
+      <li data-hw="1" class="on" tabindex="0" role="button"><span class="ico num" style="--b:#ff1844">1</span><div><b>We set you up</b><small>Sign up and get your own dashboard login. Your restaurant gets a private menu page right away.</small></div></li>
+      <li data-hw="2" tabindex="0" role="button"><span class="ico num" style="--b:#ff1844">2</span><div><b>Add your dishes</b><small>Create categories, then add each item with a photo, name, description and price.</small></div></li>
+      <li data-hw="3" tabindex="0" role="button"><span class="ico num" style="--b:#ff1844">3</span><div><b>Print the QR code</b><small>Download your QR code from the dashboard and place it on tables, counters or flyers.</small></div></li>
+    </ul>
   </div>
 
+  <div class="wy-wrap" data-reveal="scale"><div class="wy hw" id="hw-demo" data-s="1" aria-hidden="true">
+    <!-- 1 · we set you up -->
+    <div class="wy-sc sc1">
+      <div class="hw-form">
+        <div class="hw-fh"><b>New restaurant</b><em>Onboarding</em></div>
+        <div class="hw-fl">Restaurant name</div><div class="wy-in"><span class="ty a">Spice Garden</span></div>
+        <div class="hw-fl">Owner</div><div class="wy-in"><span class="ty b">Meena Kumar</span></div>
+        <div class="hw-fl">Mobile number (login)</div><div class="wy-in"><span class="ty c">98765 43210</span></div>
+        <div class="wy-btn hw-create">Create account</div>
+      </div>
+      <div class="hw-done">
+        <div class="hw-check"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div><b>Your dashboard is ready</b>
+        <div class="hw-url"><i>Dashboard</i><span>digital-menu.falfox.com/dashboard</span></div>
+        <div class="hw-url"><i>Your menu</i><span>digital-menu.falfox.com/m/spice-garden</span></div>
+        <div class="hw-cred"><span>Login: 98765 43210</span><span>Password: ••••••••</span></div>
+      </div>
+      <div class="wy-chip c7"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Your own dashboard login</div>
+      <div class="wy-chip c8"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Private menu page, ready</div>
+    </div>
+    <!-- 2 · add your dishes -->
+    <div class="wy-sc sc2">
+      <div class="hw-win2">
+        <div class="wy-bar"><i></i><i></i><i></i><span>digital-menu.falfox.com/dashboard</span></div>
+        <div class="hw-items">
+          <div class="hw-ic"><img src="/img/pizza.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Pizza</b><i>₹320</i></div></div>
+          <div class="hw-ic"><img src="/img/burger.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Burger</b><i>₹240</i></div></div>
+          <div class="hw-ic"><img src="/img/tacos.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Tacos</b><i>₹220</i></div></div>
+          <div class="hw-ic"><img src="/img/dosa.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Masala dosa</b><i>₹180</i></div></div>
+          <div class="hw-ic"><img src="/img/cake.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Cheesecake</b><i>₹210</i></div></div>
+          <div class="hw-ic new"><img src="/img/rice.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Chicken Biryani</b><i>₹290</i></div></div>
+        </div>
+        <div class="hw-modal"><div class="hw-mc">
+          <div class="hw-mh"><b>Add item</b><span>✕</span></div>
+          <div class="hw-photo"><span>Add a photo</span><img src="/img/rice.jpg" alt="" width="640" height="480" loading="lazy"></div>
+          <div class="hw-fl">Item name</div><div class="wy-in"><span class="ty a">Chicken Biryani</span></div>
+          <div class="hw-row2"><div><div class="hw-fl">Price (₹)</div><div class="wy-in"><span class="ty b">290</span></div></div><div><div class="hw-fl">Category</div><div class="wy-in"><span>Mains</span></div></div></div>
+          <div class="wy-btn hw-add">Add item</div>
+        </div></div>
+      </div>
+      <div class="wy-chip c9"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Photo, name, price</div>
+      <div class="wy-chip c10"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Live on your menu in seconds</div>
+    </div>
+    <!-- 3 · print the QR code -->
+    <div class="wy-sc sc3">
+      <div class="hw-qrcard"><b>Your menu QR code</b><div class="hw-qr"><svg viewBox="0 0 29 29" shape-rendering="crispEdges"><rect width="29" height="29" fill="#fff"/><g fill="#151515"><path d="M2 2h7v7H2zM20 2h7v7h-7zM2 20h7v7H2z"/><g fill="#fff"><path d="M3 3h5v5H3zM21 3h5v5h-5zM3 21h5v5H3z"/></g><path d="M4 4h3v3H4zM22 4h3v3h-3zM4 22h3v3H4z"/><path d="M11 2h2v2h-2zM14 4h3v2h-3zM11 7h2v2h-2zM16 8h2v3h-2zM11 11h3v2h-3zM2 11h2v2H2zM6 12h3v2H6zM2 15h3v2H2zM8 16h2v3H8zM12 14h2v3h-2zM15 12h3v2h-3zM20 11h2v3h-2zM24 12h3v2h-3zM19 16h3v2h-3zM24 16h2v3h-2zM12 19h3v2h-3zM17 20h2v3h-2zM21 20h3v2h-3zM25 22h2v3h-2zM13 24h3v3h-3zM20 25h3v2h-3z"/></g></svg></div><div class="hw-qbtns"><span class="p">Download</span><span>Copy link</span></div></div>
+      <div class="hw-printer"><i></i><u></u></div>
+      <div class="hw-pwrap"><div class="hw-poster"><b>Spice Garden</b><small>Scan to view our menu</small><div class="hw-pq"><svg viewBox="0 0 29 29" shape-rendering="crispEdges"><rect width="29" height="29" fill="#fff"/><g fill="#151515"><path d="M2 2h7v7H2zM20 2h7v7h-7zM2 20h7v7H2z"/><g fill="#fff"><path d="M3 3h5v5H3zM21 3h5v5h-5zM3 21h5v5H3z"/></g><path d="M4 4h3v3H4zM22 4h3v3h-3zM4 22h3v3H4z"/><path d="M11 2h2v2h-2zM14 4h3v2h-3zM11 7h2v2h-2zM16 8h2v3h-2zM11 11h3v2h-3zM2 11h2v2H2zM6 12h3v2H6zM2 15h3v2H2zM8 16h2v3H8zM12 14h2v3h-2zM15 12h3v2h-3zM20 11h2v3h-2zM24 12h3v2h-3zM19 16h3v2h-3zM24 16h2v3h-2zM12 19h3v2h-3zM17 20h2v3h-2zM21 20h3v2h-3zM25 22h2v3h-2zM13 24h3v3h-3zM20 25h3v2h-3z"/></g></svg></div><em>digital-menu.falfox.com</em></div></div>
+      <div class="wy-chip c11"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Download in one click</div>
+      <div class="wy-chip c12"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Place it on every table</div>
+    </div>
+  </div></div>
+</div></section>
+
+<section class="lp-sec lp-grey lp-grey2"><div class="lp-wrap">
   <div class="lp-banner" data-reveal="scale">
     <div class="lp-plates" aria-hidden="true"><img decoding="async" src="/img/rice.jpg" alt="" loading="lazy" width="640" height="480"><img decoding="async" src="/img/pizza.jpg" alt="" loading="lazy" width="640" height="480"></div>
     <div class="lp-bt"><h2>Ready to go digital?</h2><p>Register your restaurant, or send us an enquiry and we will set up your menu for you.</p>
