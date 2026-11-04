@@ -103,19 +103,8 @@
       const io = new IntersectionObserver((es) => es.forEach((en) => {
         if (!en.isIntersecting) return;
         en.target.classList.add('in'); io.unobserve(en.target);
-        en.target.querySelectorAll('[data-count]').forEach(count);
-        if (en.target.hasAttribute('data-count')) count(en.target);
       }), { threshold: .15, rootMargin: '0px 0px -6% 0px' });
       targets.forEach((t) => io.observe(t));
-    }
-
-    /* ---- count-up numbers ---- */
-    function count(el) {
-      const end = Number(el.dataset.count), suf = el.dataset.suffix || '';
-      if (reduce || !isFinite(end)) return;
-      const t0 = performance.now(), dur = 1500;
-      const tick = (now) => { const p = Math.min(1, (now - t0) / dur); el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))) + suf; if (p < 1) requestAnimationFrame(tick); };
-      el.textContent = '0' + suf; requestAnimationFrame(tick);
     }
 
     /* ---- hero: dish showcase (morphing colour, spinning plates, drifting ingredients) ---- */
