@@ -25,6 +25,9 @@
 
 
 <%
+const wa = (msg) => 'https://wa.me/' + whatsapp + '?text=' + encodeURIComponent(msg);
+const REGISTER = wa('Hi Falfox team, I would like to register my restaurant for Digital Menu (QR menu and ordering). Could you please get in touch with me?');
+const ENQUIRY = wa('Hi Falfox team, I have an enquiry about Digital Menu for restaurants. Could you please get in touch with me?');
 const dishes = [
   { img:'pizza',   name:'PIZZA',      desc:'Wood-fired, blistered crust with fresh basil and molten mozzarella.', c1:'#ff1844', c2:'#ff6b81', c3:'#8f0020',
     ing:[['tomato',8,22,96,-20,0,.7],['leaf',21,76,74,40,2,.5],['leaf',86,17,84,-30,1,.9],['tomato',88,68,120,25,4,.4],['chili',72,86,62,10,0,.6]] },
@@ -62,10 +65,9 @@ const dishes = [
     <a class="lp-logo" href="#top"><span class="lp-bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>Digital Menu</a>
     <nav class="lp-links" id="links" aria-label="Main">
       <i class="lp-ind" aria-hidden="true"></i>
-      <a href="#top">Home</a><a href="#why">Features</a><a href="#menu">Guest menu</a><a href="#how">How it works</a>
+      <a href="#top">Home</a><a href="#why">Features</a><a href="#ar">On your table</a><a href="#how">How it works</a>
     </nav>
-    <div class="lp-auth"><a class="lp-login" href="/login">Login</a>
-      <% if (contact) { %><a class="rbtn line" href="mailto:<%= contact %>?subject=Digital%20menu%20for%20my%20restaurant">Get your menu</a><% } %></div>
+    <div class="lp-auth"><a class="rbtn solid sm lp-loginbtn" href="/login">Login</a><a class="rbtn line sm" href="<%= REGISTER %>" target="_blank" rel="noopener">Register</a></div>
   </div>
 </div></div>
 
@@ -123,15 +125,48 @@ const dishes = [
     <div><span style="--b:#ecefff">🔒</span><h3>Your own login</h3><p>A private web dashboard for your team to manage the menu, from any browser.</p></div>
   </div>
 
-  <div id="menu" class="lp-label" data-reveal><b>Guest menu</b><i></i></div>
-  <h2 class="lp-title" data-reveal>A Peek At <em>Your</em> Menu</h2>
-  <p class="lp-sub" data-reveal style="--d:.1s">This is how dishes look on a guest's phone: photo, name, price and a short description.</p>
-  <div class="lp-dishes" aria-hidden="true" data-stagger>
-    <div><img decoding="async" src="/img/chicken.jpg" alt="" loading="lazy" width="640" height="480"><div class="row"><b>Chicken</b><strong>₹349</strong></div><p>Golden and crispy on the outside, tender on the inside, served with creamy mashed potatoes.</p><span>View dish</span></div>
-    <div><img decoding="async" src="/img/rice.jpg" alt="" loading="lazy" width="640" height="480"><div class="row"><b>Saffron Rice</b><strong>₹290</strong></div><p>Fluffy basmati rice infused with the rich aroma of saffron, seasoned with cardamom.</p><span>View dish</span></div>
-    <div><img decoding="async" src="/img/burger.jpg" alt="" loading="lazy" width="640" height="480"><div class="row"><b>Chicken Burger</b><strong>₹260</strong></div><p>Tender chicken breast topped with smoky BBQ sauce, crispy onions and melted cheese.</p><span>View dish</span></div>
+</div></section>
+
+<section id="ar" class="lp-ar"><div class="lp-wrap lp-ar-grid">
+  <div class="lp-ar-copy" data-reveal>
+    <span class="lp-eyebrow2">On your table</span>
+    <h2>See every dish on the table <em>before you order</em></h2>
+    <p>Point the phone at the table and the dish appears at full size, with its name, price and an Add button. Guests choose with their eyes, and order in one tap.</p>
+    <ol class="ar-steps" id="arSteps">
+      <li data-st="1"><i>1</i><div><b>Scan the table</b><span>Open the menu from the QR code on the table.</span></div></li>
+      <li data-st="2"><i>2</i><div><b>Dish appears on the table</b><span>It lands where the guest is sitting, in real size.</span></div></li>
+      <li data-st="3"><i>3</i><div><b>Add to order</b><span>One tap, and it goes straight to your team.</span></div></li>
+    </ol>
+    <small class="ar-cap">Concept preview. The pictures show the idea.</small>
   </div>
 
+  <div class="ar" id="ar-demo" data-reveal="scale" aria-hidden="true">
+    <div class="ar-phone">
+      <i class="ar-notch"></i>
+      <div class="ar-screen">
+        <div class="ar-bg"></div>
+        <div class="ar-top"><span class="ar-pill"><i></i>AR view</span><b id="arStatus">Scanning the table…</b></div>
+        <div class="ar-view">
+          <div class="ar-world" id="arWorld">
+            <div class="ar-table"></div>
+            <div class="ar-grid"></div>
+            <div class="ar-shadow"></div>
+            <div class="ar-plate"><img id="arImg" alt="" width="900" height="900" src="/img/hero-rice.jpg"></div>
+          </div>
+        </div>
+        <div class="ar-reticle"><i></i><i></i><i></i><i></i></div>
+        <div class="ar-scan"></div>
+        <div class="ar-steam"><i></i><i></i><i></i></div>
+        <div class="ar-tag t1"><b id="arName">Chicken Biryani</b><span id="arPrice">₹290</span></div>
+        <div class="ar-tag t2"><span>Freshly cooked</span><em>Serves 1</em></div>
+        <button class="ar-add" type="button" tabindex="-1"><span class="a">+ Add to order</span><span class="b">✓ Added</span></button>
+      </div>
+    </div>
+    <div class="ar-orbit"><i></i><i></i></div>
+  </div>
+</div></section>
+
+<section class="lp-sec lp-grey lp-grey2"><div class="lp-wrap">
   <div id="how" class="lp-label" data-reveal><b>How it works</b><i></i></div>
   <h2 class="lp-title" data-reveal>Up And Running In <em>Three</em> Steps</h2>
   <p class="lp-sub" data-reveal style="--d:.1s">From sign-up to a printed QR code in one sitting.</p>
@@ -143,8 +178,8 @@ const dishes = [
 
   <div class="lp-banner" data-reveal="scale">
     <div class="lp-plates" aria-hidden="true"><img decoding="async" src="/img/rice.jpg" alt="" loading="lazy" width="640" height="480"><img decoding="async" src="/img/pizza.jpg" alt="" loading="lazy" width="640" height="480"></div>
-    <div class="lp-bt"><h2>Ready to go digital?</h2><p>Already a customer? Sign in to manage your menu, or talk to us to get yours set up.</p>
-      <div class="lp-cta"><a class="rbtn white" href="/login">Login</a><% if (contact) { %><a class="rbtn ghostw" href="mailto:<%= contact %>?subject=Digital%20menu%20for%20my%20restaurant">Contact us</a><% } %></div></div>
+    <div class="lp-bt"><h2>Ready to go digital?</h2><p>Register your restaurant, or send us an enquiry and we will set up your menu for you.</p>
+      <div class="lp-cta"><a class="rbtn white" href="<%= REGISTER %>" target="_blank" rel="noopener">Register</a><a class="rbtn ghostw" href="<%= ENQUIRY %>" target="_blank" rel="noopener">Enquiry</a></div></div>
     <div class="lp-qrbig" aria-hidden="true"><svg viewBox="0 0 120 60"><path d="M4 50C14 8 60 -4 100 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M92 14l10 11-14 3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b>QR</b></div>
   </div>
 </div></section>
@@ -154,6 +189,7 @@ const dishes = [
     <div class="lp-fgrid" data-stagger>
       <div class="lp-fl"><h4>Contact</h4>
         <% if (contact) { %><a href="mailto:<%= contact %>"><%= contact %></a><% } %>
+        <a href="<%= ENQUIRY %>" target="_blank" rel="noopener">Enquiry on WhatsApp</a>
         <a href="/login">Restaurant login</a></div>
       <div class="lp-fc"><a class="lp-logo" href="/"><span class="lp-bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>Digital Menu</a>
         <p>Give your restaurant a digital menu. Guests scan a QR code and browse your dishes with photos and prices.</p>

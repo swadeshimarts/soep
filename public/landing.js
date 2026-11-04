@@ -182,6 +182,46 @@
     const strip = document.querySelector('.lp-marquee');
     if (strip && 'IntersectionObserver' in window) new IntersectionObserver((es) => strip.classList.toggle('off', !es[0].isIntersecting)).observe(strip);
 
+
+    /* ---- AR "on your table" demo: scan -> surface found -> the dish lands on the table -> add to order -> next dish ---- */
+    const arEl = document.getElementById('ar-demo'), arSec = document.getElementById('ar');
+    if (arEl && arSec) {
+      const dishes = [
+        { img: 'rice', name: 'Chicken Biryani', price: '₹290' }, { img: 'pizza', name: 'Wood-fired Pizza', price: '₹320' },
+        { img: 'burger', name: 'Smash Burger', price: '₹240' }, { img: 'dosa', name: 'Masala Dosa', price: '₹180' },
+        { img: 'kebab', name: 'Charcoal Kebab', price: '₹350' }, { img: 'tacos', name: 'Street Tacos', price: '₹220' },
+      ];
+      const steps = [...document.querySelectorAll('#arSteps li')], status = document.getElementById('arStatus');
+      const img = document.getElementById('arImg'), nm = document.getElementById('arName'), pr = document.getElementById('arPrice');
+      let n = 0, timers = [], running = false;
+      const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+      const mark = (k) => steps.forEach((s) => s.classList.toggle('on', Number(s.dataset.st) === k));
+      const clear = () => { timers.forEach(clearTimeout); timers = []; };
+      function cycle() {
+        if (!running) return;
+        const d = dishes[n % dishes.length]; n++;
+        arEl.classList.remove('found', 'drop', 'show', 'add', 'out');
+        const pre = new Image(); pre.src = `/img/hero-${d.img}.jpg`;                                  // the photo is ready before the dish lands
+        const next = dishes[n % dishes.length]; new Image().src = `/img/hero-${next.img}.jpg`;
+        img.src = pre.src; nm.textContent = d.name; pr.textContent = d.price;
+        arEl.classList.add('scan'); status.textContent = 'Scanning the table…'; mark(1);
+        at(1300, () => { arEl.classList.add('found'); status.textContent = 'Table found'; });
+        at(2000, () => { arEl.classList.add('drop'); mark(2); status.textContent = 'Placing the dish'; });
+        at(3300, () => { arEl.classList.add('show'); status.textContent = d.name; });
+        at(5600, () => { arEl.classList.add('add'); mark(3); status.textContent = 'Added to order'; });
+        at(7400, () => { arEl.classList.add('out'); arEl.classList.remove('scan'); });
+        at(8300, cycle);
+      }
+      const still = () => { arEl.classList.add('found', 'drop', 'show'); status.textContent = dishes[0].name; mark(2); }; // reduced motion: one calm, finished frame
+      if (reduce) still();
+      else if ('IntersectionObserver' in window) {
+        new IntersectionObserver((es) => {
+          const vis = es[0].isIntersecting; arSec.classList.toggle('off', !vis);
+          if (vis && !running) { running = true; cycle(); } else if (!vis && running) { running = false; clear(); }
+        }, { threshold: .25 }).observe(arSec);
+      } else { running = true; cycle(); }
+    }
+
     /* ---- pointer parallax on the hero ---- */
     if (heroEl && fine && !reduce) {
       let mx = 0, my = 0, pend = false;
