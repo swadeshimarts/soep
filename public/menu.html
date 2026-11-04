@@ -9,6 +9,7 @@
 <body class="menu-page">
 <div id="app"><div class="skel skel-hero"></div><div style="max-width:1080px;margin:0 auto;padding:14px 12px"><div class="skel skel-row" style="border-radius:99px"></div><div class="m-grid" style="margin-top:18px"><div class="skel skel-card"></div><div class="skel skel-card"></div><div class="skel skel-card"></div><div class="skel skel-card"></div></div></div></div>
 <script src="/app.js"></script>
+<script src="/order.js"></script>
 <script>
 const slug = location.pathname.split('/').pop();
 let data;
@@ -17,8 +18,9 @@ const thumb = (i) => i.image
   ? `<div class="thumb"><img src="${esc(i.image)}" alt="${esc(i.name)}" loading="lazy" decoding="async"></div>`
   : `<div class="thumb" aria-hidden="true">${esc(i.name.trim().charAt(0).toUpperCase())}</div>`;
 
-const card = (i) => `<button class="m-card" data-item="${i.id}" aria-label="${esc(i.name)}, ${rupees(i.price)}">
-  ${thumb(i)}<div class="b"><div class="nm">${esc(i.name)}</div>${i.description ? `<div class="ds">${esc(i.description)}</div>` : ''}<div class="pr">${rupees(i.price)}</div></div></button>`;
+const ordering = () => !!data?.restaurant?.ordering;
+const card = (i) => `${ordering() ? '<div class="m-cardwrap">' : ''}<button class="m-card" data-item="${i.id}" aria-label="${esc(i.name)}, ${rupees(i.price)}">
+  ${thumb(i)}<div class="b"><div class="nm">${esc(i.name)}</div>${i.description ? `<div class="ds">${esc(i.description)}</div>` : ''}<div class="pr">${rupees(i.price)}</div></div></button>${ordering() ? Ordering.cardControl(i) + '</div>' : ''}`;
 
 function render(filter = '') {
   const q = filter.trim().toLowerCase();
@@ -48,10 +50,10 @@ function setActive(id, scroll = true) {
 function openItem(id) {
   const i = data.categories.flatMap((c) => c.items).find((x) => x.id === id); if (!i) return;
   const el = document.createElement('div'); el.className = 'sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
-  el.innerHTML = `<div class="sheet-wrap"><button class="sheet-close" aria-label="Close">✕</button><div class="sheet-box">${thumb(i)}<div class="sheet-body"><h2>${esc(i.name)}</h2><div class="pr">${rupees(i.price)}</div>${i.description ? `<p>${esc(i.description)}</p>` : ''}</div></div></div>`;
+  el.innerHTML = `<div class="sheet-wrap"><button class="sheet-close" aria-label="Close">✕</button><div class="sheet-box">${thumb(i)}<div class="sheet-body"><h2>${esc(i.name)}</h2><div class="pr">${rupees(i.price)}</div>${i.description ? `<p>${esc(i.description)}</p>` : ''}${ordering() ? Ordering.sheetControl(i) : ''}</div></div></div>`;
   const close = () => { el.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', onKey); };
   const onKey = (e) => { if (e.key === 'Escape') close(); };
-  el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('.sheet-close')) close(); });
+  el.addEventListener('click', (e) => { if (ordering() && Ordering.handle(e)) return; if (e.target === el || e.target.closest('.sheet-close')) close(); });
   document.addEventListener('keydown', onKey); document.body.appendChild(el); document.body.style.overflow = 'hidden';
 }
 
@@ -65,6 +67,7 @@ function openItem(id) {
     <div class="m-bar"><div class="m-search"><input type="search" id="q" placeholder="Search dishes" aria-label="Search dishes" autocomplete="off"><div id="layout"></div></div><div class="m-chips" id="chips" role="tablist"></div></div>
     <main class="m-wrap" id="sections"></main>
     <footer class="m-foot">${r.address ? esc(r.address) + '<br>' : ''}${r.phone ? `<a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>` : ''}<a class="fx" href="https://falfox.com" target="_blank" rel="noopener">A <b>Falfox</b> Product</a></footer>`;
+  if (r.ordering) Ordering.init(data);
   render();
   viewToggle($('#layout'), 'dm_view_menu', (m) => $('#sections').classList.toggle('as-list', m === 'list')); // guests pick grid or list; remembered on their phone
   addEventListener('scroll', () => { // at the very bottom of a short menu, highlight the last category
@@ -75,7 +78,7 @@ function openItem(id) {
     const c = e.target.closest('.chip'); if (!c) return;
     lockUntil = Date.now() + 1000; setActive(c.dataset.cat); document.getElementById('cat-' + c.dataset.cat)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  $('#sections').addEventListener('click', (e) => { const c = e.target.closest('.m-card'); if (c) openItem(Number(c.dataset.item)); });
+  $('#sections').addEventListener('click', (e) => { if (ordering() && Ordering.handle(e)) return; const c = e.target.closest('.m-card'); if (c) openItem(Number(c.dataset.item)); });
 })();
 </script>
 </body></html>

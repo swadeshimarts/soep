@@ -1,0 +1,198 @@
+// Order desk: the same page for the manager, kitchen in-charge and table supplier (the server decides what each may see and do).
+const COLUMNS = {
+  manager: [
+    { key: 'placed', title: 'New orders', empty: 'No new orders', statuses: ['placed'] },
+    { key: 'confirmed', title: 'In the kitchen', empty: 'Nothing cooking', statuses: ['confirmed'] },
+    { key: 'ready', title: 'Ready to serve', empty: 'Nothing waiting', statuses: ['ready'] },
+    { key: 'served', title: 'Bill & payment', empty: 'No open bills', statuses: ['served'] },
+    { key: 'done', title: 'Done (last 12 h)', empty: 'Nothing yet', statuses: ['paid', 'cancelled'], newestFirst: true },
+  ],
+  kitchen: [{ key: 'confirmed', title: 'Kitchen orders (KOT)', empty: 'No orders to cook right now', statuses: ['confirmed'] }],
+  waiter: [{ key: 'ready', title: 'Ready to deliver', empty: 'Nothing to deliver right now', statuses: ['ready'] }],
+};
+const ROLE_NAME = { owner: 'Owner', manager: 'Restaurant manager', kitchen: 'Kitchen in-charge', waiter: 'Table supplier' };
+
+let me, role, orders = new Map(), menu = null, activeCol = null, soundOn = false, audio;
+const main = $('#stMain');
+const clock = (iso) => new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+const ago = (iso) => { const s = Math.max(0, Math.floor((Date.now() - new Date(iso)) / 1000)), m = Math.floor(s / 60); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : m ? `${m}m ${String(s % 60).padStart(2, '0')}s` : `${s}s`; };
+const tone = (iso, warn = 8, late = 15) => { const m = (Date.now() - new Date(iso)) / 60000; return m >= late ? 'late' : m >= warn ? 'warn' : ''; };
+
+/* ---------- sound + alerts ---------- */
+function beep() {
+  if (!soundOn) return;
+  try {
+    audio ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+    [[880, 0], [1175, .18]].forEach(([f, t]) => {
+      const o = audio.createOscillator(), g = audio.createGain(); o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(audio.destination);
+      const at = audio.currentTime + t; g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.35, at + .02); g.gain.exponentialRampToValueAtTime(.0001, at + .32); o.start(at); o.stop(at + .35);
+    });
+  } catch {}
+}
+function alertUser(msg) { toast(msg); beep(); try { navigator.vibrate?.([200, 100, 200]); } catch {} }
+function setSound(on) {
+  soundOn = on; try { localStorage.setItem('dm_staff_sound', on ? '1' : '0'); } catch {}
+  $('#stSound').textContent = on ? 'Sound on' : 'Sound off'; $('#stSound').classList.toggle('on', on);
+  if (on) { beep(); }
+}
+$('#stSound').addEventListener('click', () => setSound(!soundOn));
+
+/* ---------- state ---------- */
+const colOf = (o) => (COLUMNS[role].find((c) => c.statuses.includes(o.status)) || {}).key;
+function upsert(o, quiet) {
+  const had = orders.get(o.id);
+  if (!colOf(o)) orders.delete(o.id); else orders.set(o.id, o);
+  if (!quiet) {
+    if (role === 'kitchen' && o.status === 'confirmed') { if (!had) alertUser(`New order ${o.number} · Table ${o.table}`); else if ((o.kot?.rev || 0) > (had.kot?.rev || 0)) alertUser(`Order ${o.number} was changed`); }
+    if (role === 'waiter' && o.status === 'ready' && !had) alertUser(`Order ${o.number} ready · Table ${o.table}`);
+    if (role === 'manager' && had && had.status !== 'ready' && o.status === 'ready') toast(`${o.number} is ready · Table ${o.table}`);
+  }
+  render();
+}
+async function resync() {
+  try { const r = await api('/api/v1/staff/orders'); orders = new Map(r.orders.filter(colOf).map((o) => [o.id, o])); render(); } catch {}
+}
+
+/* ---------- rendering ---------- */
+const lines = (o, big) => `<ul class="st-lines ${big ? 'big' : ''}">${o.items.map((i) => `<li><b>${i.qty}×</b> <span>${esc(i.name)}</span>${i.note ? `<em>${esc(i.note)}</em>` : ''}</li>`).join('')}</ul>`;
+const changes = (o) => (o.kot?.rev > 0 && o.kot.changes?.length ? `<div class="st-upd"><b>Updated</b> ${o.kot.changes.map((c) => c.type === 'added' ? `+ ${esc(c.name)} ×${c.to}` : c.type === 'removed' ? `− ${esc(c.name)}` : `${esc(c.name)} ${c.from}→${c.to}`).join(' · ')}</div>` : '');
+const payBadge = (o) => (o.payment?.requested === 'counter' ? '<span class="pill warn">Pays at counter</span>' : '');
+function card(o) {
+  const head = `<div class="st-head"><b class="st-no">${esc(o.number)}</b><span class="st-tbl">Table ${esc(o.table)}</span><time class="st-age ${role === 'kitchen' ? tone(o.confirmed_at || o.created_at) : role === 'waiter' ? tone(o.ready_at || o.created_at, 3, 6) : tone(o.created_at)}" data-since="${esc(role === 'kitchen' ? o.confirmed_at || o.created_at : role === 'waiter' ? o.ready_at || o.created_at : o.created_at)}">${ago(role === 'kitchen' ? o.confirmed_at || o.created_at : role === 'waiter' ? o.ready_at || o.created_at : o.created_at)}</time></div>`;
+  const id = `data-id="${o.id}"`;
+  if (role === 'kitchen') return `<article class="st-card" ${id}>${head}${changes(o)}${lines(o, true)}${o.note ? `<p class="st-note">${esc(o.note)}</p>` : ''}<button class="st-go lg" data-act="ready" ${id}>Food Ready</button></article>`;
+  if (role === 'waiter') return `<article class="st-card" ${id}>${head}${lines(o, true)}<button class="st-go lg" data-act="served" ${id}>Delivered to table</button></article>`;
+  const who = `<div class="st-who">${esc(o.customer?.name || '')} · <a href="tel:${esc(o.customer?.mobile || '')}">${esc(o.customer?.mobile || '')}</a></div>`;
+  const total = `<div class="st-total"><span>${o.edited ? 'Edited · ' : ''}Total</span><b>${rupees(o.total)}</b></div>`;
+  let acts = '';
+  if (o.status === 'placed') acts = `<button class="st-go" data-act="confirm" ${id}>Confirm &amp; send to kitchen</button><div class="st-row"><button class="ghost sm" data-act="edit" ${id}>Edit items</button><button class="danger sm" data-act="reject" ${id}>Reject</button></div>`;
+  else if (o.status === 'confirmed') acts = `<div class="st-row"><button class="ghost sm" data-act="edit" ${id}>Edit items</button><button class="ghost sm" data-act="ready" ${id}>Mark ready</button><button class="danger sm" data-act="reject" ${id}>Cancel</button></div>`;
+  else if (o.status === 'ready') acts = `<button class="st-go" data-act="served" ${id}>Mark served</button>`;
+  else if (o.status === 'served') acts = `<button class="st-go" data-act="paid" ${id}>Take payment</button>`;
+  else if (o.status === 'paid') acts = `<div class="st-done">Paid ${o.payment.method ? `· ${esc(o.payment.method)}` : ''}${o.tip ? ` · tip ${rupees(o.tip)}` : ''}</div>`;
+  else if (o.status === 'cancelled') acts = `<div class="st-done bad">Cancelled${o.cancel_reason ? ` · ${esc(o.cancel_reason)}` : ''}</div>`;
+  return `<article class="st-card s-${o.status}" ${id}>${head}${changes(o)}${lines(o)}${o.note ? `<p class="st-note">${esc(o.note)}</p>` : ''}${who}${total}${payBadge(o)}${acts}</article>`;
+}
+function render() {
+  const cols = COLUMNS[role], list = [...orders.values()];
+  activeCol ??= cols[0].key;
+  $('#stTabs').innerHTML = cols.length > 1 ? cols.map((c) => `<button type="button" data-col="${c.key}" class="${c.key === activeCol ? 'on' : ''}">${c.title}<b>${list.filter((o) => c.statuses.includes(o.status)).length}</b></button>`).join('') : '';
+  main.className = 'st-main ' + (cols.length > 1 ? 'multi' : 'single');
+  main.innerHTML = `<div class="st-cols">${cols.map((c) => {
+    const items = list.filter((o) => c.statuses.includes(o.status)).sort((a, b) => (c.newestFirst ? -1 : 1) * (new Date(a.created_at) - new Date(b.created_at)));
+    return `<section class="st-col ${c.key === activeCol ? 'show' : ''}" data-col="${c.key}"><h2>${c.title}<span>${items.length}</span></h2>${items.length ? items.map(card).join('') : `<p class="st-empty">${c.empty}</p>`}</section>`;
+  }).join('')}</div>`;
+  const urgent = role === 'kitchen' ? list.filter((o) => o.status === 'confirmed').length : role === 'waiter' ? list.filter((o) => o.status === 'ready').length : list.filter((o) => o.status === 'placed').length;
+  document.title = (urgent ? `(${urgent}) ` : '') + 'Order desk · Digital Menu';
+}
+$('#stTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-col]'); if (b) { activeCol = b.dataset.col; render(); } });
+setInterval(() => document.querySelectorAll('[data-since]').forEach((t) => { t.textContent = ago(t.dataset.since); }), 1000);
+setInterval(() => render(), 30000); // refreshes the "late" colours
+
+/* ---------- actions ---------- */
+async function run(btn, path, body, method = 'POST') {
+  if (btn) btn.disabled = true;
+  try { const r = await api(path, method, body || {}); if (r.order) upsert(r.order, true); return r.order; }
+  catch (e) { if (e.data?.order) upsert(e.data.order, true); else await resync(); toast(e.message); return null; }
+  finally { if (btn && btn.isConnected) btn.disabled = false; }
+}
+main.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const o = orders.get(Number(b.dataset.id)); if (!o) return;
+  const base = `/api/v1/staff/orders/${o.id}`;
+  switch (b.dataset.act) {
+    case 'confirm': return void (await run(b, `${base}/confirm`, { version: o.version }) && toast(`${o.number} sent to the kitchen`));
+    case 'ready': return void (await run(b, `${base}/ready`));
+    case 'served': return void (await run(b, `${base}/served`));
+    case 'reject': return rejectDialog(o);
+    case 'edit': return editDialog(o);
+    case 'paid': return payDialog(o);
+  }
+});
+
+function rejectDialog(o) {
+  const m = openModal({ title: `${o.status === 'placed' ? 'Reject' : 'Cancel'} order ${o.number}`, sub: `Table ${o.table}`, html: `
+    <label>Reason (the customer will see this)</label><input id="rjWhy" maxlength="140" placeholder="e.g. Kitchen is closed, item sold out">
+    <div class="err" id="rjErr" role="alert"></div>
+    <div class="card-foot"><button class="ghost" type="button" data-close>Keep order</button><button class="danger-solid" id="rjGo" type="button">Cancel order</button></div>` });
+  $('#rjGo', m).addEventListener('click', async () => { if (await run($('#rjGo', m), `/api/v1/staff/orders/${o.id}/reject`, { reason: $('#rjWhy', m).value })) closeModal(); });
+}
+
+async function payDialog(o) {
+  let method = 'cash';
+  const m = openModal({ title: `Payment · ${o.number}`, sub: `Table ${o.table} · ${o.customer?.name || ''}`, html: `
+    <div class="st-bill">${o.items.map((i) => `<div><span>${i.qty}× ${esc(i.name)}</span><b>${rupees(i.price * i.qty)}</b></div>`).join('')}<div class="sum"><span>Subtotal</span><b>${rupees(o.subtotal)}</b></div></div>
+    <label>Tip (₹)</label><input id="pyTip" type="number" min="0" step="1" inputmode="numeric" value="${o.tip || 0}">
+    <p class="st-total big"><span>Total to collect</span><b id="pyTotal">${rupees(o.total)}</b></p>
+    ${o.payment?.requested === 'counter' ? '<p class="note">The customer asked to pay at the counter.</p>' : ''}
+    <label>Received by</label><div class="st-methods" id="pyMethods">${['cash', 'upi', 'card'].map((x, i) => `<button type="button" class="${i ? 'ghost' : ''}" data-m="${x}">${x.toUpperCase()}</button>`).join('')}</div>
+    <div class="err" id="pyErr" role="alert"></div>
+    <div class="card-foot"><button class="ghost" type="button" data-close>Close</button><button id="pyGo" type="button">Mark as paid</button></div>` });
+  const upd = () => { $('#pyTotal', m).textContent = rupees(o.subtotal + Math.max(0, Number($('#pyTip', m).value) || 0)); };
+  $('#pyTip', m).addEventListener('input', upd);
+  $('#pyMethods', m).addEventListener('click', (ev) => { const b = ev.target.closest('[data-m]'); if (!b) return; method = b.dataset.m; m.querySelectorAll('[data-m]').forEach((x) => x.classList.toggle('ghost', x !== b)); });
+  $('#pyGo', m).addEventListener('click', async () => { if (await run($('#pyGo', m), `/api/v1/staff/orders/${o.id}/paid`, { method, tip: Number($('#pyTip', m).value) || 0 })) { closeModal(); toast('Payment recorded'); } else $('#pyErr', m).textContent = 'Could not record the payment. The order may have changed.'; });
+}
+
+async function editDialog(o) {
+  menu ??= (await api('/api/v1/staff/menu')).categories;
+  let cur = o, lines = o.items.map((i) => ({ item_id: i.item_id, name: i.name, price: i.price, qty: i.qty, note: i.note || '' }));
+  const m = openModal({ title: `Edit order ${o.number}`, sub: `Table ${o.table}${o.status === 'confirmed' ? ' · already in the kitchen, they will be told' : ''}`, wide: true, html: `
+    <div id="edLines"></div>
+    <label>Add an item</label>
+    <div class="st-add"><select id="edPick"><option value="">Choose a dish…</option>${menu.map((c) => `<optgroup label="${esc(c.name)}">${c.items.map((i) => `<option value="${i.id}">${esc(i.name)} — ${rupees(i.price)}</option>`).join('')}</optgroup>`).join('')}</select><button type="button" class="ghost" id="edAdd">Add</button></div>
+    <p class="st-total big"><span>Total</span><b id="edTotal"></b></p>
+    <div class="err" id="edErr" role="alert"></div>
+    <div class="card-foot"><button class="ghost" type="button" data-close>Close</button><button id="edSave" type="button">Save changes</button></div>` });
+  const paint = () => {
+    $('#edLines', m).innerHTML = lines.length ? lines.map((l, i) => `<div class="st-line"><div class="nm">${esc(l.name)}<small>${rupees(l.price)}</small></div>
+      <div class="qty"><button type="button" class="ghost sm" data-d="-1" data-i="${i}" aria-label="Less">−</button><b>${l.qty}</b><button type="button" class="ghost sm" data-d="1" data-i="${i}" aria-label="More">+</button></div>
+      <input class="line-note" data-n="${i}" maxlength="140" placeholder="Note" value="${esc(l.note)}"><button type="button" class="danger sm" data-rm="${i}" aria-label="Remove">✕</button></div>`).join('') : '<p class="muted">No items. Add one below, or reject the order instead.</p>';
+    $('#edTotal', m).textContent = rupees(lines.reduce((s, l) => s + l.price * l.qty, 0) + (cur.tip || 0));
+  };
+  paint();
+  m.addEventListener('click', (ev) => {
+    const d = ev.target.closest('[data-d]'), rm = ev.target.closest('[data-rm]');
+    if (d) { const l = lines[Number(d.dataset.i)]; l.qty = Math.min(50, Math.max(1, l.qty + Number(d.dataset.d))); paint(); }
+    if (rm) { lines.splice(Number(rm.dataset.rm), 1); paint(); }
+  });
+  m.addEventListener('input', (ev) => { const n = ev.target.closest('[data-n]'); if (n) lines[Number(n.dataset.n)].note = n.value; });
+  $('#edAdd', m).addEventListener('click', () => {
+    const id = Number($('#edPick', m).value); if (!id) return;
+    const dish = menu.flatMap((c) => c.items).find((i) => i.id === id); const ex = lines.find((l) => l.item_id === id);
+    if (ex) ex.qty = Math.min(50, ex.qty + 1); else lines.push({ item_id: id, name: dish.name, price: dish.price, qty: 1, note: '' });
+    $('#edPick', m).value = ''; paint();
+  });
+  $('#edSave', m).addEventListener('click', async () => {
+    $('#edErr', m).textContent = '';
+    if (!lines.length) { $('#edErr', m).textContent = 'An order needs at least one item. Reject it instead.'; return; }
+    const latest = orders.get(o.id) || cur;
+    const r = await run($('#edSave', m), `/api/v1/staff/orders/${o.id}/items`, { version: latest.version, items: lines.map((l) => ({ item_id: l.item_id, qty: l.qty, note: l.note })) }, 'PATCH');
+    if (r) { closeModal(); toast('Order updated'); } else { cur = orders.get(o.id) || cur; $('#edErr', m).textContent = 'Someone changed this order at the same time. Check it and save again.'; }
+  });
+}
+
+/* ---------- live connection ---------- */
+function setLive(on) { const el = $('#stLive'); el.classList.toggle('off', !on); el.querySelector('span').textContent = on ? 'Live' : 'Reconnecting…'; }
+function connect() {
+  const es = new EventSource('/api/v1/staff/stream');
+  es.addEventListener('hello', () => { setLive(true); resync(); }); // every (re)connect reloads the truth, so nothing missed while offline stays missed
+  es.addEventListener('order', (e) => upsert(JSON.parse(e.data).order));
+  es.addEventListener('attention', (e) => { const a = JSON.parse(e.data); if (a.kind === 'new-order') alertUser(`New order ${a.number} · Table ${a.table}`); else if (a.kind === 'pay-counter') alertUser(`Table ${a.table} will pay at the counter (${a.number})`); });
+  es.onerror = () => setLive(false);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) resync(); });
+setInterval(() => { if (!document.hidden) resync(); }, 30000); // safety net if a stream was silently dropped by a network
+
+(async () => {
+  me = await api('/api/v1/staff/me');
+  role = me.user.role === 'owner' ? 'manager' : me.user.role;
+  $('#stName').textContent = me.restaurant.name; $('#stRole').textContent = ROLE_NAME[me.user.role] || 'Order desk';
+  if (me.user.role === 'owner') $('#stBack').hidden = false;
+  try { soundOn = localStorage.getItem('dm_staff_sound') === '1'; } catch {}
+  $('#stSound').textContent = soundOn ? 'Sound on' : 'Sound off'; $('#stSound').classList.toggle('on', soundOn);
+  document.addEventListener('pointerdown', () => { if (soundOn && audio?.state === 'suspended') audio.resume(); }, { once: true }); // browsers need one tap before sound may play
+  if (!me.restaurant.ordering_enabled) { main.innerHTML = '<div class="card empty">Ordering is switched off for this restaurant. The owner can switch it on in the dashboard under “Orders &amp; staff”.</div>'; setLive(false); $('#stLive span').textContent = 'Off'; return; }
+  await resync(); connect();
+})();

@@ -9,6 +9,7 @@
     <button class="on" data-tab="items" data-ico="list" data-title="Menu items" data-sub="Add dishes with a photo, price and category"><span>Menu items</span></button>
     <button data-tab="categories" data-ico="tag" data-sub="Group your dishes, for example Starters or Drinks"><span>Categories</span></button>
     <button data-tab="qr" data-ico="qr" data-title="QR code" data-sub="Guests scan this to open your menu on their phone"><span>QR code</span></button>
+    <button data-tab="orders" data-ico="key" data-title="Orders &amp; staff" data-sub="Online ordering, your team's logins and payments"><span>Orders &amp; staff</span></button>
     <button data-tab="details" data-ico="store" data-title="Restaurant details" data-sub="Branding, business information and password"><span>Restaurant details</span></button>
   </nav>
   <div class="spacer"></div>
@@ -56,6 +57,46 @@
         <div class="note">Print the poster and place it on tables. When you change your menu, the QR code stays the same.</div>
         <p class="small muted" id="lanNote"></p>
       </div>
+    </div>
+  </section>
+
+  <!-- ORDERS & STAFF -->
+  <section data-panel="orders" class="hidden">
+    <div class="card">
+      <h3>Online ordering</h3>
+      <p class="small muted">When this is on, guests can add dishes on your menu page, send their order and pay. Your team runs it from the order desk. When it is off, your menu works exactly as before.</p>
+      <label class="check"><input type="checkbox" id="ordOn"> Let guests order from the menu</label>
+      <div class="row"><div><label for="ordTables">Number of tables</label><input id="ordTables" type="number" min="0" max="300" inputmode="numeric" placeholder="0"></div></div>
+      <p class="small muted">Optional. With a number here, guests pick their table from a list and you can print one QR code per table (below).</p>
+      <div class="err" id="ordErr" role="alert"></div>
+      <div class="card-foot"><a class="btn ghost" href="/staff">Open the order desk</a><button id="ordSave" type="button">Save</button></div>
+    </div>
+
+    <div class="card hidden" id="ordTq">
+      <h3>QR code for each table</h3>
+      <p class="small muted">A guest who scans their table’s QR code gets that table number filled in automatically. Print them and stick one on each table.</p>
+      <div class="tq" id="tqGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar" style="margin-bottom:6px"><div><h3 style="margin:0">Your team</h3><p class="small muted" style="margin:2px 0 0">Give each person their own login. They sign in at the same login page and land on the right screen.</p></div><div class="actions"><button type="button" id="addStaff" data-ico="plus">Add team member</button></div></div>
+      <div class="small muted" style="margin:10px 0"><b>Restaurant manager</b> confirms orders, can change items and takes payment · <b>Kitchen in-charge</b> sees the kitchen ticket and taps “Food Ready” · <b>Table supplier</b> delivers the food. You can do everything the manager does from “Open the order desk”.</div>
+      <div id="staffList"></div>
+    </div>
+
+    <div class="card">
+      <h3>Online payments (Razorpay)</h3>
+      <p class="small muted">Optional. Add your own Razorpay keys so guests can pay UPI or card in the page; the money goes straight to your account. Without keys, guests pay at the counter and the manager marks the bill paid.</p>
+      <div id="rzpState" style="margin:8px 0"></div>
+      <form id="rzpForm" autocomplete="off">
+        <div class="row"><div><label>Key id</label><input name="razorpay_key_id" placeholder="rzp_live_…" maxlength="60"></div>
+        <div><label>Key secret</label><input name="razorpay_key_secret" type="password" placeholder="Leave empty to keep the saved one" autocomplete="new-password"></div></div>
+        <label>Webhook secret <span class="muted">(recommended)</span></label><input name="razorpay_webhook_secret" type="password" placeholder="Leave empty to keep the saved one" autocomplete="new-password">
+        <label>Webhook URL</label><div class="pw-row"><input id="rzpHook" readonly><button type="button" class="ghost" id="rzpCopy">Copy</button></div>
+        <p class="small muted">In Razorpay: Settings → Webhooks → add this URL, tick <b>payment.captured</b> and <b>order.paid</b>, and use the same secret as above. This makes sure a payment is recorded even if the guest closes the page right after paying.</p>
+        <div class="err" id="rzpErr" role="alert"></div>
+        <div class="card-foot"><button id="rzpSave">Save payment settings</button></div>
+      </form>
     </div>
   </section>
 
@@ -278,12 +319,71 @@ $('#pwf').addEventListener('submit', async (e) => {
 
 viewToggle($('#itemView'), 'dm_view_items', (m) => $('#itemList').classList.toggle('as-list', m === 'list'));
 
+// ---------- orders & staff ----------
+let ord = null;
+const ROLE_TXT = { manager: 'Restaurant manager', kitchen: 'Kitchen in-charge', waiter: 'Table supplier' };
+async function loadOrdering() {
+  const [st, tm] = await Promise.all([api('/api/v1/ordering/settings'), api('/api/v1/team')]);
+  ord = st; $('#ordOn').checked = st.ordering_enabled; $('#ordTables').value = st.table_count || '';
+  renderTables(st); renderStaff(tm.staff);
+  $('#rzpHook').value = st.webhook_url; $('#rzpForm').elements.razorpay_key_id.value = st.razorpay_key_id || '';
+  $('#rzpState').innerHTML = st.can_pay_online ? '<span class="pill ok">Online payment is on for your guests</span>' : '<span class="pill warn">Not set up: guests pay at the counter</span>';
+}
+function renderTables(st) {
+  const n = st.table_count || 0; $('#ordTq').classList.toggle('hidden', !n);
+  $('#tqGrid').innerHTML = Array.from({ length: n }, (_, k) => `<a class="tq-i" href="/api/v1/ordering/table-qr.png?table=${k + 1}&download=1" title="Download the QR code for table ${k + 1}"><img loading="lazy" alt="Table ${k + 1} QR code" src="/api/v1/ordering/table-qr.png?table=${k + 1}&size=240"><span>Table ${k + 1}</span></a>`).join('');
+}
+function renderStaff(list) {
+  $('#staffList').innerHTML = list.length ? `<div class="table-wrap"><table><thead><tr><th>Name</th><th>Role</th><th>Login (mobile)</th><th></th></tr></thead><tbody>${list.map((u) => `<tr class="${u.disabled ? 'off' : ''}"><td><b>${esc(u.name)}</b> ${u.disabled ? '<span class="pill warn">Switched off</span>' : ''}</td><td>${esc(ROLE_TXT[u.role] || u.role)}</td><td>${esc(u.mobile || '')}</td>
+    <td class="actions" style="justify-content:flex-end"><button class="sm ghost" data-st="reset" data-id="${u.id}">New password</button><button class="sm ghost" data-st="toggle" data-id="${u.id}" data-off="${u.disabled ? 1 : 0}">${u.disabled ? 'Switch on' : 'Switch off'}</button><button class="sm danger" data-st="del" data-id="${u.id}">Remove</button></td></tr>`).join('')}</tbody></table></div>`
+    : '<p class="empty">No team members yet. Add your manager, kitchen in-charge and table supplier.</p>';
+}
+$('#ordSave').addEventListener('click', async () => {
+  $('#ordErr').textContent = '';
+  try { ord = await api('/api/v1/ordering/settings', 'PUT', { ordering_enabled: $('#ordOn').checked, table_count: Number($('#ordTables').value) || 0 }); renderTables(ord); toast(ord.ordering_enabled ? 'Ordering is on' : 'Ordering is off'); }
+  catch (e) { $('#ordErr').textContent = e.message; }
+});
+$('#addStaff').addEventListener('click', () => {
+  const m = openModal({ title: 'Add a team member', sub: 'They sign in at the normal login page with this mobile number and password.', html: `
+    <form id="stForm"><label>Role</label><select name="role"><option value="manager">Restaurant manager</option><option value="kitchen">Kitchen in-charge</option><option value="waiter">Table supplier</option></select>
+    <label>Name</label><input name="name" required maxlength="60"><label>Mobile number (their login)</label><input name="mobile" required type="tel" inputmode="tel">
+    <label>Password</label><div class="pw-row"><input name="password" id="stPw" minlength="6" placeholder="Leave empty to make one for them"><button type="button" class="ghost" id="stGen">Generate</button></div>
+    <div class="err" id="stErr" role="alert"></div><div class="card-foot"><button type="button" class="ghost" data-close>Cancel</button><button>Add</button></div></form>` });
+  $('#stGen', m).addEventListener('click', () => { $('#stPw', m).value = genPassword(); });
+  $('#stForm', m).addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const r = await api('/api/v1/team', 'POST', Object.fromEntries(new FormData(e.target)));
+      closeModal(); await loadOrdering();
+      const pw = r.generated_password || e.target.elements.password.value;
+      openModal({ title: 'Team member added', sub: 'Give them these details. The password is shown only now.', html: `<div class="secret">${esc(r.mobile)}<br>${esc(pw)}</div><div class="card-foot"><button class="ghost" type="button" id="cpSt">Copy</button><button type="button" data-close>Done</button></div>` });
+      $('#cpSt').addEventListener('click', () => copyText(`Login: ${r.mobile}\nPassword: ${pw}`));
+    } catch (er) { $('#stErr', m).textContent = er.message; }
+  });
+});
+$('#staffList').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-st]'); if (!b) return; const id = b.dataset.id;
+  try {
+    if (b.dataset.st === 'del') { if (!(await confirmDialog({ title: 'Remove this person?', message: 'They will no longer be able to sign in.', confirmText: 'Remove', danger: true }))) return; await api(`/api/v1/team/${id}`, 'DELETE'); }
+    else if (b.dataset.st === 'toggle') await api(`/api/v1/team/${id}`, 'PATCH', { disabled: b.dataset.off === '0' });
+    else { const r = await api(`/api/v1/team/${id}`, 'PATCH', { reset_password: true }); openModal({ title: 'New password', sub: 'Shown only now.', html: `<div class="secret">${esc(r.mobile)}<br>${esc(r.generated_password)}</div><div class="card-foot"><button type="button" data-close>Done</button></div>` }); }
+    await loadOrdering();
+  } catch (er) { toast(er.message); }
+});
+$('#rzpCopy').addEventListener('click', () => copyText($('#rzpHook').value));
+$('#rzpForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('#rzpErr').textContent = '';
+  const f = Object.fromEntries(new FormData(e.target)); Object.keys(f).forEach((k) => { if (k !== 'razorpay_key_id' && !f[k]) delete f[k]; });
+  try { await api('/api/v1/ordering/settings', 'PUT', f); e.target.elements.razorpay_key_secret.value = ''; e.target.elements.razorpay_webhook_secret.value = ''; toast('Payment settings saved'); await loadOrdering(); }
+  catch (er) { $('#rzpErr').textContent = er.message; }
+});
+
 let showTab;
 (async () => {
   await requireRole('owner');
   profile = await api('/api/v1/restaurant'); fillProfile(); renderQr();
   subTabs(); await loadAll();
-  showTab = tabs($('#tabs'), (n) => { if (n === 'qr') renderQr(); });
+  showTab = tabs($('#tabs'), (n) => { if (n === 'qr') renderQr(); if (n === 'orders') loadOrdering().catch((er) => toast(er.message)); });
 })();
 </script>
 </body></html>

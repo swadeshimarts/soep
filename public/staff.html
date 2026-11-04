@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css">
+<title>Order desk · Digital Menu</title></head>
+<body class="staff">
+<header class="st-bar">
+  <div class="brand"><div class="mark" data-ico="menu"></div><div><span id="stName">Restaurant</span><small id="stRole">Order desk</small></div></div>
+  <div class="st-tools">
+    <span class="st-live off" id="stLive" role="status"><i></i><span>Connecting…</span></span>
+    <button class="ghost sm" id="stSound" type="button">Sound off</button>
+    <a class="btn ghost sm" id="stBack" href="/dashboard" hidden>Dashboard</a>
+    <button class="ghost sm" type="button" onclick="logout()">Log out</button>
+  </div>
+</header>
+<nav class="st-tabs" id="stTabs" aria-label="Order stages"></nav>
+<main class="st-main" id="stMain"><div class="skel skel-row"></div><div class="skel skel-row"></div></main>
+<script src="/app.js"></script>
+<script src="/staff.js"></script>
+</body></html>

@@ -26,7 +26,7 @@ async function rawApi(path, method = 'GET', body) {
   if (!res.ok) {
     // session ended (logged out elsewhere, or the restaurant was deactivated): go back to the login page
     if (res.status === 401 && !path.includes('/auth/session') && !path.includes('/public/')) location.href = '/login';
-    const e = new Error(data.error || 'Request failed'); e.status = res.status; throw e;
+    const e = new Error(data.error || 'Request failed'); e.status = res.status; e.data = data; throw e; // data.order = the order as it is now, on a 409 conflict
   }
   return data;
 }

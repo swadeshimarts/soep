@@ -21,8 +21,10 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      imgSrc: ["'self'", 'data:', 'blob:'], // blob: = photo preview while resizing before upload
-      scriptSrc: ["'self'", "'unsafe-inline'"],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https://*.razorpay.com'], // blob: = photo preview while resizing before upload
+      scriptSrc: ["'self'", "'unsafe-inline'", 'https://checkout.razorpay.com'], // Razorpay Checkout, loaded only when a guest pays online
+      frameSrc: ["'self'", 'https://api.razorpay.com', 'https://checkout.razorpay.com'],
+      connectSrc: ["'self'", 'https://lumberjack.razorpay.com', 'https://api.razorpay.com'],
       scriptSrcAttr: ["'unsafe-inline'"], // pages use small inline handlers such as onclick="logout()"
       styleSrc: ["'self'", "'unsafe-inline'"],
       upgradeInsecureRequests: isProd ? [] : null,

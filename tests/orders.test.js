@@ -114,6 +114,11 @@ test('customer places an order: totals come from the menu, a double tap makes on
   const both = await Promise.all([place(S.a, { idem_key: k2 }), place(S.a, { idem_key: k2 })]);
   assert.equal(new Set(both.map(r => r.body.order.id)).size, 1);
   assert.equal(await db.cols.orders.countDocuments({ idem_key: k2 }), 1);
+  // losing the race must not burn an order number: the next order is the very next number
+  const numOf = r => Number(r.body.order.number.slice(1));
+  const next = await place(S.a);
+  assert.equal(numOf(next), numOf(both[0]) + 1, 'order numbers must not skip');
+  await call('POST', `/api/v1/public/orders/${next.body.order.id}/cancel`, { headers: { 'x-order-token': next.body.token } });
   S.o1 = r1.body;
 });
 
