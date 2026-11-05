@@ -117,7 +117,7 @@
   "by": "Hanay",
   "url": "https://commons.wikimedia.org/wiki/File:Preparing_pineapple_juice_in_Abidjan_in_C%C3%B4te_d%27Ivoire_(1).jpg",
   "license": "CC BY-SA 4.0",
-  "alt": "Preparing pineapple juice in Abidjan in C\u00f4te d'Ivoire (1).jpg"
+  "alt": "Preparing pineapple juice in Abidjan in Côte d'Ivoire (1).jpg"
  },
  "Pomegranate Juice": {
   "file": "pomegranate-juice.jpg",
@@ -586,7 +586,7 @@
  "Samosa (2 pcs)": {
   "file": "samosa-2-pcs.jpg",
   "pexels_id": 7262287,
-  "by": "\u0ba4.\u0b89\u0bb4\u0bb5\u0ba9\u0bcd",
+  "by": "த.உழவன்",
   "url": "https://commons.wikimedia.org/wiki/File:Food_-_samosa_-_India_-Tamil_word_16.jpg",
   "license": "CC BY-SA 3.0",
   "alt": "Food - samosa - India -Tamil word 16.jpg"
@@ -834,7 +834,7 @@
  "Double Chicken Burger": {
   "file": "double-chicken-burger.jpg",
   "pexels_id": 132785917,
-  "by": "Donald Trung Quoc Don (Ch\u1eef H\u00e1n: \u5fb5\u570b\u55ae) - Wikimedia Commons - \u00a9 CC BY-SA 4.0 International.(Want to use this image?)Original publication \ud83d\udce4: --Donald Trung \u300e\u5fb5\u570b\u55ae\u300f (No Fake News \ud83d\udcac) (WikiProject Numismatics \ud83d\udcb4) (Articles \ud83d\udcda) 08:16, 8 June 2023 (UTC)",
+  "by": "Donald Trung Quoc Don (Chữ Hán: 徵國單) - Wikimedia Commons - © CC BY-SA 4.0 International.(Want to use this image?)Original publication 📤: --Donald Trung 『徵國單』 (No Fake News 💬) (WikiProject Numismatics 💴) (Articles 📚) 08:16, 8 June 2023 (UTC)",
   "url": "https://commons.wikimedia.org/wiki/File:Double_Zinger_burger_(Kentucky_Fried_Chicken),_The_Hague_(2023)_01.jpg",
   "license": "CC BY-SA 4.0",
   "alt": "Double Zinger burger (Kentucky Fried Chicken), The Hague (2023) 01.jpg"
@@ -1117,7 +1117,7 @@
   "by": "Bernard DUPONT",
   "url": "https://commons.wikimedia.org/wiki/File:Tacos_de_Pok_Chuk_and_Chicken_Fajitas_-_Wayan%27e,_M%C3%A9rida,_Yucat%C3%A1n.jpg",
   "license": "CC BY-SA 2.0",
-  "alt": "Tacos de Pok Chuk and Chicken Fajitas - Wayan'e, M\u00e9rida, Yucat\u00e1n.jpg"
+  "alt": "Tacos de Pok Chuk and Chicken Fajitas - Wayan'e, Mérida, Yucatán.jpg"
  },
  "Veg Burrito": {
   "file": "veg-burrito.jpg",
@@ -1917,7 +1917,7 @@
   "by": "BalaramanL",
   "url": "https://commons.wikimedia.org/wiki/File:%E0%AE%AA%E0%AF%81%E0%AE%B0%E0%AF%8B%E0%AE%9F%E0%AF%8D%E0%AE%9F%E0%AE%BE%E0%AE%95%E0%AF%8D%E0%AE%95%E0%AE%9F%E0%AF%88(Parotta).jpg",
   "license": "CC BY-SA 3.0",
-  "alt": "\u0baa\u0bc1\u0bb0\u0bcb\u0b9f\u0bcd\u0b9f\u0bbe\u0b95\u0bcd\u0b95\u0b9f\u0bc8(Parotta).jpg"
+  "alt": "புரோட்டாக்கடை(Parotta).jpg"
  },
  "Poori (2 pcs)": {
   "file": "poori-2-pcs.jpg",
@@ -2270,5 +2270,285 @@
   "url": "https://commons.wikimedia.org/wiki/File:Edgar_(Croissant).png",
   "license": "CC0",
   "alt": "Edgar (Croissant).png"
+ },
+ "Masala Chai": {
+  "file": "masala-chai.jpg",
+  "pexels_id": 40894924,
+  "by": "Jinymystery",
+  "url": "https://commons.wikimedia.org/wiki/File:Masala_Idli_with_Chai.JPG",
+  "license": "CC BY-SA 4.0",
+  "alt": "Masala Idli with Chai.JPG"
+ },
+ "Ginger Tea": {
+  "file": "ginger-tea.jpg",
+  "pexels_id": 22927387,
+  "by": "A Girl With Tea from USA",
+  "url": "https://commons.wikimedia.org/wiki/File:Zingiber_Ginger_Coconut_Rooibos_-_Teavana_tisane.jpg",
+  "license": "CC BY 2.0",
+  "alt": "Zingiber Ginger Coconut Rooibos - Teavana tisane.jpg"
+ },
+ "Black Tea": {
+  "file": "black-tea.jpg",
+  "pexels_id": 27942430,
+  "by": "epSos.de",
+  "url": "https://commons.wikimedia.org/wiki/File:Black_Coffee_and_Tea_in_White_Cup_is_Hot.png",
+  "license": "CC BY 2.0",
+  "alt": "Black Coffee and Tea in White Cup is Hot.png"
+ },
+ "Boost": {
+  "file": "boost.jpg",
+  "pexels_id": 114348,
+  "by": "Fanghong",
+  "url": "https://commons.wikimedia.org/wiki/File:NarcissiWithDew_colors_boosted.jpg",
+  "license": "CC BY-SA 3.0",
+  "alt": "NarcissiWithDew colors boosted.jpg"
+ },
+ "Fresh Lime Juice": {
+  "file": "fresh-lime-juice.jpg",
+  "pexels_id": 12700568,
+  "by": "Rkolarsky",
+  "url": "https://commons.wikimedia.org/wiki/File:Classic_margarita_with_Cointreau,_good_tequila_and_fresh_lime_juice.jpg",
+  "license": "CC BY-SA 3.0",
+  "alt": "Classic margarita with Cointreau, good tequila and fresh lime juice.jpg"
+ },
+ "Grape Juice": {
+  "file": "grape-juice.jpg",
+  "pexels_id": 26890477,
+  "by": "cyclonebill from Copenhagen, Denmark",
+  "url": "https://commons.wikimedia.org/wiki/File:Juice_af_%C3%A6bler,_r%C3%B8dbede,_guler%C3%B8dder,_grape_og_ingef%C3%A6r_(5022924772).jpg",
+  "license": "CC BY-SA 2.0",
+  "alt": "Juice af æbler, rødbede, gulerødder, grape og ingefær (5022924772).jpg"
+ },
+ "Soft Drink (300 ml)": {
+  "file": "soft-drink-300-ml.jpg",
+  "pexels_id": 83652893,
+  "by": "Hongka Wiailzu",
+  "url": "https://commons.wikimedia.org/wiki/File:SZ_%E6%B7%B1%E5%9C%B3_Shenzhen_%E5%8D%97%E5%B1%B1%E5%8D%80_Nanshan_%E8%9B%87%E5%8F%A3_Shekou_%E6%B2%83%E7%88%BE%E7%91%AA_WalMart_food_supermarket_food_product_November_2019_IX2_Soft_drink_bottle.jpg",
+  "license": "CC BY-SA 4.0",
+  "alt": "SZ 深圳 Shenzhen 南山區 Nanshan 蛇口 Shekou 沃爾瑪 WalMart food supermarket food product November 2019 IX2 Soft drink bottle.jpg"
+ },
+ "Soft Drink (600 ml)": {
+  "file": "soft-drink-600-ml.jpg",
+  "pexels_id": 83570416,
+  "by": "Geoffreyrabbit",
+  "url": "https://commons.wikimedia.org/wiki/File:Peaches_soda_with_soft_drink.jpg",
+  "license": "CC BY-SA 4.0",
+  "alt": "Peaches soda with soft drink.jpg"
+ },
+ "Soda": {
+  "file": "soda.jpg",
+  "pexels_id": 149360872,
+  "by": "SZolramui Hwa Griom",
+  "url": "https://commons.wikimedia.org/wiki/File:HK_food_%E6%A2%B3%E6%89%93%E9%A4%85%E4%B9%BE_Soda_biscuits_crackers_June_2024_R12S_03.jpg",
+  "license": "CC0",
+  "alt": "HK food 梳打餅乾 Soda biscuits crackers June 2024 R12S 03.jpg"
+ },
+ "Packaged Water (1 L)": {
+  "file": "packaged-water-1-l.jpg",
+  "pexels_id": 185722356,
+  "by": "daSupremo",
+  "url": "https://commons.wikimedia.org/wiki/File:Packaged_food_with_drink_and_water.jpg",
+  "license": "CC BY-SA 4.0",
+  "alt": "Packaged food with drink and water.jpg"
+ },
+ "Energy Drink": {
+  "file": "energy-drink.jpg",
+  "pexels_id": 23036829,
+  "by": "Unknown",
+  "url": "https://commons.wikimedia.org/wiki/File:Energy_drink_and_fast_food_cheeseburger_calorie_comparison.jpg",
+  "license": "Public domain",
+  "alt": "Energy drink and fast food cheeseburger calorie comparison.jpg"
+ },
+ "Crispy Corn": {
+  "file": "crispy-corn.jpg",
+  "pexels_id": 35595554,
+  "by": "H. Alexander Talbot",
+  "url": "https://commons.wikimedia.org/wiki/File:CornBreadSoupCollardGreensCrispyLeavesBarigoule_(8328812999).jpg",
+  "license": "CC BY 2.0",
+  "alt": "CornBreadSoupCollardGreensCrispyLeavesBarigoule (8328812999).jpg"
+ },
+ "Chilli Chicken": {
+  "file": "chilli-chicken.jpg",
+  "pexels_id": 31860387,
+  "by": "RM Bulseco from Davao City, Philippines.",
+  "url": "https://commons.wikimedia.org/wiki/File:Chicken_fried_with_chilli_and_peanuts_in_Singapore_-_20140214.jpg",
+  "license": "CC BY 2.0",
+  "alt": "Chicken fried with chilli and peanuts in Singapore - 20140214.jpg"
+ },
+ "Chicken Fry": {
+  "file": "chicken-fry.jpg",
+  "pexels_id": 19289586,
+  "by": "Takeaway",
+  "url": "https://commons.wikimedia.org/wiki/File:Deep_frying_chicken_upper_wing.JPG",
+  "license": "CC BY-SA 3.0",
+  "alt": "Deep frying chicken upper wing.JPG"
+ },
+ "Pepper Chicken": {
+  "file": "pepper-chicken.jpg",
+  "pexels_id": 60008323,
+  "by": "Petar Milošević",
+  "url": "https://commons.wikimedia.org/wiki/File:Parboiled_rice_with_chicken,_peppers,_cucurbita,_peas_and_tomato.jpg",
+  "license": "CC BY-SA 4.0",
+  "alt": "Parboiled rice with chicken, peppers, cucurbita, peas and tomato.jpg"
+ },
+ "Chicken Wings (6 pcs)": {
+  "file": "chicken-wings-6-pcs.jpg",
+  "pexels_id": 50260976,
+  "by": "Lemon tart",
+  "url": "https://commons.wikimedia.org/wiki/File:Uncooked_chicken_wings_with_sauce.jpg",
+  "license": "CC0",
+  "alt": "Uncooked chicken wings with sauce.jpg"
+ },
+ "Cream of Mushroom Soup": {
+  "file": "cream-of-mushroom-soup.jpg",
+  "pexels_id": 77250057,
+  "by": "Famartin",
+  "url": "https://commons.wikimedia.org/wiki/File:2019-02-08_00_15_20_An_open_can_of_Campbell%27s_Condensed_Cream_of_Mushroom_Soup_in_the_Franklin_Farm_section_of_Oak_Hill,_Fairfax_County,_Virginia.jpg",
+  "license": "CC BY-SA 4.0",
+  "alt": "2019-02-08 00 15 20 An open can of Campbell's Condensed Cream of Mushroom Soup in the Franklin Farm section of Oak Hill, Fairfax County, Virginia.jpg"
+ },
+ "Mutton Soup": {
+  "file": "mutton-soup.jpg",
+  "pexels_id": 52811919,
+  "by": "monicker",
+  "url": "https://commons.wikimedia.org/wiki/File:%E8%B6%85%E8%B6%8A%E6%A5%BC%E6%B3%A1%E9%A6%8D%E9%A6%86%E7%9A%84%E6%8B%9B%E7%89%8C_A_delicious_mutton-beef_soup_is_behind_you_-_panoramio.jpg",
+  "license": "CC BY-SA 3.0",
+  "alt": "超越楼泡馍馆的招牌 A delicious mutton-beef soup is behind you - panoramio.jpg"
+ },
+ "Red Sauce Pasta": {
+  "file": "red-sauce-pasta.jpg",
+  "pexels_id": 35685688,
+  "by": "Jennifer from Vancouver, Canada",
+  "url": "https://commons.wikimedia.org/wiki/File:Rotini_pasta_with_pesto_sauce,_tossed_in_red_peppers,_carrots_and_sweet_onions_-_topped_with_slices_of_avocado_(6489213475).jpg",
+  "license": "CC BY 2.0",
+  "alt": "Rotini pasta with pesto sauce, tossed in red peppers, carrots and sweet onions - topped with slices of avocado (6489213475).jpg"
+ },
+ "Chicken Shawarma": {
+  "file": "chicken-shawarma.jpg",
+  "pexels_id": 25126647,
+  "by": "Biswarup Ganguly",
+  "url": "https://commons.wikimedia.org/wiki/File:Rice_Tehri_-_Chicken_Gravy_-_Onion_-_Salsa_Chicken_Shawarma_-_Kolkata_2013-03-14_5517.JPG",
+  "license": "CC BY 3.0",
+  "alt": "Rice Tehri - Chicken Gravy - Onion - Salsa Chicken Shawarma - Kolkata 2013-03-14 5517.JPG"
+ },
+ "Dragon Chicken": {
+  "file": "dragon-chicken.jpg",
+  "pexels_id": 94423694,
+  "by": "Kgbo",
+  "url": "https://commons.wikimedia.org/wiki/File:Local_wildlife;_bin_chicken_and_water_dragon_at_QAG_Cafe,_Brisbane,_2020.jpg",
+  "license": "CC BY-SA 4.0",
+  "alt": "Local wildlife; bin chicken and water dragon at QAG Cafe, Brisbane, 2020.jpg"
+ },
+ "Chicken Triple Rice": {
+  "file": "chicken-triple-rice.jpg",
+  "pexels_id": 95180667,
+  "by": "Ceeseven",
+  "url": "https://commons.wikimedia.org/wiki/File:Chicken_Fillet_%26_Triple_Eggs_with_Rice.jpg",
+  "license": "CC BY-SA 4.0",
+  "alt": "Chicken Fillet & Triple Eggs with Rice.jpg"
+ },
+ "Aloo Gobi": {
+  "file": "aloo-gobi.jpg",
+  "pexels_id": 4021059,
+  "by": "Jess Lander from Culver City, CA, USA",
+  "url": "https://commons.wikimedia.org/wiki/File:Pakistani_gobi_aloo,_seekh_kebab,_and_beef_karahi.jpg",
+  "license": "CC BY 2.0",
+  "alt": "Pakistani gobi aloo, seekh kebab, and beef karahi.jpg"
+ },
+ "Butter Chicken": {
+  "file": "butter-chicken.jpg",
+  "pexels_id": 19064317,
+  "by": "Mack Male from Edmonton, AB, Canada",
+  "url": "https://commons.wikimedia.org/wiki/File:Butter_Chicken_Wrap_from_Remedy.jpg",
+  "license": "CC BY-SA 2.0",
+  "alt": "Butter Chicken Wrap from Remedy.jpg"
+ },
+ "Fish Curry": {
+  "file": "fish-curry.jpg",
+  "pexels_id": 10783791,
+  "by": "Silvermetals",
+  "url": "https://commons.wikimedia.org/wiki/File:Curry_Fishball.JPG",
+  "license": "CC BY 3.0",
+  "alt": "Curry Fishball.JPG"
+ },
+ "Kothu Parotta (Egg)": {
+  "file": "kothu-parotta-egg.jpg",
+  "pexels_id": 37139348,
+  "by": "KARTY JazZ",
+  "url": "https://commons.wikimedia.org/wiki/File:Veg_Kothu_Parotta_served_in_Tamil_Nadu.JPG",
+  "license": "CC BY-SA 4.0",
+  "alt": "Veg Kothu Parotta served in Tamil Nadu.JPG"
+ },
+ "Chapati": {
+  "file": "chapati.jpg",
+  "pexels_id": 20851455,
+  "by": "Roland zh",
+  "url": "https://commons.wikimedia.org/wiki/File:2012_%27Z%C3%BCrcher_Theater_Spektakel%27_-_Chapati_2012-08-25_17-46-31_(P7000).JPG",
+  "license": "CC BY-SA 3.0",
+  "alt": "2012 'Zürcher Theater Spektakel' - Chapati 2012-08-25 17-46-31 (P7000).JPG"
+ },
+ "Sprouts Salad": {
+  "file": "sprouts-salad.jpg",
+  "pexels_id": 33524575,
+  "by": "Cajsa Lilliehook from Portland",
+  "url": "https://commons.wikimedia.org/wiki/File:Brussels_Sprouts_and_Grapefruit_Salad_(8648754715).jpg",
+  "license": "CC BY-SA 2.0",
+  "alt": "Brussels Sprouts and Grapefruit Salad (8648754715).jpg"
+ },
+ "Ice Cream (Vanilla)": {
+  "file": "ice-cream-vanilla.jpg",
+  "pexels_id": 17519312,
+  "by": "ynnil",
+  "url": "https://commons.wikimedia.org/wiki/File:Cookies_n_cream_ice_cream_cake!.jpg",
+  "license": "CC BY-SA 2.0",
+  "alt": "Cookies n cream ice cream cake!.jpg"
+ },
+ "Ice Cream (Butterscotch)": {
+  "file": "ice-cream-butterscotch.jpg",
+  "pexels_id": 61666221,
+  "by": "Evan Kirby evankirby2",
+  "url": "https://commons.wikimedia.org/wiki/File:Melting_Ice_Cream_(Unsplash).jpg",
+  "license": "CC0",
+  "alt": "Melting Ice Cream (Unsplash).jpg"
+ },
+ "Sundae": {
+  "file": "sundae.jpg",
+  "pexels_id": 1643521,
+  "by": "ayustety (a flickr user)",
+  "url": "https://commons.wikimedia.org/wiki/File:Korean.food-Sundae-01.jpg",
+  "license": "CC BY-SA 2.0",
+  "alt": "Korean.food-Sundae-01.jpg"
+ },
+ "Egg Puff": {
+  "file": "egg-puff.jpg",
+  "pexels_id": 29596492,
+  "by": "See-ming Lee",
+  "url": "https://commons.wikimedia.org/wiki/File:Egg_Tarts_with_Puff_Pastry.jpg",
+  "license": "CC BY 2.0",
+  "alt": "Egg Tarts with Puff Pastry.jpg"
+ },
+ "Cream Bun": {
+  "file": "cream-bun.jpg",
+  "pexels_id": 63205627,
+  "by": "Bowarsiuc",
+  "url": "https://commons.wikimedia.org/wiki/File:HK_%E6%97%BA%E8%A7%92_Mongkok_%E5%A7%8B%E5%89%B5%E4%B8%AD%E5%BF%83_Pioneer_Centre_exhibition_Oct_2017_IX1_food_%E5%A5%B6%E6%B2%B9%E5%8C%85_creambuns_%E7%91%9E%E5%A3%AB%E5%8D%B7_Swiss_Rolls.jpg",
+  "license": "CC BY-SA 4.0",
+  "alt": "HK 旺角 Mongkok 始創中心 Pioneer Centre exhibition Oct 2017 IX1 food 奶油包 creambuns 瑞士卷 Swiss Rolls.jpg"
+ },
+ "Jam Bun": {
+  "file": "jam-bun.jpg",
+  "pexels_id": 2990055,
+  "by": "katorisi",
+  "url": "https://commons.wikimedia.org/wiki/File:Bean-jam-bun,anpan,katori-city,japan.JPG",
+  "license": "CC BY 3.0",
+  "alt": "Bean-jam-bun,anpan,katori-city,japan.JPG"
+ },
+ "Butter Biscuit (Pack)": {
+  "file": "butter-biscuit-pack.jpg",
+  "pexels_id": 23101082,
+  "by": "jeffreyw",
+  "url": "https://commons.wikimedia.org/wiki/File:Mmm..._buttermilk_drop_biscuit_peanut_butter_sammich_(5209296415).jpg",
+  "license": "CC BY 2.0",
+  "alt": "Mmm... buttermilk drop biscuit peanut butter sammich (5209296415).jpg"
  }
 }

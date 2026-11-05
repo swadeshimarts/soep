@@ -1,4 +1,4 @@
-Dish photos from Wikimedia Commons (https://commons.wikimedia.org), each under the free licence shown (CC0 / public domain / CC BY / CC BY-SA). Format: dish: author, licence, page.
+Dish photos from Wikimedia Commons (https://commons.wikimedia.org), each under the free licence shown (CC0 / public domain / CC BY / CC BY-SA). Credit: dish: author, licence, page.
 Lemon Tea: KaiMartin, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Lemon_Balm_Tea.jpg
 Green Tea: Wathriotu, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Dilmah_Green_Tea_Jasmine_Petals_MJF_Group_1.JPG
 Irani Chai: manojkumar chidambaram, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Irani_chai_and_osmania_biscuits.jpg
@@ -283,3 +283,38 @@ Rusk (Pack): Thamizhpparithi Maari, CC BY-SA 4.0, https://commons.wikimedia.org/
 Bread (Loaf): www.Pixel.la Free Stock Photos, CC0, https://commons.wikimedia.org/wiki/File:Bread-food-healthy-breakfast_(24244213301).jpg
 Doughnut: Evan-Amos, Public domain, https://commons.wikimedia.org/wiki/File:Dough-Doughnut-Blood-Orange.jpg
 Croissant: Hakito, CC0, https://commons.wikimedia.org/wiki/File:Edgar_(Croissant).png
+Masala Chai: Jinymystery, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Masala_Idli_with_Chai.JPG
+Ginger Tea: A Girl With Tea from USA, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Zingiber_Ginger_Coconut_Rooibos_-_Teavana_tisane.jpg
+Black Tea: epSos.de, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Black_Coffee_and_Tea_in_White_Cup_is_Hot.png
+Boost: Fanghong, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:NarcissiWithDew_colors_boosted.jpg
+Fresh Lime Juice: Rkolarsky, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Classic_margarita_with_Cointreau,_good_tequila_and_fresh_lime_juice.jpg
+Grape Juice: cyclonebill from Copenhagen, Denmark, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Juice_af_%C3%A6bler,_r%C3%B8dbede,_guler%C3%B8dder,_grape_og_ingef%C3%A6r_(5022924772).jpg
+Soft Drink (300 ml): Hongka Wiailzu, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:SZ_%E6%B7%B1%E5%9C%B3_Shenzhen_%E5%8D%97%E5%B1%B1%E5%8D%80_Nanshan_%E8%9B%87%E5%8F%A3_Shekou_%E6%B2%83%E7%88%BE%E7%91%AA_WalMart_food_supermarket_food_product_November_2019_IX2_Soft_drink_bottle.jpg
+Soft Drink (600 ml): Geoffreyrabbit, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Peaches_soda_with_soft_drink.jpg
+Soda: SZolramui Hwa Griom, CC0, https://commons.wikimedia.org/wiki/File:HK_food_%E6%A2%B3%E6%89%93%E9%A4%85%E4%B9%BE_Soda_biscuits_crackers_June_2024_R12S_03.jpg
+Packaged Water (1 L): daSupremo, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Packaged_food_with_drink_and_water.jpg
+Energy Drink: Unknown, Public domain, https://commons.wikimedia.org/wiki/File:Energy_drink_and_fast_food_cheeseburger_calorie_comparison.jpg
+Crispy Corn: H. Alexander Talbot, CC BY 2.0, https://commons.wikimedia.org/wiki/File:CornBreadSoupCollardGreensCrispyLeavesBarigoule_(8328812999).jpg
+Chilli Chicken: RM Bulseco from Davao City, Philippines., CC BY 2.0, https://commons.wikimedia.org/wiki/File:Chicken_fried_with_chilli_and_peanuts_in_Singapore_-_20140214.jpg
+Chicken Fry: Takeaway, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Deep_frying_chicken_upper_wing.JPG
+Pepper Chicken: Petar Milošević, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Parboiled_rice_with_chicken,_peppers,_cucurbita,_peas_and_tomato.jpg
+Chicken Wings (6 pcs): Lemon tart, CC0, https://commons.wikimedia.org/wiki/File:Uncooked_chicken_wings_with_sauce.jpg
+Cream of Mushroom Soup: Famartin, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:2019-02-08_00_15_20_An_open_can_of_Campbell%27s_Condensed_Cream_of_Mushroom_Soup_in_the_Franklin_Farm_section_of_Oak_Hill,_Fairfax_County,_Virginia.jpg
+Mutton Soup: monicker, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:%E8%B6%85%E8%B6%8A%E6%A5%BC%E6%B3%A1%E9%A6%8D%E9%A6%86%E7%9A%84%E6%8B%9B%E7%89%8C_A_delicious_mutton-beef_soup_is_behind_you_-_panoramio.jpg
+Red Sauce Pasta: Jennifer from Vancouver, Canada, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Rotini_pasta_with_pesto_sauce,_tossed_in_red_peppers,_carrots_and_sweet_onions_-_topped_with_slices_of_avocado_(6489213475).jpg
+Chicken Shawarma: Biswarup Ganguly, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Rice_Tehri_-_Chicken_Gravy_-_Onion_-_Salsa_Chicken_Shawarma_-_Kolkata_2013-03-14_5517.JPG
+Dragon Chicken: Kgbo, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Local_wildlife;_bin_chicken_and_water_dragon_at_QAG_Cafe,_Brisbane,_2020.jpg
+Chicken Triple Rice: Ceeseven, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chicken_Fillet_%26_Triple_Eggs_with_Rice.jpg
+Aloo Gobi: Jess Lander from Culver City, CA, USA, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Pakistani_gobi_aloo,_seekh_kebab,_and_beef_karahi.jpg
+Butter Chicken: Mack Male from Edmonton, AB, Canada, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Butter_Chicken_Wrap_from_Remedy.jpg
+Fish Curry: Silvermetals, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Curry_Fishball.JPG
+Kothu Parotta (Egg): KARTY JazZ, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Veg_Kothu_Parotta_served_in_Tamil_Nadu.JPG
+Chapati: Roland zh, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:2012_%27Z%C3%BCrcher_Theater_Spektakel%27_-_Chapati_2012-08-25_17-46-31_(P7000).JPG
+Sprouts Salad: Cajsa Lilliehook from Portland, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Brussels_Sprouts_and_Grapefruit_Salad_(8648754715).jpg
+Ice Cream (Vanilla): ynnil, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Cookies_n_cream_ice_cream_cake!.jpg
+Ice Cream (Butterscotch): Evan Kirby evankirby2, CC0, https://commons.wikimedia.org/wiki/File:Melting_Ice_Cream_(Unsplash).jpg
+Sundae: ayustety (a flickr user), CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Korean.food-Sundae-01.jpg
+Egg Puff: See-ming Lee, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Egg_Tarts_with_Puff_Pastry.jpg
+Cream Bun: Bowarsiuc, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:HK_%E6%97%BA%E8%A7%92_Mongkok_%E5%A7%8B%E5%89%B5%E4%B8%AD%E5%BF%83_Pioneer_Centre_exhibition_Oct_2017_IX1_food_%E5%A5%B6%E6%B2%B9%E5%8C%85_creambuns_%E7%91%9E%E5%A3%AB%E5%8D%B7_Swiss_Rolls.jpg
+Jam Bun: katorisi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Bean-jam-bun,anpan,katori-city,japan.JPG
+Butter Biscuit (Pack): jeffreyw, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Mmm..._buttermilk_drop_biscuit_peanut_butter_sammich_(5209296415).jpg
