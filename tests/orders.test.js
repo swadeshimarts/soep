@@ -546,3 +546,30 @@ test('3D from a photo: queued at the 3D service, finished by polling, saved as t
   assert.equal(plain.body.model_status, null);
   delete process.env.FAL_KEY; model3d.setFetch((...a) => fetch(...a));
 });
+
+test('3D from a photo via Hyper3D Rodin: button starts it, progress is reported, the .glb is saved', async () => {
+  const model3d = require('../lib/model3d');
+  const o = S.a.owner;
+  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==';
+  const dish = (await call('POST', '/api/v1/items', { token: o, json: { name: 'Rodin Dish ' + Math.random(), price: 10, category_id: S.a.pizza.category_id, image: png } })).body;
+  process.env.RODIN_API_KEY = 'rodin-test';
+  const glb = Buffer.alloc(20); glb.write('glTF', 0, 'latin1'); glb.writeUInt32LE(2, 4); glb.writeUInt32LE(20, 8);
+  let polls = 0, form = null;
+  model3d.setFetch(async (url, opts = {}) => {
+    const json = body => ({ ok: true, status: 201, json: async () => body });
+    if (opts.headers?.Authorization) assert.equal(opts.headers.Authorization, 'Bearer rodin-test');
+    if (url === 'https://api.hyper3d.com/api/v2/rodin') { form = opts.body; return json({ uuid: 'task1', jobs: { uuids: ['j1'], subscription_key: 'sub1' } }); }
+    if (url.endsWith('/status')) { assert.equal(JSON.parse(opts.body).subscription_key, 'sub1'); return json({ jobs: [{ uuid: 'j1', status: ++polls < 2 ? 'Generating' : 'Done' }] }); }
+    if (url.endsWith('/download')) { assert.equal(JSON.parse(opts.body).task_uuid, 'task1'); return json({ list: [{ name: 'model.glb', url: 'https://files.hyper3d.com/x/model.glb' }] }); }
+    if (url.startsWith('https://files.hyper3d.com/')) return { ok: true, status: 200, arrayBuffer: async () => glb };
+    throw new Error('unexpected ' + url);
+  });
+  const started = (await call('POST', `/api/v1/items/${dish.id}/model/generate`, { token: o })).body;
+  assert.equal(started.model_status, 'processing'); assert.ok(started.model_progress > 0 && started.model_progress < 100);
+  assert.equal(form.get('tier'), 'Gen-2.5-Low'); assert.ok(form.get('images'));
+  assert.equal((await call('GET', `/api/v1/items/${dish.id}/model/job`, { token: o })).body.model_status, 'processing');
+  const done = (await call('GET', `/api/v1/items/${dish.id}/model/job`, { token: o })).body;
+  assert.equal(done.model_status, 'done'); assert.equal(done.model_progress, 100); assert.match(done.model, /\.glb$/);
+  assert.equal((await fetch(base + done.model)).status, 200);
+  delete process.env.RODIN_API_KEY; model3d.setFetch((...a) => fetch(...a));
+});

@@ -247,6 +247,7 @@ function itemModal(item) {
       <div class="err" id="itemErr" role="alert"></div>
       <div class="card-foot"><button type="button" class="ghost" data-close>Cancel</button><button id="itemSave">${item ? 'Save changes' : 'Add item'}</button></div>
     </form>` });
+  if (ai3d) gen3d($('#ipModel', m)?.closest('.ar-pick'), '/api/v1', item, loadAll);
   const prev = $('#ipPrev', m);
   $('#ipFile', m).addEventListener('change', async (e) => {
     const f = e.target.files[0]; if (!f) return;

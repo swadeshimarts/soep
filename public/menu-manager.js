@@ -61,6 +61,7 @@ window.MenuManager = (() => {
           <div class="err" data-err role="alert"></div>
           <div class="card-foot"><button type="button" class="ghost" data-close>Cancel</button><button data-save>${item ? 'Save changes' : 'Add item'}</button></div>
         </form>` });
+      if (ai3d) gen3d(q('[data-model]', m)?.closest('.ar-pick'), base, item, reload);
       const prev = q('[data-prev]', m);
       q('[data-file]', m).addEventListener('change', async (e) => {
         const f = e.target.files[0]; if (!f) return;

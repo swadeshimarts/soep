@@ -129,6 +129,8 @@ function menuRoutes(r, restaurantOf) {
     const a = req.body.available;
     res.json(svc.itemOut(await svc.setItemAvailable(restaurantOf(req), ref(req), a === undefined ? undefined : (a === true || a === 'true' || a === 1 || a === '1'))));
   });
+  // The "Generate 3D model" button: starts the job for a saved dish that has a photo.
+  r.post('/items/:ref/model/generate', async (req, res) => { await model3d.start(restaurantOf(req), ref(req)); res.json(svc.itemOut(await svc.getItem(restaurantOf(req), ref(req)))); });
   // The 3D model (.glb) shown in the guest menu's "View in AR". Sent as multipart/form-data, field "model".
   r.post('/items/:ref/model', uploadModel.single('model'), async (req, res) => {
     if (!req.file) throw new HttpError(400, 'Please choose a .glb 3D model file');

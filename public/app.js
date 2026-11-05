@@ -151,6 +151,25 @@ function watch3d(base, items, reload) {
   const busy = items.filter((i) => i.model_status === 'processing'); if (!busy.length) return;
   w3dTimer = setTimeout(async () => { await Promise.all(busy.map((i) => rawApi(`${base}/items/${i.id}/model/job`).catch(() => {}))); reload(); }, 5000);
 }
+// "Generate 3D model" button + live percentage inside the dish editor. `box` is the 3D section of the form; works for a saved dish with a photo.
+// The 3D service gives no exact percentage, so the bar is an estimate that reaches 100% when the .glb is downloaded and saved.
+function gen3d(box, base, item, onDone) {
+  if (!box || !item?.id || !item.image || !/\.(png|jpe?g|webp)$/i.test(item.image)) return;
+  box.insertAdjacentHTML('afterbegin', '<div class="g3d"><button type="button" class="sm" data-g3d>✨ Generate 3D model from the photo</button><div class="g3d-bar hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="small g3d-msg" aria-live="polite"></div></div>');
+  const btn = box.querySelector('[data-g3d]'), bar = box.querySelector('.g3d-bar'), fill = bar.querySelector('i'), msg = box.querySelector('.g3d-msg');
+  let timer; const alive = () => document.body.contains(box);
+  const show = (it) => {
+    const pct = it.model_progress ?? 0;
+    if (it.model_status === 'processing') { bar.classList.remove('hidden'); fill.style.width = pct + '%'; bar.setAttribute('aria-valuenow', pct); msg.textContent = `Making the 3D model… about ${pct}% (usually 1 to 3 minutes; you can close this window)`; btn.disabled = true; return false; }
+    btn.disabled = false;
+    if (it.model_status === 'failed') { bar.classList.add('hidden'); msg.textContent = it.model_error || 'The 3D model could not be made.'; return true; }
+    if (it.model_progress === 100) { bar.classList.remove('hidden'); fill.style.width = '100%'; msg.textContent = '3D model saved ✓ Guests can now tap “View in AR”.'; onDone?.(); return true; }
+    return true;
+  };
+  const poll = async () => { if (!alive()) return; try { if (!show(await rawApi(`${base}/items/${item.id}/model/job`))) timer = setTimeout(poll, 3000); } catch (e) { msg.textContent = e.message; btn.disabled = false; } };
+  btn.onclick = async () => { btn.disabled = true; msg.textContent = 'Starting…'; try { show(await rawApi(`${base}/items/${item.id}/model/generate`, 'POST')); poll(); } catch (e) { msg.textContent = e.message; btn.disabled = false; } };
+  if (item.model_status === 'processing') { btn.disabled = true; poll(); }
+}
 // Upload (or remove) the 3D model of a dish after the dish itself is saved. `base` is '/api/v1' or the admin's '/api/v1/admin/restaurants/:id'.
 async function saveModel(base, itemId, fileInput, remove) {
   const f = fileInput?.files?.[0];

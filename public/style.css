@@ -563,3 +563,7 @@ button.bl-item .bl-nm { padding: 10px 12px 12px; }
 .ar-msg { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; opacity: .85; z-index: 1; pointer-events: none; }
 .ar-go { position: absolute; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: #ff1844; color: #fff; border: 0; border-radius: 999px; padding: 14px 24px; font: 700 16px 'Inter', sans-serif; box-shadow: 0 12px 26px rgba(255,24,68,.5); white-space: nowrap; cursor: pointer; }
 .ar-foot { padding: 0 16px max(14px, env(safe-area-inset-bottom)); } .ar-note { margin: 0; text-align: center; opacity: .8; font-size: 13px; }
+
+/* Generate 3D model: button, progress bar and message */
+.g3d { margin: 0 0 10px; } .g3d-bar { height: 10px; border-radius: 99px; background: rgba(127,127,127,.2); overflow: hidden; margin: 10px 0 6px; } .g3d-bar.hidden { display: none; }
+.g3d-bar i { display: block; height: 100%; width: 0; background: var(--theme, #ff1844); border-radius: inherit; transition: width .8s ease; }
