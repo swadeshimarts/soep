@@ -64,18 +64,19 @@
   <section data-panel="orders" class="hidden">
     <div class="subtabs" id="ordSubs" role="tablist"><button type="button" class="on" data-sub="ordering">Ordering</button><button type="button" data-sub="team">Team</button><button type="button" data-sub="pay">Online payments</button></div>
     <div class="card" data-sub="ordering">
-      <h3>Online ordering</h3>
+      <div class="ord-head"><h3>Online ordering</h3><label class="switch" title="Let guests order from the menu"><input type="checkbox" id="ordOn" role="switch" aria-label="Let guests order from the menu"><span class="track"></span><span class="state"></span></label></div>
       <p class="small muted">When this is on, guests can add dishes on your menu page, send their order and pay. Your team runs it from the order desk. When it is off, your menu works exactly as before.</p>
-      <label class="check"><input type="checkbox" id="ordOn"> Let guests order from the menu</label>
-      <label for="ordType">Type of ordering</label>
-      <select id="ordType"><option value="table">Table based order: restaurants (guests pick their table, food is brought to the table)</option><option value="counter">Non table based order: tea shops and small shops (no table, guests collect at the counter)</option></select>
+      <div class="row">
+        <div><label for="ordType">Type of ordering</label>
+        <select id="ordType"><option value="table">Table based order (restaurants)</option><option value="counter">Non table based order (tea shops, small shops)</option></select></div>
+        <div><label for="ordPay">When do guests pay?</label>
+        <select id="ordPay"><option value="later">Pay later (after the meal)</option><option value="now">Pay with the order</option></select></div>
+      </div>
+      <p class="small muted">Table based: guests pick their table and food is brought to it. Non table based: no table, guests collect at the counter. “Pay with the order”: guests pay online if you have added Razorpay keys, otherwise they pay at the counter first and your manager marks the order paid.</p>
       <div id="ordTableBox">
       <div class="row"><div><label for="ordTables">Number of tables</label><input id="ordTables" type="number" min="0" max="300" inputmode="numeric" placeholder="0"></div></div>
-      <p class="small muted">Optional. With a number here, guests pick their table from a list and you can print one QR code per table (below).</p>
+      <p class="small muted">Optional. With a number here, guests pick their table from a list and you can print one QR code per table (in the next card).</p>
       </div>
-      <label for="ordPay">When do guests pay?</label>
-      <select id="ordPay"><option value="later">Pay later: after the meal, once the food is served</option><option value="now">Pay with the order: guests pay when they place the order</option></select>
-      <p class="small muted">With “pay with the order”, guests pay online if you have added Razorpay keys below; otherwise they are asked to pay at the counter first and your manager marks the order as paid.</p>
       <div class="err" id="ordErr" role="alert"></div>
       <div class="card-foot"><a class="btn ghost" href="/staff">Open the order desk</a><button id="ordSave" type="button">Save</button></div>
     </div>
