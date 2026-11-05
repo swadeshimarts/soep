@@ -1,0 +1,285 @@
+Dish photos from Wikimedia Commons (https://commons.wikimedia.org), each under the free licence shown (CC0 / public domain / CC BY / CC BY-SA). Format: dish: author, licence, page.
+Lemon Tea: KaiMartin, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Lemon_Balm_Tea.jpg
+Green Tea: Wathriotu, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Dilmah_Green_Tea_Jasmine_Petals_MJF_Group_1.JPG
+Irani Chai: manojkumar chidambaram, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Irani_chai_and_osmania_biscuits.jpg
+Filter Coffee: Alpha from Melbourne, Australia, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Masala_Tea_and_South_Indian_Filter_Coffee.jpg
+Hot Coffee: Shreya13jain, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Hot_coffee_with_biscuits.jpg
+Cappuccino: Brenda Annerl, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Cappuccino_in_Sarajevo.jpg
+Cafe Latte: Uri Tours, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Cappucino_and_latte_served_at_Pyongyang_Hotel_Cafe_(10194364574).jpg
+Espresso: Berthold Werner, Public domain, https://commons.wikimedia.org/wiki/File:Espresso_BW_1.jpg
+Cold Coffee: Thamizhpparithi Maari, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:A_cold_coffee_of_Salem.jpg
+Hot Chocolate: JillWellington, CC0, https://commons.wikimedia.org/wiki/File:Hot-chocolate-1906521_1920.jpg
+Badam Milk: Thamizhpparithi Maari, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:A_cup_of_chilled_Badam_milk.jpg
+Horlicks: Gaurav Dhwaj Khadka, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Horlicks.jpg
+Orange Juice: Tokumeigakarinoaoshima, CC0, https://commons.wikimedia.org/wiki/File:Mosdo_French_cruller_with_orange_juice.JPG
+Watermelon Juice: Hiteshnchavda, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Tow_Glass_of_Watermelon_Juice.jpg
+Pineapple Juice: Hanay, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Preparing_pineapple_juice_in_Abidjan_in_C%C3%B4te_d%27Ivoire_(1).jpg
+Pomegranate Juice: Flickr user Jessica May H, using a Canon EOS 350D Digital camera, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Makingpomegranatejuice.jpg
+Apple Juice: Flunse (Patrick Geltinger), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Apple_juice_with_3apples.jpg
+Mango Juice: Thamizhpparithi Maari, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Aesthetic_Mango_Juice.JPG
+Carrot Juice: Salix, CC BY 3.0, https://commons.wikimedia.org/wiki/File:GlassOfJuice_and_carrots.JPG
+Sugarcane Juice: Steve Evans from India and USA, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Sugarcane_juice_vendors,_Dhaka.jpg
+Banana Milkshake: Dr Salvus, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:McDonald%27s_banana_milkshake.jpg
+Chocolate Milkshake: Charles Willgren from Fort Collins, Colorado, United States, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Chocolate_malt_milkshake_-_viscous.jpg
+Strawberry Milkshake: Vancouver Bites! from Vancouver, Canada, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Strawberry_Milkshake_-_Acme_Cafe_in_Vancouver.jpg
+Mango Milkshake: HungryKya, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:IndianMangoMilkshake.jpg
+Vanilla Milkshake: jencu from bay area, usa, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Vanilla_milkshake_at_Lunchbox_Laboratories.jpg
+Lassi (Sweet): Patrick Barry from san francisco, ca, usa, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Lassi_in_Varanasi.jpg
+Mango Lassi: juggadery, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Thali_and_mango_lassi_(30930939888).jpg
+Buttermilk: Ukko-wc, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Buttermilk-(right)-and-Milk-(left).jpg
+Rose Milk: Harikrishnan N, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Rose_Milk_-_Sri_Arasan_Sweets,_Trichy_-_TamilNadu_-_PXL1447.jpg
+Jigarthanda: LuckyRani2990, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Jigarthanda_dessert.jpg
+Falooda: Aashita Kawatra, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Falooda_kulfi_from_India.jpg
+Idli (2 pcs): Thamiziniyan, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Idli_Chutnee.png
+Idli (4 pcs): Rohitvalecha, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Podi_Idli_-_Mini_Idli_dipped_in_Podi.jpg
+Medu Vada (2 pcs): Thamizhpparithi Maari, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Aesthetic_Medu_Vadai.jpg
+Sambar Idli: Gpics at English Wikipedia, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Idli_with_Sambar.jpg
+Pongal: No machine-readable author provided. Pamri assumed (based on copyright claims)., Public domain, https://commons.wikimedia.org/wiki/File:Sweet_pongal_rice.jpg
+Upma: Nandhinikandhasamy, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Idly_upma_01.jpg
+Poori Masala: Nundhaa, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Poori_with_Potato_Masala.JPG
+Appam with Stew: Sudiptorana, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Massa_Stew_with_Appam.jpg
+Aloo Paratha: CookNJoy, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Aloo_ka_paratha.jpg
+Poha: Sanjay Acharya, aka Sanjay ach at en.wikipedia, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Poha.jpg
+Chole Bhature: Lady adi, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:A_Plate_of_Chole_Bhature.JPG
+Bread Omelette: Kiran Jonnalagadda from Bangalore, India, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Bread_omelette_in_Manali_(3777565066).jpg
+Masala Omelette: SwingingUvula, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Masala_omelette.JPG
+Boiled Eggs (2): Michail Jungierek, Paddy and Crux, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Boiled_eggs.jpg
+Corn Flakes with Milk: Th78blue, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Kellogg%27s_Corn_Flakes,_with_milk.jpg
+Plain Dosa: Rakesh Origanti, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Plain_Dosa_with_Peanut_Chutney.jpg
+Ghee Dosa: Charles Haynes, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Dosa_and_ghee.jpg
+Masala Dosa: KARTY JazZ, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Masala_Dosa_as_served_in_Tamil_Nadu,India.JPG
+Ghee Roast: Thamizhpparithi Maari, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Ghee_roast.jpg
+Mysore Masala Dosa: Kaushik AP, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Cheese_mysore_masala_dosa.jpg
+Onion Dosa: Kaushik AP, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Onion_sada_dosa.jpg
+Rava Dosa: Thamizhpparithi Maari, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Rava_Dosa_of_Salem.jpg
+Onion Rava Dosa: Contrapunctus-1, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Rava_onion_masala_dosa_at_Udupi_Upahar,_Wilson_Garden,_Bangalore_(2025-09-19).jpg
+Paneer Dosa: FoodPlate, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Paneer_Dosa-_The_Hyderabad_Bandi_style.jpg
+Cheese Dosa: Adi2812, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Special_Cheese_Dosa.jpg
+Set Dosa (3 pcs): Srishti Singh, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Tasty_Set_Dosa.jpg
+Egg Dosa: Avinashvh1n1, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Egg_Dosa.JPG
+Pesarattu: Ashok Kumar P S, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Pesarattu_with_ginger_chutney.jpg
+Onion Uttapam: Thamizhpparithi Maari, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Onion_Uttapam.jpg
+Tomato Uttapam: Nish1892, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Onion_Tomato_Uttapam.jpg
+Paneer Tikka: Niteshset, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Paneer_Tikka_Over_the_wood_fire.jpg
+Gobi Manchurian: Harsha K R from Bangalore, India, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Gobi_Manchurian.jpg
+Chilli Paneer: Ramesh NG, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Paneer_Chilli.jpg
+Paneer 65: Jinymystery, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Paneer_65.jpg
+Gobi 65: Andy Li, CC0, https://commons.wikimedia.org/wiki/File:GOBI_65_-_Mini_Madras_2026-05-14.jpg
+Baby Corn Fry: Gowthydaas, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Golden_fry_baby_corn.jpg
+Veg Spring Rolls: Jennifer from Vancouver, Canada, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Vegan_spring_rolls.jpg
+Veg Cutlet: Raamsanjay, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Veg-_Cutlet.jpg
+Hara Bhara Kabab: Kanikatwl, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Hara_bhara_kabab-.JPG
+Onion Pakoda: Stan Dalone, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Onion_pakodas_and_other_goodies_..._Higgs_Boson_included!.jpg
+Mirchi Bajji: Bhaskaranaidu, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Andhra_famous_mirchi_bajji.JPG
+Aloo Bonda: Divya Kudua, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Aaloo_Bonda.jpg
+Samosa (2 pcs): த.உழவன், CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Food_-_samosa_-_India_-Tamil_word_16.jpg
+Paneer Pakora: Vidurmayor, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Paneer_Pakora_-_Cottage_Cheese_Fritters.jpg
+Cheese Balls: Bingo2310, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Cheese_Balls.jpg
+Veg Platter: Nikhil Komath, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Veg_Platter.jpg
+Chicken 65: Amiyashrivastava, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Chicken_65_(Dish).jpg
+Chicken Lollipop: Sablepaw, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chicken_Lollipop_Gulshan.jpg
+Chicken Manchurian: Hrishikes, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chicken_manchurian.jpg
+Chicken Pakora: Miansari66, CC0, https://commons.wikimedia.org/wiki/File:Chicken_Pakora_.JPG
+Chicken Tikka: http://www.pdphoto.org/, Public domain, https://commons.wikimedia.org/wiki/File:Chicken_Tikka_(1).jpg
+Tandoori Chicken (Half): Pradeepraajkumar1981, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Tandoori_Chicken_cooked_in_Melbourne.JPG
+Tandoori Chicken (Full): Sam0608, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chicken_Tandoori_and_Chicken_Tikka.JPG
+Chicken Seekh Kabab: Abhishek Verma, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chicken_Seekh_kabab_%26_Hariyali_Tikka.jpg
+Malai Tikka: Renupradhul, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chicken_Malai_Tikka.JPG
+Fish Fry: Thamizhpparithi Maari, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Fish_fry_of_Yurcad.jpg
+Fish Finger: Superbass, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Fishfinger1.jpg
+Prawn Fry: Sbchavan, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Kolambi_fry_(prawn).JPG
+Chilli Prawns: Avinashvh1n1, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Prawns_Chilli.jpg
+Mutton Seekh Kabab: Dheerajk88, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Mutton_Seekh_Kabab.JPG
+Egg Pakora: Subrata Ghose, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Egg_Pakora_%26_Tea.jpg
+Tomato Soup: MOs810, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Typical_polish_tomato_soup_from_Poznan.jpg
+Veg Hot & Sour Soup: Raamsanjay, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Hot_%26_sour_veg_soup.jpg
+Veg Manchow Soup: Sumit Surai, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Veg_Manchow_Soup.jpg
+Chicken Sweet Corn Soup: Thamizhpparithi Maari, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chicken_sweet_corn_soup.jpg
+Chicken Hot & Sour Soup: Sunshinegal10, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Hot_n_Sour_Chicken_Soup.jpg
+Chicken Clear Soup: shankar s. from Dubai, united arab emirates, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Clear_chicken_soup_(11968429276).jpg
+Veg Burger: JohnSeb, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Veggie_burger_flickr_user_johnseb_creative_commons.jpg
+Cheese Veg Burger: Virajnene95, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Soni_Snacks-_Veg_Cheese_Burger.jpg
+Paneer Burger: Shweta1389, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Tikka_paneer_burger_-_by_Shweta_Kushwaha_-_Chhattisgarh_-_18.jpg
+Aloo Tikki Burger: Vikramdewangan22889, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Aloo_Tikki_Burger.jpg
+Chicken Burger: Evan-Amos, Public domain, https://commons.wikimedia.org/wiki/File:Burger-King-Chicken-Tenders.jpg
+Cheese Chicken Burger: PattayaPatrol, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:DFC_1186_Crispy_chicken_burger_topped_with_melted_cheese_and_bacon_served_with_fresh_lettuce_tomato_and_a_side_of_fries_and_coleslaw.jpg
+Double Chicken Burger: Donald Trung Quoc Don (Chữ Hán: 徵國單) - Wikimedia Commons - © CC BY-SA 4.0 International.(Want to use this image?)Original publication 📤: --Donald Trung 『徵國單』 (No Fake News 💬) (WikiProject Numismatics 💴) (Articles 📚) 08:16, 8 June 2023 (UTC), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Double_Zinger_burger_(Kentucky_Fried_Chicken),_The_Hague_(2023)_01.jpg
+Zinger Burger: Bahnfrend, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Zinger_Burger_Box_Hot_%26_Crispy,_KFC_Garden_City_Food_Court_WA,_2025_(02).jpg
+Egg Burger: Scottb211 from Gaylord, Michigan, U.S.A., CC BY 2.0, https://commons.wikimedia.org/wiki/File:Ranchero_Burger_(w-_fried_egg_on_top)_and_sweet_potato_fries_(17201101851).jpg
+Veg Sandwich: Sojanya, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Veg_Sandwich.jpg
+Veg Cheese Sandwich: VismayaPL, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Veg_Cheese_Sandwich.jpg
+Grilled Paneer Sandwich: Vegan Feast Catering, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Grilled_Veggie_Tofu_Paneer_Sandwich_with_Mango_Chutney_(4918261643).jpg
+Club Sandwich: Geoff Peters from Vancouver, BC, Canada, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Club_sandwich_and_fries_(3374728879).jpg
+Chicken Sandwich: J. Reed, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:ChickFilA-ChickenSandwich.jpg
+Chicken Cheese Sandwich: jeffreyw, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Jerk_chicken_and_cheese_sandwiches.jpg
+Egg Sandwich: John Verive, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Egg_and_cheese_breakfast_sandwich.jpg
+Margherita Pizza: Sarahinloes, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Gemignani_Margherita_Pizza.JPG
+Cheese Pizza: jeffreyw, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Cheese_crust_pizza_(3).jpg
+Farmhouse Pizza: Shah Naisargi, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:FarmhousePizza_Monopoly_Mumbai.jpg
+Paneer Tikka Pizza: M N Swarna, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Paneer_Tikka_Pizza-Home-AndhraPradesh-020.jpg
+Pepperoni Pizza: Unknown, Public domain, https://commons.wikimedia.org/wiki/File:Pepperoni_pizza.jpg
+BBQ Chicken Pizza: AugustineKajur, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chicken_BBQ_Pizza-Delhi.jpg
+Garlic Bread: Shreya13jain, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Garlic_bread_with_cheese.jpg
+Cheese Garlic Bread: Mrudit161187, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Cheese_filled_Garlic_Bread.jpg
+White Sauce Pasta: TourismSchool, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Very_Tasty_Chicken_Pasta_in_white_sauce.jpg
+Macaroni & Cheese: Rick Audet from San Francisco, California, United States, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Flickr_Rick_349850413--Macaroni_and_Cheese_Closeup.jpg
+Spaghetti Aglio e Olio: Sacha47, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Spaghetti_aglio_e_olio.png
+Baked Pasta: Geoffreyrabbit, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Baked_white_cream_sauces_with_seafood_pasta.jpg
+Veg Hakka Noodles: Farhana Sayyed, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Hakka_Noodles_Veg.jpg
+Schezwan Noodles: Biswarup Ganguly, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Mixed_Schezwan_Fried_Rice_-_Noodles_%26_Live_Pasta_-_Avani_Riverside_Mall_-_Howrah_2016-10-10_0153.JPG
+Singapore Noodles: Shreveport-Bossier Convention and Tourist Bureau, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Singapore_Fried_Rice_Noodles,_Lemongrass,_Bossier_City_Louisiana.jpg
+Veg Chow Mein: Jennifer from Vancouver, Canada, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Vegetable_Chow_Mein_in_Vancouver,_BC_(5611849162).jpg
+Chicken Chow Mein: Agamani Saha, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chowmein_and_Chicken_Fry.jpg
+Chicken Steamed Momos (6 pcs): Asif Saleh, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chicken_Steamed_Momos.jpg
+Chicken Fried Momos (6 pcs): vishnu surapaneni, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Fried_Chicken_Momos.JPG
+Veg Roll: Mailz2kumar, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Veg_Roll.JPG
+Paneer Roll: Satadaldas1966, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:CHILLY_-PANEER-SPRING_ROLL.JPG
+Egg Roll: Biswarup Ganguly, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Egg_Roll_1414.JPG
+Chicken Roll: Rajeeb Dutta, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chicken_65_roll-MB33.jpg
+Falafel Wrap: FakirNL, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Falafel_wrap_at_Down_The_Rabbit_Hole_2018.jpg
+Veg Tacos: Jennifer from Vancouver, Canada, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Vegetables_and_Black_Bean_Tacos_(7212559656).jpg
+Chicken Tacos: Bernard DUPONT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Tacos_de_Pok_Chuk_and_Chicken_Fajitas_-_Wayan%27e,_M%C3%A9rida,_Yucat%C3%A1n.jpg
+Veg Burrito: Jennifer from Vancouver, Canada, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Vegan_Burrito_at_Steamrollers_(4135509566).jpg
+Veg Biryani: Harshmander Rastogi, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Hyderabadi_Veg_Biryani.jpg
+Egg Biryani: Thamizhpparithi Maari, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:An_Egg_Biryani.jpg
+Chicken Biryani: pelican, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Chicken_biryani_3.jpg
+Chicken 65 Biryani: Sunshinegal10, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chicken_65-Aasife_Biryani.jpg
+Chicken Dum Biryani: Ravichouhan208, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Nawabi_Chicken_Dum_Biryani.jpg
+Mutton Biryani: Jayanthkumar101, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Hyderabadi_Mutton_Biryani.jpg
+Prawn Biryani: Meghanavarma123, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Prawns_Biryani.jpg
+Fish Biryani: Miansari66, Public domain, https://commons.wikimedia.org/wiki/File:Fish_Biryani.JPG
+Hyderabadi Chicken Biryani: Dheerajk88, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chicken_Hyderabadi_Biryani.JPG
+Veg Fried Rice: Bhaskaranaidu, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Veg._fried_rice._HYD..JPG
+Egg Fried Rice: Nandhinikandhasamy, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Schezwan_Egg_Fried_Rice_with_raitha_01.jpg
+Chicken Fried Rice: abhinaya, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chicken_and_egg_fried_rice.jpg
+Schezwan Fried Rice: Nandhinikandhasamy, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Schezwan_Egg_Fried_Rice_with_raitha_02.jpg
+Jeera Rice: Choudhuryabir, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Jeera_Rice.jpg
+Steamed Rice: Anna Frodesiak, CC0, https://commons.wikimedia.org/wiki/File:Steamed_rice_in_bowl_01.jpg
+Curd Rice: V Malik, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Curd_rice_and_hummus.jpg
+Lemon Rice: Hrishikes, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Lemon_rice.jpg
+Tamarind Rice: Thamizhpparithi Maari, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:A_plate_of_tamarind_Rice.jpg
+Tomato Rice: Nikunj Gupta, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Tomato_Rice.jpg
+Sambar Rice: Thamizhpparithi Maari, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:An_Aesthtic_Rice_with_Dal_sambar.jpg
+Veg Pulao: Nandhinikandhasamy, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Veg_Pulao_with_onion_Raitha_01.jpg
+Kashmiri Pulao: Dheerajk88, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Kashmiri_Pulao_From_Nagpur.JPG
+Veg Meals: Raghavendra22, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Kerala_Veg_Meals.jpg
+Fish Meals: Kalpita.chakrabortty, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Pot_Meals_with_fish.jpg
+Mini Meals: KARTY JazZ, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Veg_Mini_Meals_in_Tamil_Nadu.JPG
+North Indian Thali: Subashinideviv, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:North_Indian_thali.jpg
+South Indian Thali: Ananth ravi varma, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:South_indian_thali_2.JPG
+Biryani Combo: Rajeeb (Marajozkee), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chicken_Biryani_combo.jpg
+Burger Combo: user Siqbal, Public domain, https://commons.wikimedia.org/wiki/File:Burger_King_Whopper_Combo.jpg
+Pizza Combo: Willis Lam, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Hole_In_The_Wall_Combo_Pizza_Slice_(45127336564).jpg
+Veg Manchurian (Dry): HungryKya, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:IndianPlatedVegManchurianCurry.jpg
+Veg Manchurian (Gravy): HungryKya, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:IndianVegManchurianCurry.jpg
+Chilli Gobi: Shkwikiwiki, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chilli_Gobi_Kumaran_Tiffin_center.jpg
+Veg Schezwan Fried Rice: Sakurakat, CC0, https://commons.wikimedia.org/wiki/File:Veg_Triple_Schezwan_Fried_Rice_Vishwanand_2026-01-28.jpg
+Paneer Chilli (Gravy): Arsonarfield, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chilli_Paneer.JPG
+Chicken Manchurian (Gravy): Turbo1232112321, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chicken_manchurian_02.JPG
+Chicken Lollipop (6 pcs): Jaipuriamanasi, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Spicy_Chicken_Lollipop.jpg
+Hot Garlic Chicken: Biswarup Ganguly, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Chicken_In_Hot_Garlic_Sauce_-_Hyatt_Hyderabad_Gachibowli_-_Hyderabad_2023-04-28_7769_(2).jpg
+Honey Chilli Potato: Hrishikes, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Crispy_honey_chilli_potato.JPG
+Pani Puri (6 pcs): Apoorva Jinka, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Pani_puri_Gol_Gappa,_Foods_of_India.jpg
+Sev Puri: https://www.flickr.com/photos/feastguru_kirti/, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Sev_Puri.jpg
+Bhel Puri: Rakesh Krishna Kumar, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Bhel_Puri_at_Juhu_Beach.jpg
+Dahi Puri: Aparna Rao 72, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Dahi_puri_2.jpg
+Papdi Chaat: Sonia Goyal, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Papdi-chaat.jpg
+Samosa Chaat: Arpita Kulkarni, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Samosa_chaat.jpg
+Aloo Tikki Chaat: Nanditamomai, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Aloo_Tikki_Chaat.JPG
+Pav Bhaji: Harsh Agrawal from New Delhi, India, CC BY 2.0, https://commons.wikimedia.org/wiki/File:A_Pav_Bhaji_stand_at_Chandni_Chowk,_Delhi.jpg
+Vada Pav: Warren Noronha, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Vada_Pavs.jpg
+Dabeli: No machine-readable author provided. Vmg.nkt assumed (based on copyright claims)., CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Jayoti_Dabeli_Wala_Nakhatrana.jpg
+Masala Pav: Fatfoodie, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Masala_Pav_Jodi.jpg
+French Fries: Tony Webster from Minneapolis, Minnesota, United States, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Truffle_oil_french_fries_(33024792848).jpg
+Peri Peri Fries: Gpkp, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Fries_(Peri_Peri)_2026.jpg
+Cheese Fries: Choctopus / Michele Hubacek, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:The_Hat,_chili_cheese_fries.jpg
+Potato Wedges: Rooey202, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Roasted_Potato_Wedges_with_Shallots_and_Rosemary_(5706897999).jpg
+Corn Chaat: Kanikatwl, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Corn_papdi_chaat.jpg
+Sundal: Surya Prakash.S.A., CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Sundal_having_mango.JPG
+Murukku: sarav, Public domain, https://commons.wikimedia.org/wiki/File:Murukku.jpg
+Banana Chips: Ramesh NG, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Kerala_banana_chips_Upperi_varuthath.jpg
+Maggi Noodles: Soorajsharma26, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Maggi_noodles.jpg
+Paneer Butter Masala: Shrutica, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Paneer_NO_Butter_Masala.jpg
+Kadai Paneer: Thamizhpparithi Maari, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Green_pepper_Kadai_paneer.jpg
+Palak Paneer: DreamyFlutura11, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Palak_Paneer_(Cottage_cheese_in_spinach_gravy).jpg
+Shahi Paneer: Om Yadav, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Shahi_Paneer_garnished_with_fresh_mint.jpg
+Paneer Tikka Masala: Rohitvalecha, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Paneer_Tikka_Masala.jpg
+Matar Paneer: Hrishikes, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Matar_paneer.jpg
+Dal Tadka: Hrishikes, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Channa_dal_ka_tadka.jpg
+Dal Makhani: Arun Sekhar, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Dal_Makhani_in_North_east.jpg
+Chana Masala: Johan Bichel Lindegaard from Copenhagen, Denmark, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Chana_masala_(5727362126).jpg
+Aloo Jeera: Kanikatwl, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Jeera_aloo_served_with_sprouts_and_dal.jpg
+Bhindi Masala: Arun Sekhar, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Roti_with_Bhindi_Masala.jpg
+Baingan Bharta: Mdsmds0, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Baingan_Bharta.JPG
+Veg Kolhapuri: Vivekprasad97, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Veg_Kolhapuri.jpg
+Malai Kofta: Ragini Chaturvedi, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Yummy_malai_da_kofta.jpg
+Mushroom Masala: Dr. Raju Kasambe, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Mushroom_Masala_by_Dr._Raju_Kasambe_IMG_20190701_(9).jpg
+Sambar: Photographed & marked by Pratheepps, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Idly_sambar_vada.JPG
+Egg Curry: Corpse Reviver, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Quail%27s_egg_Curry_and_rice.jpg
+Egg Masala: Thamizhpparithi Maari, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Egg_Masala.jpg
+Dal Fry: Mailz2kumar, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Dal_Fry.JPG
+Chicken Tikka Masala: Sohini Kumar, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Butter_Nan_and_Chicken_Tikka_Masala.jpg
+Kadai Chicken: Keerthi93, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Kadai_chicken.jpg
+Chicken Curry: AthulKumar, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chicken_Curry_and_Fry.jpg
+Chicken Chettinad: Thamizhpparithi Maari, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:A_close-up_of_Chicken_Chettinad.jpg
+Chicken Korma: Alpha, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Lamb_Saag_and_Chicken_Korma_-_Northern_Indian,_Palms_Food_Court.jpg
+Chicken Do Pyaza: Deboli Dutta, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chicken_do_pyaza.JPG
+Mutton Curry: UserWiki, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Mutton_Curry_with_Rice.jpg
+Mutton Rogan Josh: Karan1dhawan, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Mutton_rogan_josh_in_blue_bowl.jpg
+Fish Masala: Connie Ma from Chicago, United States of America, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Masala_fish_fry_with_onions_in_Alappuzha.jpg
+Prawn Masala: Jon Sullivan, Public domain, https://commons.wikimedia.org/wiki/File:Shrimp_masala_made_with_jumbo_prawns.jpg
+Egg Bhurji: Essh2981, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Egg-bhurji.jpg
+Kothu Parotta (Chicken): KARTY JazZ, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Kothu_Parotta_(Chicken)_as_served_in_Tamil_Nadu,_India.jpg
+Tandoori Roti: arvind grover from New York City, USA, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Green_chilli_tandoori_roti.jpg
+Butter Roti: Akhiles94, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Butter_Roti.JPG
+Plain Naan: Nandhinikandhasamy, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Plain_Naan.jpg
+Butter Naan: Shashank7200, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Shahi_Paneer_%26_Butter_Naan.jpg
+Garlic Naan: Fatfoodie, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Butter_Garlic_Naan.jpg
+Cheese Naan: luftholen from Germany, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Cheese_naan_with_tomatoes.jpg
+Kulcha: Charles Haynes, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Kulcha.jpg
+Aloo Kulcha: DIGJOT SINGH, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Amritsari_Aloo_Kulcha.jpg
+Parotta: BalaramanL, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:%E0%AE%AA%E0%AF%81%E0%AE%B0%E0%AF%8B%E0%AE%9F%E0%AF%8D%E0%AE%9F%E0%AE%BE%E0%AE%95%E0%AF%8D%E0%AE%95%E0%AE%9F%E0%AF%88(Parotta).jpg
+Poori (2 pcs): Vyom25, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Poori-Sabzi_potato.JPG
+Bhatura: Vedicankesh, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chola_Bhatura.JPG
+Lachha Paratha: Sonia Goyal, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Lachha-paratha.jpg
+Rumali Roti: Thamizhpparithi Maari, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:A_Rumali_Roti.jpg
+Ragi Dosa: Nairdeepa, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Special_Ragi_Masala_Dosa.JPG
+Green Salad: Prayitno / Thank you for (12 millions +) view from Los Angeles, USA, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Mixed_Green_Salad_(15977106804).jpg
+Russian Salad: AlMare, CC BY 2.5, https://commons.wikimedia.org/wiki/File:Russian_Olivier_salad.jpg
+Greek Salad: Lemur12, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Glistrida_Greek_salad.JPG
+Caesar Salad: Geoff Peters from Vancouver, BC, Canada, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Caesar_salad_(2).jpg
+Chicken Salad: Cajsa Lilliehook from Portland, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Chicken_Apple_Salad_with_Tuscan_Kale_Salad_(8410357038).jpg
+Boondi Raita: Ravi Talwar, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Boondi_Raita.JPG
+Onion Raita: Thamizhpparithi Maari, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:An_onion_raita.jpg
+Papad (Roasted): Windell H. Oskay, CC BY 2.5, https://commons.wikimedia.org/wiki/File:Stack_of_papadums.jpg
+Papad (Fried): Rajesh dangi at English Wikipedia, CC BY 2.5, https://commons.wikimedia.org/wiki/File:RollednRoastedPapads.jpg
+Pickle: Bhaskaranaidu, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Aavakaaya...Mango_pickle_and_its_container.JPG
+Gulab Jamun (2 pcs): Premnath Thirumalaisamy, CC BY 2.0, https://commons.wikimedia.org/wiki/File:1_Gulab_Jamun_Mithai_Sweets_of_India.jpg
+Rasmalai (2 pcs): Secretlondon, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Rasmalai_Secretlondon_09.jpg
+Rasgulla (2 pcs): Charx0r, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Rasgulla_1.JPG
+Gajar Halwa: rovingI, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Gajar_Halwa_(Carrot_fudge).jpg
+Kesari: AntanO, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Kesari.jpg
+Payasam: Navaneeth Krishnan S, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Dal-payasam.JPG
+Kheer: ohbernadine, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Kheer_Indian_Sweet_Dessert_Mithai_2010.jpg
+Jalebi: Vyom25, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Jalebi_a_sweer_dish.JPG
+Moong Dal Halwa: WeakieFoo, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Moong_Dal_Halwa.JPG
+Ice Cream (Chocolate): www.Pixel.la Free Stock Photos, CC0, https://commons.wikimedia.org/wiki/File:Food-ice-cream_(24244079871).jpg
+Ice Cream (Strawberry): www.Pixel.la Free Stock Photos, CC0, https://commons.wikimedia.org/wiki/File:Food-city-theme-summer-ice-cream_(24325585885).jpg
+Brownie with Ice Cream: Ewan Munro from London, UK, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Chocolate_brownie_with_a_scoop_of_icecream_from_Gowlett,_Peckham,_London.jpg
+Sizzling Brownie: Nathaniel Andrews, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Sizzling_Brownie.jpg
+Chocolate Cake (Slice): Shari's Berries, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Chocolate_angel_food_cake_with_various_toppings.jpg
+Black Forest Cake (Slice): Bhavyaa Singh, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Black_Forest_Cake.jpg
+Pineapple Cake (Slice): Hannes Grobe (talk), CC BY 3.0, https://commons.wikimedia.org/wiki/File:Pineapple-cake2_hg.jpg
+Red Velvet Cake (Slice): Kohakhu, Public domain, https://commons.wikimedia.org/wiki/File:Southern_Red_Velvet_Cake.jpg
+Cheesecake (Slice): Brian from Bountiful, Utah, USA, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Chocolate_cheesecake.jpg
+Fruit Salad with Ice Cream: Reshmi R S, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Fruit_salad_with_icecream.jpg
+Gulab Jamun with Ice Cream: Yousufwerewolf, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Gulab_jamun_with_Vanilla_Ice_cream.jpg
+Chocolate Lava Cake: Sharon Chen from Austin, United States, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Chocolate_Lava_Cake-2_(29044642816).jpg
+Plain Cake (Slice): Infrogmation of New Orleans, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:KingcakePlainNRandazzo2008.JPG
+Muffin: National Cancer Institute, Renee Comet (photographer), Public domain, https://commons.wikimedia.org/wiki/File:Muffin_NIH.jpg
+Chocolate Cupcake: Kari Sullivan from Austin, TX, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Chocolate_Chip_Cupcake_(2269386839).jpg
+Chicken Puff: Vis M, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chilli_Chicken_Puffs.jpg
+Rusk (Pack): Thamizhpparithi Maari, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Rusk.jpg
+Bread (Loaf): www.Pixel.la Free Stock Photos, CC0, https://commons.wikimedia.org/wiki/File:Bread-food-healthy-breakfast_(24244213301).jpg
+Doughnut: Evan-Amos, Public domain, https://commons.wikimedia.org/wiki/File:Dough-Doughnut-Blood-Orange.jpg
+Croissant: Hakito, CC0, https://commons.wikimedia.org/wiki/File:Edgar_(Croissant).png
