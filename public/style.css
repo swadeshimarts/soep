@@ -549,3 +549,6 @@ button.bl-item:hover { transform: none; border-color: var(--brand); }
 .bl-tick { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; background: #fff; color: var(--brand); display: grid; place-items: center; font-style: normal; font-weight: 800; box-shadow: 0 4px 10px rgba(0,0,0,.25); }
 button.bl-item .bl-nm { padding: 10px 12px 12px; }
 .bl-line { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; } .bl-line .bl-ln small { display: block; color: var(--muted); } .bl-amt { min-width: 64px; text-align: right; }
+
+.o-tablebadge { display: inline-block; margin-top: 10px; padding: 6px 16px; border-radius: 999px; background: #fff; color: #ff1844; font-weight: 800; font-size: 15px; box-shadow: 0 8px 18px rgba(0,0,0,.2); }
+.o-body input[readonly] { background: #f1ece7; color: #151515; font-weight: 700; cursor: not-allowed; }

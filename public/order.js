@@ -70,11 +70,19 @@ const Ordering = (() => {
   const digits = (m) => String(m || '').replace(/\D/g, '').slice(-10);
   const nameFor = (m) => (digits(m).length === 10 ? (LS(K.names) || {})[digits(m)] || '' : '');
   const rememberName = (m, n) => { if (digits(m).length === 10) LS(K.names, { ...(LS(K.names) || {}), [digits(m)]: n }); };
+  // The table from the QR code: remembered for 6 hours so it survives a reload or a trip back from the tracking screen
+  function lockedTable() {
+    try {
+      const q = new URLSearchParams(location.search).get('table');
+      if (q) { const t = q.trim().slice(0, 20); if (t) LS(`dm_table:${slug}`, { t, at: Date.now() }); }
+      const k = LS(`dm_table:${slug}`); return k && Date.now() - k.at < 6 * 3600 * 1000 ? k.t : '';
+    } catch { return ''; }
+  }
   let draft = null; // what the guest has typed, kept when a quantity change redraws the sheet
   function showCart() {
     view = 'cart'; const ls = lineList();
     if (!ls.length) { body().innerHTML = '<h2>Your order</h2><p class="muted">Your order is empty. Tap “+ Add” on a dish to start.</p><button class="o-btn ghost" type="button" data-close>Browse the menu</button>'; body().querySelector('[data-close]').onclick = closeSheet; return; }
-    const saved = LS(K.cust) || {}, urlTable = new URLSearchParams(location.search).get('table') || '', n = data.restaurant.table_count;
+    const saved = LS(K.cust) || {}, urlTable = counter() ? '' : lockedTable(), n = data.restaurant.table_count;
     const d = draft || (draft = { mobile: saved.mobile || '', name: saved.name || nameFor(saved.mobile) || '', table: urlTable || saved.table || '' });
     const tableField = n > 0 && !urlTable
       ? `<select name="table" required><option value="">Choose your table</option>${Array.from({ length: n }, (_, k) => `<option value="${k + 1}" ${String(k + 1) === String(d.table) ? 'selected' : ''}>Table ${k + 1}</option>`).join('')}</select>`
@@ -87,7 +95,7 @@ const Ordering = (() => {
       <p class="muted small">${prepay() ? (data.restaurant.pay_online ? 'You pay online when you place the order.' : 'Please pay at the counter when you place the order. The restaurant marks it paid.') : 'You pay after your meal, and can add a tip then.'}</p>
       <form id="oForm" novalidate><label>Mobile number</label><input name="mobile" required type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="10-digit mobile number" value="${esc(d.mobile)}">
       <label>Your name</label><input name="name" required maxlength="60" autocomplete="name" value="${esc(d.name)}">
-      ${counter() ? '' : `<label>Table number</label>${tableField}`}
+      ${counter() ? '' : `<label>Table number${urlTable ? ' <span class="muted">(from your QR code)</span>' : ''}</label>${tableField}`}
       <label for="oNote">Anything for the kitchen? <span class="muted">(optional)</span></label><textarea id="oNote" maxlength="200" rows="2">${esc(LS('dm_ordernote:' + slug) || '')}</textarea>
       <div class="err" id="oErr" role="alert"></div>
       <button class="o-btn" id="oSubmit">${submitLabel()}</button></form>`;
@@ -265,7 +273,8 @@ const Ordering = (() => {
     data = menu; slug = location.pathname.split('/').pop();
     const saved = LS(K.cart()) || [];
     saved.forEach(([id, l]) => { if (byId(id) && l?.qty > 0) cart.set(id, { qty: Math.min(50, l.qty), note: l.note || '' }); });
-    const hero = document.querySelector('.m-hero');
+    const hero = document.querySelector('.m-hero'), tbl = data.restaurant.order_type === 'counter' ? '' : lockedTable();
+    if (hero && tbl && !document.getElementById('oTableBadge')) { const tb = document.createElement('div'); tb.id = 'oTableBadge'; tb.className = 'o-tablebadge'; tb.textContent = `Table ${tbl}`; hero.appendChild(tb); }
     if (hero && !document.getElementById('oFindBtn')) { const fb = document.createElement('button'); fb.id = 'oFindBtn'; fb.type = 'button'; fb.className = 'o-findbtn'; fb.textContent = 'Track my order'; fb.onclick = openFind; hero.appendChild(fb); }
     const o = LS(K.order());
     dock();
