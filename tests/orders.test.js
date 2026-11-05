@@ -469,3 +469,24 @@ test('table QR downloads are named after the restaurant, and one zip holds every
   for (const t of [1, 2, 3]) assert.ok(buf.includes(Buffer.from(`-Table-${t}.png`)));
   assert.equal((await call('GET', '/api/v1/ordering/table-qr.zip?count=0', { token: o })).status, 400);
 });
+
+test('starter menu library: seeded once, hidden from customers, offered in Add menu, and importable', async () => {
+  const { seedCatalog, CATALOG } = require('../lib/catalog');
+  const total = Object.values(CATALOG).reduce((n, d) => n + d.length, 0);
+  const first = await seedCatalog();
+  assert.equal(first.added, total);
+  assert.equal((await seedCatalog()).added, 0, 'seeding again adds nothing');
+  const admin = await login(process.env.ADMIN_EMAIL || 'admin@test.com', process.env.ADMIN_PASSWORD || 'AdminPass123');
+  assert.ok(admin, 'admin can log in');
+  const list = await call('GET', '/api/v1/admin/restaurants', { token: admin });
+  assert.equal(list.body.restaurants.some(r => r.slug === 'food-lens-library'), false, 'not listed as a customer');
+  assert.equal((await call('GET', '/api/v1/public/menu/food-lens-library')).status, 404, 'not a public menu');
+  const cats = await call('GET', '/api/v1/library/categories', { token: S.a.owner });
+  assert.ok(cats.body.categories.some(c => c.name === 'Pizza' && c.restaurant === 'Food Lens Menu Library'));
+  const items = await call('GET', '/api/v1/library/items?category=Pizza&q=margherita', { token: S.a.owner });
+  const dish = items.body.items.find(i => i.name === 'Margherita Pizza');
+  assert.ok(dish && dish.image, 'a dish with a matching photo carries it');
+  const cat = cats.body.categories.find(c => c.name === 'Tea & Coffee');
+  const imp = await call('POST', '/api/v1/library/import', { token: S.a.owner, json: { items: [dish.id], categories: [{ category_id: cat.category_id, with_items: true }] } });
+  assert.equal(imp.status, 200); assert.ok(imp.body.added_items > 10);
+});
