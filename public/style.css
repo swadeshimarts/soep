@@ -520,3 +520,5 @@ main.main { max-width: none; }
 .stats.plain .stat::after { display: none; } .stats.plain .stat small { font-size: 12px; font-weight: 600; line-height: 1.5; display: block; }
 @media (max-width: 860px) { .bl-grid { grid-template-columns: 1fr; } .bl-bill { position: static; } }
 .bl-bill .card-foot button { white-space: nowrap; }
+a.btn.disabled, a.btn[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+select:disabled, input:disabled { opacity: .55; cursor: not-allowed; background: var(--bg-2); }

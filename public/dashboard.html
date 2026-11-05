@@ -69,9 +69,9 @@
       <p class="small muted">When this is on, guests can add dishes on your menu page, send their order and pay. Your team runs it from the order desk. When it is off, your menu works exactly as before.</p>
       <div class="row">
         <div><label for="ordType">Type of ordering</label>
-        <select id="ordType"><option value="table">Table based order (restaurants)</option><option value="counter">Non table based order (tea shops, small shops)</option></select></div>
+        <select id="ordType"><option value="">Select type</option><option value="table">Table based order (restaurants)</option><option value="counter">Non table based order (tea shops, small shops)</option></select></div>
         <div><label for="ordPay">When do guests pay?</label>
-        <select id="ordPay"><option value="later">Pay later (after the meal)</option><option value="now">Pay with the order</option></select></div>
+        <select id="ordPay"><option value="">Select payment</option><option value="later">Pay later (after the meal)</option><option value="now">Pay with the order</option></select></div>
       </div>
       <p class="small muted">Table based: guests pick their table and food is brought to it. Non table based: no table, guests collect at the counter. “Pay with the order”: guests pay online if you have added Razorpay keys, otherwise they pay at the counter first and your manager marks the order paid.</p>
       <div id="ordTableBox">
@@ -372,7 +372,7 @@ let ord = null;
 const ROLE_TXT = { manager: 'Restaurant manager', kitchen: 'Kitchen in-charge', waiter: 'Table supplier' };
 async function loadOrdering() {
   const [st, tm] = await Promise.all([api('/api/v1/ordering/settings'), api('/api/v1/team')]);
-  ord = st; $('#ordOn').checked = st.ordering_enabled; $('#ordPay').value = st.pay_mode || 'later'; $('#ordType').value = st.order_type || 'table'; $('#ordTables').value = st.table_count || '';
+  ord = st; $('#ordOn').checked = st.ordering_enabled; $('#ordPay').value = st.pay_mode || ''; $('#ordType').value = st.order_type || ''; ordLock(); $('#ordTables').value = st.table_count || '';
   renderTables(st); renderStaff(tm.staff);
   $('#rzpHook').value = st.webhook_url; $('#rzpForm').elements.razorpay_key_id.value = st.razorpay_key_id || '';
   $('#rzpState').innerHTML = st.can_pay_online ? '<span class="pill ok">Online payment is on for your guests</span>' : '<span class="pill warn">Not set up: guests pay at the counter</span>';
@@ -386,6 +386,12 @@ function renderStaff(list) {
     <td class="actions" style="justify-content:flex-end"><button class="sm ghost" data-st="reset" data-id="${u.id}">New password</button><button class="sm ghost" data-st="toggle" data-id="${u.id}" data-off="${u.disabled ? 1 : 0}">${u.disabled ? 'Switch on' : 'Switch off'}</button><button class="sm danger" data-st="del" data-id="${u.id}">Remove</button></td></tr>`).join('')}</tbody></table></div>`
     : '<p class="empty">No team members yet. Add your manager, kitchen in-charge and table supplier.</p>';
 }
+function ordLock() {
+  const on = $('#ordOn').checked;
+  ['#ordType', '#ordPay', '#ordTables'].forEach((q) => { $(q).disabled = !on; });
+  const l = document.querySelector('[data-sub="ordering"] a.btn[href="/staff"]'); l.classList.toggle('disabled', !on); l.setAttribute('aria-disabled', String(!on)); l.tabIndex = on ? 0 : -1;
+}
+$('#ordOn').addEventListener('change', ordLock);
 $('#ordType').addEventListener('change', () => $('#ordTableBox').classList.toggle('hidden', $('#ordType').value === 'counter'));
 $('#ordSubs').addEventListener('click', (e) => {
   const b = e.target.closest('[data-sub]'); if (!b) return;
@@ -394,7 +400,9 @@ $('#ordSubs').addEventListener('click', (e) => {
 });
 $('#ordSave').addEventListener('click', async () => {
   $('#ordErr').textContent = '';
-  try { ord = await api('/api/v1/ordering/settings', 'PUT', { ordering_enabled: $('#ordOn').checked, table_count: Number($('#ordTables').value) || 0, pay_mode: $('#ordPay').value, order_type: $('#ordType').value }); renderTables(ord); toast(ord.ordering_enabled ? 'Ordering is on' : 'Ordering is off'); }
+  const on = $('#ordOn').checked, type = $('#ordType').value, pay = $('#ordPay').value;
+  if (on && (!type || !pay)) { $('#ordErr').textContent = 'Please choose the type of ordering and when guests pay.'; return; }
+  try { ord = await api('/api/v1/ordering/settings', 'PUT', { ordering_enabled: on, table_count: Number($('#ordTables').value) || 0, ...(type && { order_type: type }), ...(pay && { pay_mode: pay }) }); renderTables(ord); toast(ord.ordering_enabled ? 'Ordering is on' : 'Ordering is off'); }
   catch (e) { $('#ordErr').textContent = e.message; }
 });
 $('#addStaff').addEventListener('click', () => {
