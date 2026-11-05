@@ -442,3 +442,17 @@ test('billing: counter bills for walk-ins and the bill history', async () => {
   assert.equal((await call('GET', '/api/v1/billing/bills?from=2020-02-01&to=2019-01-01', { token: o })).status, 400);
   assert.equal((await call('GET', '/api/v1/billing/bills', { token: S.a.staff.kitchen })).status, 403);
 });
+
+test('track by mobile number: status only, no secrets, only this restaurant and the last day', async () => {
+  const mob = '98700' + String(Math.floor(Math.random() * 90000) + 10000);
+  const placed = (await place(S.a, { mobile: mob, idem_key: 'look-1' })).body;
+  const r = await call('GET', `/api/v1/public/menu/${S.a.slug}/orders/lookup?mobile=${encodeURIComponent('+91 ' + mob)}`);
+  assert.equal(r.status, 200); assert.equal(r.body.orders.length, 1);
+  const o = r.body.orders[0];
+  assert.equal(o.id, placed.order.id); assert.equal(o.status, 'placed'); assert.ok(o.items.length);
+  assert.equal(JSON.stringify(r.body).includes(placed.token), false); assert.equal('customer' in o, false); assert.equal('mobile' in o, false);
+  assert.equal((await call('GET', `/api/v1/public/menu/${S.a.slug}/orders/lookup?mobile=123`)).status, 400);
+  assert.deepEqual((await call('GET', `/api/v1/public/menu/${S.a.slug}/orders/lookup?mobile=${mob}`)).body.orders.map(x => x.id), [placed.order.id]);
+  const other = await call('GET', `/api/v1/public/menu/${S.b.slug}/orders/lookup?mobile=${mob}`);
+  assert.ok(other.status !== 200 || other.body.orders.length === 0, 'another restaurant never sees these orders');
+});

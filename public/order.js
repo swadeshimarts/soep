@@ -119,6 +119,34 @@ const Ordering = (() => {
     } catch (er) { err.textContent = er.message; btn.disabled = false; btn.innerHTML = submitLabel(); if (er.status === 409) { cart.forEach((l, id) => { if (!byId(id)) cart.delete(id); }); save(); } }
   }
 
+  /* ---------- find my order by mobile number ---------- */
+  function openFind() { openSheet(); showFind(); }
+  function showFind(found, mobile) {
+    view = 'find'; const saved = LS(K.cust) || {}, m = mobile ?? LS('dm_findmobile') ?? saved.mobile ?? '';
+    const card = (o) => { const idx = STEPS.findIndex((x) => x[0] === o.status), mine = active && active.order.id === o.id;
+      return `<div class="o-card s-${o.status}"><div class="o-card-h"><b>Order ${esc(o.number)}</b><span class="o-pill s-${o.status}">${esc(o.status_label)}</span></div>
+        ${o.status === 'cancelled' ? '' : `<ol class="o-steps">${STEPS.map((x, i) => `<li class="${i < idx ? 'done' : i === idx ? 'now' : ''}"><i>${i < idx ? '✓' : i + 1}</i><span>${x[1]}</span></li>`).join('')}</ol>`}
+        <p class="muted small">${o.items.map((i) => `${i.qty} × ${esc(i.name)}`).join(', ')}</p>
+        <div class="o-sum"><span>${o.paid ? 'Paid' : 'Total'}</span><b>${rupees(o.total)}</b></div>
+        ${o.status === 'ready' ? `<p class="note">${counter() ? 'Your order is ready! Please collect it at the counter.' : 'Your food is ready!'}</p>` : ''}
+        ${mine ? `<button class="o-btn ghost" type="button" data-open="${o.id}">Open full view</button>` : ''}</div>`; };
+    body().innerHTML = `<h2>Track your order</h2><p class="muted small">Enter the mobile number you ordered with.</p>
+      <form id="oFind" novalidate><input name="mobile" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="10-digit mobile number" value="${esc(m)}">
+      <div class="err" id="oFErr" role="alert"></div><button class="o-btn" id="oFGo">Check status</button></form>
+      ${found ? (found.length ? `<div class="o-results"><div class="o-card-top"><span class="muted small">Orders from the last 24 hours</span><button type="button" class="o-refresh" id="oFRefresh">↻ Refresh</button></div>${found.map(card).join('')}</div>` : '<p class="muted" style="margin-top:14px">No orders found for this number in the last 24 hours.</p>') : ''}`;
+    const b = body(), form = b.querySelector('#oFind');
+    const run = async () => {
+      const mob = form.elements.mobile.value, err = b.querySelector('#oFErr'), btn = b.querySelector('#oFGo'); err.textContent = '';
+      if (digits(mob).length < 10) { err.textContent = 'Please enter your 10-digit mobile number.'; return; }
+      btn.disabled = true; btn.textContent = 'Checking…';
+      try { const r = await api(`/api/v1/public/menu/${encodeURIComponent(slug)}/orders/lookup?mobile=${encodeURIComponent(mob)}`); LS('dm_findmobile', mob); if (view === 'find') showFind(r.orders, mob); }
+      catch (e) { err.textContent = e.message; btn.disabled = false; btn.textContent = 'Check status'; }
+    };
+    form.onsubmit = (e) => { e.preventDefault(); run(); };
+    b.querySelector('#oFRefresh')?.addEventListener('click', run);
+    b.querySelectorAll('[data-open]').forEach((x) => x.onclick = () => showTrack());
+  }
+
   /* ---------- tracking ---------- */
   const STEPS = [['placed', 'Sent'], ['confirmed', 'Confirmed'], ['ready', 'Ready'], ['served', 'Served'], ['paid', 'Paid']];
   const NOTE = {
@@ -145,8 +173,9 @@ const Ordering = (() => {
     if (o.status === 'served' || needsPrepay(o)) extra = payBlock(o);
     else if (o.pay_when === 'now' && o.payment.status === 'paid' && o.status !== 'paid') extra += '<p class="note">Paid. Thank you! Your food is on its way.</p>';
     if (o.status === 'paid' || o.status === 'cancelled') extra = '<button class="o-btn" type="button" id="oAgain">Order something else</button>';
-    body().innerHTML = `<p class="o-meta">Order <b>${esc(o.number)}</b> · ${where(o)}</p>${head}${steps}${edited}${lines}${extra}`;
+    body().innerHTML = `<p class="o-meta">Order <b>${esc(o.number)}</b> · ${where(o)} <button type="button" class="o-refresh" id="oRefresh">↻ Refresh</button></p>${head}${steps}${edited}${lines}${extra}`;
     const b = body(); b.querySelector('#oCancel')?.addEventListener('click', cancelOrder);
+    b.querySelector('#oRefresh').onclick = async (e) => { e.target.textContent = 'Checking…'; await refresh(); if (sheet && view === 'track') showTrack(); };
     b.querySelector('#oNotify')?.addEventListener('click', async () => { try { await Notification.requestPermission(); } catch {} showTrack(); });
     b.querySelector('#oAgain')?.addEventListener('click', () => { closeSheet(); scrollTo({ top: 0, behavior: 'smooth' }); });
     if (o.status === 'served' || needsPrepay(o)) bindPay();
@@ -236,6 +265,8 @@ const Ordering = (() => {
     data = menu; slug = location.pathname.split('/').pop();
     const saved = LS(K.cart()) || [];
     saved.forEach(([id, l]) => { if (byId(id) && l?.qty > 0) cart.set(id, { qty: Math.min(50, l.qty), note: l.note || '' }); });
+    const hero = document.querySelector('.m-hero');
+    if (hero && !document.getElementById('oFindBtn')) { const fb = document.createElement('button'); fb.id = 'oFindBtn'; fb.type = 'button'; fb.className = 'o-findbtn'; fb.textContent = 'Track my order'; fb.onclick = openFind; hero.appendChild(fb); }
     const o = LS(K.order());
     dock();
     if (o?.id) {

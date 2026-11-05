@@ -35,6 +35,8 @@ module.exports = function ordersRoutes(auth) {
     const { order, token, duplicate } = await orders.placeOrder(req.params.slug, req.body || {});
     res.status(duplicate ? 200 : 201).json({ order: orders.customerView(order), token });
   });
+  const lookupLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 60, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many checks. Please wait a few minutes.' } });
+  router.get('/public/menu/:slug/orders/lookup', lookupLimiter, noStore, async (req, res) => res.json({ orders: await orders.lookupByMobile(req.params.slug, req.query.mobile) }));
   router.get('/public/orders/:id', noStore, async (req, res) => res.json({ order: orders.customerView(await orders.ofCustomer(req.params.id, tokenOf(req))) }));
   router.get('/public/orders/:id/stream', async (req, res) => {
     const o = await orders.ofCustomer(req.params.id, tokenOf(req));

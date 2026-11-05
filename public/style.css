@@ -522,3 +522,11 @@ main.main { max-width: none; }
 .bl-bill .card-foot button { white-space: nowrap; }
 a.btn.disabled, a.btn[aria-disabled="true"] { opacity: .45; pointer-events: none; }
 select:disabled, input:disabled { opacity: .55; cursor: not-allowed; background: var(--bg-2); }
+
+/* track my order */
+.o-findbtn { position: absolute !important; top: 14px; right: 14px; z-index: 2; background: rgba(255,255,255,.95); color: #ff1844; border: 0; border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 13px; box-shadow: 0 6px 16px rgba(0,0,0,.18); cursor: pointer; }
+.o-refresh { background: var(--brand-50, #fff0f3); color: #ff1844; border: 0; border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: 12px; cursor: pointer; margin-left: 6px; }
+.o-card { border: 1px solid var(--line); border-radius: 18px; padding: 14px; margin-top: 12px; background: #fff; }
+.o-card-h, .o-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.o-pill { padding: 4px 10px; border-radius: 999px; background: #fff0f3; color: #e00f37; font-weight: 700; font-size: 12px; } .o-pill.s-paid { background: #e6f7ec; color: #12823b; } .o-pill.s-cancelled { background: #eee; color: #666; }
+.o-results { margin-top: 16px; }
