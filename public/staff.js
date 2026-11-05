@@ -57,7 +57,8 @@ async function resync() {
 /* ---------- rendering ---------- */
 const lines = (o, big) => `<ul class="st-lines ${big ? 'big' : ''}">${o.items.map((i) => `<li><b>${i.qty}×</b> <span>${esc(i.name)}</span>${i.note ? `<em>${esc(i.note)}</em>` : ''}</li>`).join('')}</ul>`;
 const changes = (o) => (o.kot?.rev > 0 && o.kot.changes?.length ? `<div class="st-upd"><b>Updated</b> ${o.kot.changes.map((c) => c.type === 'added' ? `+ ${esc(c.name)} ×${c.to}` : c.type === 'removed' ? `− ${esc(c.name)}` : `${esc(c.name)} ${c.from}→${c.to}`).join(' · ')}</div>` : '');
-const payBadge = (o) => (o.payment?.requested === 'counter' ? '<span class="pill warn">Pays at counter</span>' : '');
+const payBadge = (o) => (o.payment?.status === 'paid' && o.status !== 'paid' ? `<span class="pill ok">Paid ${o.payment.method ? `· ${esc(o.payment.method)}` : ''}</span>` : o.payment?.requested === 'counter' ? '<span class="pill warn">Pays at counter</span>' : o.pay_when === 'now' && o.payment?.status === 'unpaid' ? '<span class="pill warn">Pay with order · unpaid</span>' : '');
+const prepay = (o, id) => (o.pay_when === 'now' && o.payment?.status === 'unpaid' && ['placed', 'confirmed', 'ready'].includes(o.status) ? `<button class="ghost sm" data-act="paid" ${id}>Take payment</button>` : '');
 function card(o) {
   const head = `<div class="st-head"><b class="st-no">${esc(o.number)}</b><span class="st-tbl">Table ${esc(o.table)}</span><time class="st-age ${role === 'kitchen' ? tone(o.confirmed_at || o.created_at) : role === 'waiter' ? tone(o.ready_at || o.created_at, 3, 6) : tone(o.created_at)}" data-since="${esc(role === 'kitchen' ? o.confirmed_at || o.created_at : role === 'waiter' ? o.ready_at || o.created_at : o.created_at)}">${ago(role === 'kitchen' ? o.confirmed_at || o.created_at : role === 'waiter' ? o.ready_at || o.created_at : o.created_at)}</time></div>`;
   const id = `data-id="${o.id}"`;
@@ -72,7 +73,7 @@ function card(o) {
   else if (o.status === 'served') acts = `<button class="st-go" data-act="paid" ${id}>Take payment</button>`;
   else if (o.status === 'paid') acts = `<div class="st-done">Paid ${o.payment.method ? `· ${esc(o.payment.method)}` : ''}${o.tip ? ` · tip ${rupees(o.tip)}` : ''}</div>`;
   else if (o.status === 'cancelled') acts = `<div class="st-done bad">Cancelled${o.cancel_reason ? ` · ${esc(o.cancel_reason)}` : ''}</div>`;
-  return `<article class="st-card s-${o.status}" ${id}>${head}${changes(o)}${lines(o)}${o.note ? `<p class="st-note">${esc(o.note)}</p>` : ''}${who}${total}${payBadge(o)}${acts}</article>`;
+  return `<article class="st-card s-${o.status}" ${id}>${head}${changes(o)}${lines(o)}${o.note ? `<p class="st-note">${esc(o.note)}</p>` : ''}${who}${total}${payBadge(o)}${prepay(o, id)}${acts}</article>`;
 }
 function render() {
   const cols = COLUMNS[role], list = [...orders.values()];

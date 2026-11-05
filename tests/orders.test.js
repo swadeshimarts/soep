@@ -392,3 +392,23 @@ test('table QR codes carry the table number', async () => {
   assert.equal(r.status, 200); assert.equal(r.headers.get('content-type'), 'image/png');
   assert.equal((await call('GET', '/api/v1/ordering/table-qr.png?table=5')).status, 401);
 });
+
+test('pay with the order: paid while it is cooked, closes when served', async () => {
+  const o = S.a.owner, m = S.a.staff.manager;
+  assert.equal((await call('PUT', '/api/v1/ordering/settings', { token: o, json: { pay_mode: 'sometime' } })).status, 400);
+  const set = await call('PUT', '/api/v1/ordering/settings', { token: o, json: { pay_mode: 'now' } });
+  assert.equal(set.body.pay_mode, 'now');
+  assert.equal((await call('GET', `/api/v1/public/menu/${S.a.slug}`)).body.restaurant.pay_mode, 'now');
+  const placed = (await call('POST', `/api/v1/public/menu/${S.a.slug}/orders`, { json: { name: 'Pre', mobile: '9811122233', table: '4', idem_key: 'prepay-1', items: [{ item_id: S.a.pizza.id, qty: 1 }] } })).body;
+  const id = placed.order.id, H = { headers: { 'x-order-token': placed.token } };
+  assert.equal(placed.order.pay_when, 'now');
+  assert.equal((await call('POST', `/api/v1/public/orders/${id}/pay/counter`, H)).body.order.payment.requested, 'counter'); // allowed before the food is served
+  const paid = await call('POST', `/api/v1/staff/orders/${id}/paid`, { token: m, json: { method: 'cash' } });
+  assert.equal(paid.status, 200); assert.equal(paid.body.order.status, 'placed'); assert.equal(paid.body.order.payment.status, 'paid');
+  assert.equal((await call('POST', `/api/v1/public/orders/${id}/cancel`, H)).status, 409); // paid orders are cancelled by the restaurant
+  await call('POST', `/api/v1/staff/orders/${id}/confirm`, { token: m, json: { version: paid.body.order.version } });
+  await call('POST', `/api/v1/staff/orders/${id}/ready`, { token: S.a.staff.kitchen });
+  const served = await call('POST', `/api/v1/staff/orders/${id}/served`, { token: S.a.staff.waiter });
+  assert.equal(served.body.order.status, 'paid'); // already paid, so serving closes it
+  await call('PUT', '/api/v1/ordering/settings', { token: o, json: { pay_mode: 'later' } });
+});

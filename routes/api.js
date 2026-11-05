@@ -62,7 +62,7 @@ router.get('/public/menu/:slug', async (req, res) => {
     restaurant: {
       name: r.name, slug: r.slug, tagline: r.tagline, theme_color: r.theme_color, city: r.city, address: r.address,
       phone: r.contact_phone, logo: r.logo ? `${BASE_PATH}/uploads/${r.logo}` : null,
-      ordering: !!r.ordering_enabled, table_count: r.table_count || 0, pay_online: !!(r.rzp_key_id && r.rzp_secret_enc),
+      ordering: !!r.ordering_enabled, table_count: r.table_count || 0, pay_online: !!(r.rzp_key_id && r.rzp_secret_enc), pay_mode: r.pay_mode === 'now' ? 'now' : 'later',
     },
     categories: m.sections.map(s => ({ id: s.id, name: s.name, items: s.items.map(svc.itemOut) })),
   });

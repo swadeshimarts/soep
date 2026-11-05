@@ -68,6 +68,9 @@
       <label class="check"><input type="checkbox" id="ordOn"> Let guests order from the menu</label>
       <div class="row"><div><label for="ordTables">Number of tables</label><input id="ordTables" type="number" min="0" max="300" inputmode="numeric" placeholder="0"></div></div>
       <p class="small muted">Optional. With a number here, guests pick their table from a list and you can print one QR code per table (below).</p>
+      <label for="ordPay">When do guests pay?</label>
+      <select id="ordPay"><option value="later">Pay later: after the meal, once the food is served</option><option value="now">Pay with the order: guests pay when they place the order</option></select>
+      <p class="small muted">With “pay with the order”, guests pay online if you have added Razorpay keys below; otherwise they are asked to pay at the counter first and your manager marks the order as paid.</p>
       <div class="err" id="ordErr" role="alert"></div>
       <div class="card-foot"><a class="btn ghost" href="/staff">Open the order desk</a><button id="ordSave" type="button">Save</button></div>
     </div>
@@ -324,7 +327,7 @@ let ord = null;
 const ROLE_TXT = { manager: 'Restaurant manager', kitchen: 'Kitchen in-charge', waiter: 'Table supplier' };
 async function loadOrdering() {
   const [st, tm] = await Promise.all([api('/api/v1/ordering/settings'), api('/api/v1/team')]);
-  ord = st; $('#ordOn').checked = st.ordering_enabled; $('#ordTables').value = st.table_count || '';
+  ord = st; $('#ordOn').checked = st.ordering_enabled; $('#ordPay').value = st.pay_mode || 'later'; $('#ordTables').value = st.table_count || '';
   renderTables(st); renderStaff(tm.staff);
   $('#rzpHook').value = st.webhook_url; $('#rzpForm').elements.razorpay_key_id.value = st.razorpay_key_id || '';
   $('#rzpState').innerHTML = st.can_pay_online ? '<span class="pill ok">Online payment is on for your guests</span>' : '<span class="pill warn">Not set up: guests pay at the counter</span>';
@@ -340,7 +343,7 @@ function renderStaff(list) {
 }
 $('#ordSave').addEventListener('click', async () => {
   $('#ordErr').textContent = '';
-  try { ord = await api('/api/v1/ordering/settings', 'PUT', { ordering_enabled: $('#ordOn').checked, table_count: Number($('#ordTables').value) || 0 }); renderTables(ord); toast(ord.ordering_enabled ? 'Ordering is on' : 'Ordering is off'); }
+  try { ord = await api('/api/v1/ordering/settings', 'PUT', { ordering_enabled: $('#ordOn').checked, table_count: Number($('#ordTables').value) || 0, pay_mode: $('#ordPay').value }); renderTables(ord); toast(ord.ordering_enabled ? 'Ordering is on' : 'Ordering is off'); }
   catch (e) { $('#ordErr').textContent = e.message; }
 });
 $('#addStaff').addEventListener('click', () => {

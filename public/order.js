@@ -3,7 +3,7 @@
 const Ordering = (() => {
   let data, slug, cart = new Map(), active = null, sheet = null, view = null, es = null, pollTimer = 0, audio, lastStatus = null;
   const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch {} return null; };
-  const K = { cart: () => `dm_cart:${slug}`, order: () => `dm_order:${slug}`, cust: 'dm_customer', idem: () => `dm_idem:${slug}` };
+  const K = { cart: () => `dm_cart:${slug}`, order: () => `dm_order:${slug}`, cust: 'dm_customer', names: 'dm_names', idem: () => `dm_idem:${slug}` };
   const items = () => data.categories.flatMap((c) => c.items);
   const byId = (id) => items().find((i) => i.id === id);
   const lineList = () => [...cart].map(([id, l]) => ({ id, ...l, item: byId(id) })).filter((l) => l.item);
@@ -81,6 +81,11 @@ const Ordering = (() => {
   }
 
   /* ---------- checkout view ---------- */
+  const prepay = () => data.restaurant.pay_mode === 'now';
+  const submitLabel = () => (prepay() ? (data.restaurant.pay_online ? `Pay ${rupees(subtotal())} &amp; place order` : `Place order · ${rupees(subtotal())}`) : `Submit order · ${rupees(subtotal())}`);
+  const digits = (m) => String(m || '').replace(/\D/g, '').slice(-10);
+  const nameFor = (m) => (digits(m).length === 10 ? (LS(K.names) || {})[digits(m)] || '' : '');
+  const rememberName = (m, n) => { if (digits(m).length === 10) LS(K.names, { ...(LS(K.names) || {}), [digits(m)]: n }); };
   function showCheckout() {
     view = 'checkout'; const ls = lineList(), saved = LS(K.cust) || {}, urlTable = new URLSearchParams(location.search).get('table') || '';
     const n = data.restaurant.table_count, table = urlTable || saved.table || '';
@@ -89,14 +94,16 @@ const Ordering = (() => {
       : `<input name="table" required maxlength="20" placeholder="e.g. 7" value="${esc(table)}" ${urlTable ? 'readonly' : ''}>`;
     body().innerHTML = `<h2>Review your bill</h2>
       <div class="o-bill">${ls.map((l) => `<div><span>${l.qty} × ${esc(l.item.name)}${l.note ? `<small>${esc(l.note)}</small>` : ''}</span><b>${rupees(l.qty * l.item.price)}</b></div>`).join('')}<div class="sum"><span>Bill amount</span><b>${rupees(subtotal())}</b></div></div>
-      <p class="muted small">You can add a tip when you pay after your meal.</p>
-      <form id="oForm" novalidate><label>Your name</label><input name="name" required maxlength="60" autocomplete="name" value="${esc(saved.name || '')}">
-      <label>Mobile number</label><input name="mobile" required type="tel" inputmode="tel" autocomplete="tel" maxlength="16" value="${esc(saved.mobile || '')}">
+      <p class="muted small">${prepay() ? (data.restaurant.pay_online ? 'You pay online when you place the order.' : 'Please pay at the counter when you place the order. The restaurant marks it paid.') : 'You pay after your meal, and can add a tip then.'}</p>
+      <form id="oForm" novalidate><label>Mobile number</label><input name="mobile" required type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="10-digit mobile number" value="${esc(saved.mobile || '')}">
+      <label>Your name</label><input name="name" required maxlength="60" autocomplete="name" value="${esc(saved.name || nameFor(saved.mobile) || '')}">
       <label>Table number</label>${tableField}
       <div class="err" id="oErr" role="alert"></div>
-      <button class="o-btn" id="oSubmit">Submit order · ${rupees(subtotal())}</button><button class="o-btn ghost" type="button" id="oBack">Back to your order</button></form>`;
+      <button class="o-btn" id="oSubmit">${submitLabel()}</button><button class="o-btn ghost" type="button" id="oBack">Back to your order</button></form>`;
     body().querySelector('#oBack').onclick = showCart;
-    body().querySelector('#oForm').onsubmit = submitOrder;
+    const form = body().querySelector('#oForm'), mob = form.elements.mobile, nm = form.elements.name; let auto = nm.value;
+    mob.addEventListener('input', () => { const n = nameFor(mob.value); if (n && (!nm.value.trim() || nm.value === auto)) { nm.value = n; auto = n; } }); // a number we know shows its name
+    form.onsubmit = submitOrder;
   }
   async function submitOrder(e) {
     e.preventDefault();
@@ -111,11 +118,12 @@ const Ordering = (() => {
         name: f.name.value, mobile: f.mobile.value, table: f.table.value, note: LS('dm_ordernote:' + slug) || '', idem_key: key,
         items: lineList().map((l) => ({ item_id: l.id, qty: l.qty, note: l.note })),
       });
-      LS(K.cust, { name: f.name.value.trim(), mobile: f.mobile.value.trim(), table: f.table.value.trim() });
+      LS(K.cust, { name: f.name.value.trim(), mobile: f.mobile.value.trim(), table: f.table.value.trim() }); rememberName(f.mobile.value, f.name.value.trim());
       active = { order: r.order, token: r.token }; LS(K.order(), { id: r.order.id, token: r.token });
       cart.clear(); save(); LS('dm_ordernote:' + slug, null); document.querySelectorAll('[data-octl]').forEach((el) => { const i = byId(Number(el.dataset.octl)); if (i) el.innerHTML = ctl(i); });
       lastStatus = r.order.status; openStream(); dock(); showTrack();
-    } catch (er) { err.textContent = er.message; btn.disabled = false; btn.textContent = `Submit order · ${rupees(subtotal())}`; if (er.status === 409) { cart.forEach((l, id) => { if (!byId(id)) cart.delete(id); }); save(); } }
+      if (needsPrepay(r.order)) { if (data.restaurant.pay_online) payOnline({ target: document.createElement('button') }); else call('pay/counter', 'POST').then((x) => apply(x.order)).catch(() => {}); } // "pay with the order": start the payment now
+    } catch (er) { err.textContent = er.message; btn.disabled = false; btn.innerHTML = submitLabel(); if (er.status === 409) { cart.forEach((l, id) => { if (!byId(id)) cart.delete(id); }); save(); } }
   }
 
   /* ---------- tracking ---------- */
@@ -141,13 +149,14 @@ const Ordering = (() => {
     let extra = '';
     if (o.status === 'placed') extra = '<button class="o-btn ghost danger" type="button" id="oCancel">Cancel this order</button>';
     if ((o.status === 'placed' || o.status === 'confirmed') && 'Notification' in window && Notification.permission === 'default') extra += '<button class="o-btn ghost" type="button" id="oNotify">🔔 Tell me when it’s ready</button>';
-    if (o.status === 'served') extra = payBlock(o);
+    if (o.status === 'served' || needsPrepay(o)) extra = payBlock(o);
+    else if (o.pay_when === 'now' && o.payment.status === 'paid' && o.status !== 'paid') extra += '<p class="note">Paid. Thank you! Your food is on its way.</p>';
     if (o.status === 'paid' || o.status === 'cancelled') extra = '<button class="o-btn" type="button" id="oAgain">Order something else</button>';
     body().innerHTML = `<p class="o-meta">Order <b>${esc(o.number)}</b> · Table ${esc(o.table)}</p>${head}${steps}${edited}${lines}${extra}`;
     const b = body(); b.querySelector('#oCancel')?.addEventListener('click', cancelOrder);
     b.querySelector('#oNotify')?.addEventListener('click', async () => { try { await Notification.requestPermission(); } catch {} showTrack(); });
     b.querySelector('#oAgain')?.addEventListener('click', () => { closeSheet(); scrollTo({ top: 0, behavior: 'smooth' }); });
-    if (o.status === 'served') bindPay();
+    if (o.status === 'served' || needsPrepay(o)) bindPay();
   }
   async function cancelOrder() {
     if (!(await confirmDialog({ title: 'Cancel this order?', message: 'The restaurant has not started on it yet.', confirmText: 'Yes, cancel', danger: true }))) return;
@@ -155,7 +164,11 @@ const Ordering = (() => {
   }
 
   /* ---------- tip and payment ---------- */
+  const needsPrepay = (o) => o.pay_when === 'now' && o.payment.status === 'unpaid' && ['placed', 'confirmed', 'ready'].includes(o.status);
   function payBlock(o) {
+    if (o.status !== 'served') return `<div class="o-pay"><h3>Pay for your order</h3><div class="o-sum"><span>Total to pay</span><b>${rupees(o.total)}</b></div>
+      ${data.restaurant.pay_online ? `<button class="o-btn" type="button" id="oPayOnline">Pay ${rupees(o.total)} online</button>` : ''}
+      ${o.payment.requested === 'counter' ? '<p class="note">We’ve told the restaurant you’ll pay at the counter. Please pay there; they will mark your order paid.</p>' : `<button class="o-btn ${data.restaurant.pay_online ? 'ghost' : ''}" type="button" id="oPayCounter">Pay at the counter</button>`}</div>`;
     const sub = o.subtotal, pct = (p) => Math.round(sub * p / 100), chips = [0, 5, 10, 15].map((p) => ({ label: p ? `${p}%` : 'No tip', amt: pct(p) }));
     const sel = chips.find((c) => c.amt === o.tip) ? '' : (o.tip ? 'custom' : '');
     return `<div class="o-pay"><h3>Pay your bill</h3><p class="muted small">Add a tip if you’d like. It goes to the team.</p>
