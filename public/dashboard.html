@@ -241,6 +241,7 @@ function itemModal(item) {
         <div><label>Category</label><select name="category_id" required>${categories.map((c) => `<option value="${c.id}" ${item?.category_id === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
       </div>
       <label>Description</label><textarea name="description" maxlength="300" placeholder="What is in it? Any note for guests?">${esc(item?.description || '')}</textarea>
+      <div class="ar-pick"><label>3D model for AR <span class="muted">(optional, .glb file)</span></label><input type="file" id="ipModel" accept=".glb,model/gltf-binary">${item?.model ? '<label class="check"><input type="checkbox" id="ipModelRm"> Remove the current 3D model</label>' : ''}<div class="small muted">Guests on a phone get a “View in AR” button to see the dish on their table.</div></div>
       <label class="check"><input type="checkbox" name="available" ${!item || item.available ? 'checked' : ''}> Show this item on the menu</label>
       <div class="err" id="itemErr" role="alert"></div>
       <div class="card-foot"><button type="button" class="ghost" data-close>Cancel</button><button id="itemSave">${item ? 'Save changes' : 'Add item'}</button></div>
@@ -255,7 +256,7 @@ function itemModal(item) {
     e.preventDefault(); $('#itemErr', m).textContent = ''; $('#itemSave', m).disabled = true;
     const f = e.target.elements;
     const body = { name: f.name.value, price: f.price.value, category_id: f.category_id.value, description: f.description.value, available: f.available.checked, image, remove_image: removeImg };
-    try { await api(item ? `/api/v1/items/${item.id}` : '/api/v1/items', item ? 'PUT' : 'POST', body); closeModal(); toast(item ? 'Item saved' : 'Item added'); await loadAll(); }
+    try { const saved = await api(item ? `/api/v1/items/${item.id}` : '/api/v1/items', item ? 'PUT' : 'POST', body); await saveModel(`/api/v1`, saved.id, $('#ipModel', m), $('#ipModelRm', m)?.checked); closeModal(); toast(item ? 'Item saved' : 'Item added'); await loadAll(); }
     catch (er) { $('#itemErr', m).textContent = er.message; $('#itemSave', m).disabled = false; }
   });
 }

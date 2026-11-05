@@ -21,7 +21,7 @@ const skelStats = (n = 4) => Array.from({ length: n }, () => '<div class="skel s
 
 function api(path, method = 'GET', body) { loadStart(); return rawApi(path, method, body).finally(loadEnd); }
 async function rawApi(path, method = 'GET', body) {
-  const res = await fetch(path, { method, credentials: 'same-origin', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  const res = await fetch(path, { method, credentials: 'same-origin', headers: body && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}, body: body ? (body instanceof FormData ? body : JSON.stringify(body)) : undefined });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     // session ended (logged out elsewhere, or the restaurant was deactivated): go back to the login page
@@ -143,3 +143,10 @@ const ICONS = {
 };
 const ico = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 document.querySelectorAll('[data-ico]').forEach((el) => el.insertAdjacentHTML('afterbegin', ico(el.dataset.ico)));
+
+// Upload (or remove) the 3D model of a dish after the dish itself is saved. `base` is '/api/v1' or the admin's '/api/v1/admin/restaurants/:id'.
+async function saveModel(base, itemId, fileInput, remove) {
+  const f = fileInput?.files?.[0];
+  if (f) { const fd = new FormData(); fd.append('model', f); await api(`${base}/items/${itemId}/model`, 'POST', fd); }
+  else if (remove) await api(`${base}/items/${itemId}/model`, 'DELETE');
+}

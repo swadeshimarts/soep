@@ -492,3 +492,18 @@ test('starter menu library: seeded once, hidden from customers, offered in Add m
   const imp = await call('POST', '/api/v1/library/import', { token: S.a.owner, json: { items: [dish.id], categories: [{ category_id: cat.category_id, with_items: true }] } });
   assert.equal(imp.status, 200); assert.ok(imp.body.added_items > 10);
 });
+
+test('AR: a dish can carry a .glb model; only real glb files are accepted; it reaches the guest menu', async () => {
+  const o = S.a.owner, id = S.a.pizza.id;
+  const send = (name, bytes) => { const fd = new FormData(); fd.append('model', new Blob([bytes]), name); return fetch(`${base}/api/v1/items/${id}/model`, { method: 'POST', headers: { authorization: `Bearer ${o}` }, body: fd }); };
+  assert.equal((await send('pizza.glb', Buffer.from('this is not a model'))).status, 400, 'a fake glb is refused');
+  assert.equal((await send('pizza.txt', Buffer.from('glTF'))).status, 400, 'only .glb files');
+  const glb = Buffer.alloc(20); glb.write('glTF', 0, 'latin1'); glb.writeUInt32LE(2, 4); glb.writeUInt32LE(20, 8);
+  const ok = await send('pizza.glb', glb);
+  assert.equal(ok.status, 200); const item = await ok.json(); assert.match(item.model, /\/uploads\/[\w-]+\.glb$/);
+  const menu = (await call('GET', `/api/v1/public/menu/${S.a.slug}`)).body;
+  assert.equal(menu.categories.flatMap(c => c.items).find(i => i.id === id).model, item.model);
+  const file = await fetch(base + item.model); assert.equal(file.status, 200); assert.match(file.headers.get('content-type'), /model\/gltf-binary|octet-stream/);
+  assert.equal((await call('DELETE', `/api/v1/items/${id}/model`, { token: o })).body.model, null);
+  assert.equal((await fetch(base + item.model)).status, 404, 'the file is removed with the model');
+});

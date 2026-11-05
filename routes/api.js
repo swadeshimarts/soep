@@ -4,7 +4,7 @@ const express = require('express');
 const rateLimit = require('express-rate-limit');
 const QRCode = require('qrcode');
 const { BASE_URL, BASE_PATH, SESSION_SECRET } = require('../lib/config');
-const { upload } = require('../lib/uploads');
+const { upload, uploadModel } = require('../lib/uploads');
 const { sign, verify } = require('../lib/token');
 const svc = require('../lib/service');
 const { HttpError } = svc;
@@ -113,6 +113,12 @@ function menuRoutes(r, restaurantOf) {
     const a = req.body.available;
     res.json(svc.itemOut(await svc.setItemAvailable(restaurantOf(req), ref(req), a === undefined ? undefined : (a === true || a === 'true' || a === 1 || a === '1'))));
   });
+  // The 3D model (.glb) shown in the guest menu's "View in AR". Sent as multipart/form-data, field "model".
+  r.post('/items/:ref/model', uploadModel.single('model'), async (req, res) => {
+    if (!req.file) throw new HttpError(400, 'Please choose a .glb 3D model file');
+    res.json(svc.itemOut(await svc.setItemModel(restaurantOf(req), ref(req), req.file.filename)));
+  });
+  r.delete('/items/:ref/model', async (req, res) => res.json(svc.itemOut(await svc.setItemModel(restaurantOf(req), ref(req), null))));
   r.delete('/items/:ref', async (req, res) => { await svc.deleteItem(restaurantOf(req), ref(req)); res.status(204).end(); });
 
   // "Add menu": browse what other restaurants publish and copy dishes / categories into this one

@@ -55,6 +55,7 @@ window.MenuManager = (() => {
             <div><label>Category</label><select name="category_id" required>${categories.map((c) => `<option value="${c.id}" ${item?.category_id === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
           </div>
           <label>Description</label><textarea name="description" maxlength="300" placeholder="What is in it? Any note for guests?">${esc(item?.description || '')}</textarea>
+          <div class="ar-pick"><label>3D model for AR <span class="muted">(optional, .glb file)</span></label><input type="file" data-model accept=".glb,model/gltf-binary">${item?.model ? '<label class="check"><input type="checkbox" data-modelrm> Remove the current 3D model</label>' : ''}<div class="small muted">Guests on a phone get a “View in AR” button to see the dish on their table.</div></div>
           <label class="check"><input type="checkbox" name="available" ${!item || item.available ? 'checked' : ''}> Show this item on the menu</label>
           <div class="err" data-err role="alert"></div>
           <div class="card-foot"><button type="button" class="ghost" data-close>Cancel</button><button data-save>${item ? 'Save changes' : 'Add item'}</button></div>
@@ -69,7 +70,7 @@ window.MenuManager = (() => {
         e.preventDefault(); q('[data-err]', m).textContent = ''; q('[data-save]', m).disabled = true;
         const f = e.target.elements;
         const body = { name: f.name.value, price: f.price.value, category_id: f.category_id.value, description: f.description.value, available: f.available.checked, image, remove_image: removeImg };
-        try { await api(item ? `${base}/items/${item.id}` : `${base}/items`, item ? 'PUT' : 'POST', body); closeModal(); toast(item ? 'Item saved' : 'Item added'); await changed(); }
+        try { const saved = await api(item ? `${base}/items/${item.id}` : `${base}/items`, item ? 'PUT' : 'POST', body); await saveModel(base, saved.id, q('[data-model]', m), q('[data-modelrm]', m)?.checked); closeModal(); toast(item ? 'Item saved' : 'Item added'); await changed(); }
         catch (er) { q('[data-err]', m).textContent = er.message; q('[data-save]', m).disabled = false; }
       });
     }

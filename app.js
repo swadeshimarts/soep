@@ -21,10 +21,11 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
+      workerSrc: ["'self'", 'blob:'], // the 3D viewer decodes models in a worker
       imgSrc: ["'self'", 'data:', 'blob:', 'https://*.razorpay.com'], // blob: = photo preview while resizing before upload
-      scriptSrc: ["'self'", "'unsafe-inline'", 'https://checkout.razorpay.com'], // Razorpay Checkout, loaded only when a guest pays online
+      scriptSrc: ["'self'", "'unsafe-inline'", 'https://checkout.razorpay.com', 'https://www.gstatic.com'], // Razorpay Checkout, loaded only when a guest pays online
       frameSrc: ["'self'", 'https://api.razorpay.com', 'https://checkout.razorpay.com'],
-      connectSrc: ["'self'", 'https://lumberjack.razorpay.com', 'https://api.razorpay.com'],
+      connectSrc: ["'self'", 'blob:', 'data:', 'https://www.gstatic.com', 'https://lumberjack.razorpay.com', 'https://api.razorpay.com'], // gstatic: decoders for compressed 3D models
       scriptSrcAttr: ["'unsafe-inline'"], // pages use small inline handlers such as onclick="logout()"
       styleSrc: ["'self'", "'unsafe-inline'"],
       upgradeInsecureRequests: isProd ? [] : null,
