@@ -63,48 +63,39 @@ const Ordering = (() => {
 
   /* ---------- cart view ---------- */
   function openCart() { openSheet(); showCart(); }
-  function showCart() {
-    view = 'cart'; const ls = lineList();
-    if (!ls.length) { body().innerHTML = '<h2>Your order</h2><p class="muted">Your order is empty. Tap “+ Add” on a dish to start.</p><button class="o-btn ghost" type="button" data-close>Browse the menu</button>'; body().querySelector('[data-close]').onclick = closeSheet; return; }
-    body().innerHTML = `<h2>Your order</h2><p class="muted small">${esc(data.restaurant.name)}</p>
-      <div class="o-lines">${ls.map((l) => `<div class="o-line"><div class="nm"><b>${esc(l.item.name)}</b><small>${rupees(l.item.price)} each</small></div>
-        <div class="m-step"><button type="button" data-q="-1" data-id="${l.id}" aria-label="One less">−</button><b>${l.qty}</b><button type="button" data-q="1" data-id="${l.id}" aria-label="One more">+</button></div>
-        <div class="amt">${rupees(l.qty * l.item.price)}</div><input class="line-note" data-note="${l.id}" maxlength="140" placeholder="Add a note (less spicy, no onion…)" value="${esc(l.note)}"></div>`).join('')}</div>
-      <label for="oNote">Anything for the kitchen? <span class="muted">(optional)</span></label><textarea id="oNote" maxlength="200" rows="2">${esc(LS('dm_ordernote:' + slug) || '')}</textarea>
-      <div class="o-sum"><span>Subtotal</span><b>${rupees(subtotal())}</b></div>
-      <button class="o-btn" type="button" id="oGo">Proceed to check out</button><button class="o-btn ghost" type="button" data-close>Add more items</button>`;
-    const b = body();
-    b.querySelectorAll('[data-q]').forEach((x) => x.onclick = () => setQty(Number(x.dataset.id), (cart.get(Number(x.dataset.id))?.qty || 0) + Number(x.dataset.q)));
-    b.querySelectorAll('[data-note]').forEach((x) => x.oninput = () => { const l = cart.get(Number(x.dataset.note)); if (l) { l.note = x.value; LS(K.cart(), [...cart]); } });
-    b.querySelector('#oNote').oninput = (e) => LS('dm_ordernote:' + slug, e.target.value);
-    b.querySelector('[data-close]').onclick = closeSheet; b.querySelector('#oGo').onclick = showCheckout;
-  }
-
-  /* ---------- checkout view ---------- */
   const where = (o) => (o.table ? `Table ${esc(o.table)}` : 'Pickup');
   const counter = () => data.restaurant.order_type === 'counter';
   const prepay = () => data.restaurant.pay_mode === 'now';
-  const submitLabel = () => (prepay() ? (data.restaurant.pay_online ? `Pay ${rupees(subtotal())} &amp; place order` : `Place order · ${rupees(subtotal())}`) : `Submit order · ${rupees(subtotal())}`);
+  const submitLabel = () => (prepay() ? (data.restaurant.pay_online ? `Pay ${rupees(subtotal())} &amp; place order` : `Proceed · ${rupees(subtotal())}`) : `Proceed · ${rupees(subtotal())}`);
   const digits = (m) => String(m || '').replace(/\D/g, '').slice(-10);
   const nameFor = (m) => (digits(m).length === 10 ? (LS(K.names) || {})[digits(m)] || '' : '');
   const rememberName = (m, n) => { if (digits(m).length === 10) LS(K.names, { ...(LS(K.names) || {}), [digits(m)]: n }); };
-  function showCheckout() {
-    view = 'checkout'; const ls = lineList(), saved = LS(K.cust) || {}, urlTable = new URLSearchParams(location.search).get('table') || '';
-    const n = data.restaurant.table_count, table = urlTable || saved.table || '';
+  let draft = null; // what the guest has typed, kept when a quantity change redraws the sheet
+  function showCart() {
+    view = 'cart'; const ls = lineList();
+    if (!ls.length) { body().innerHTML = '<h2>Your order</h2><p class="muted">Your order is empty. Tap “+ Add” on a dish to start.</p><button class="o-btn ghost" type="button" data-close>Browse the menu</button>'; body().querySelector('[data-close]').onclick = closeSheet; return; }
+    const saved = LS(K.cust) || {}, urlTable = new URLSearchParams(location.search).get('table') || '', n = data.restaurant.table_count;
+    const d = draft || (draft = { mobile: saved.mobile || '', name: saved.name || nameFor(saved.mobile) || '', table: urlTable || saved.table || '' });
     const tableField = n > 0 && !urlTable
-      ? `<select name="table" required><option value="">Choose your table</option>${Array.from({ length: n }, (_, k) => `<option value="${k + 1}" ${String(k + 1) === String(table) ? 'selected' : ''}>Table ${k + 1}</option>`).join('')}</select>`
-      : `<input name="table" required maxlength="20" placeholder="e.g. 7" value="${esc(table)}" ${urlTable ? 'readonly' : ''}>`;
-    body().innerHTML = `<h2>Review your bill</h2>
-      <div class="o-bill">${ls.map((l) => `<div><span>${l.qty} × ${esc(l.item.name)}${l.note ? `<small>${esc(l.note)}</small>` : ''}</span><b>${rupees(l.qty * l.item.price)}</b></div>`).join('')}<div class="sum"><span>Bill amount</span><b>${rupees(subtotal())}</b></div></div>
+      ? `<select name="table" required><option value="">Choose your table</option>${Array.from({ length: n }, (_, k) => `<option value="${k + 1}" ${String(k + 1) === String(d.table) ? 'selected' : ''}>Table ${k + 1}</option>`).join('')}</select>`
+      : `<input name="table" required maxlength="20" placeholder="e.g. 7" value="${esc(d.table)}" ${urlTable ? 'readonly' : ''}>`;
+    body().innerHTML = `<h2>Your order</h2><p class="muted small">${esc(data.restaurant.name)}</p>
+      <div class="o-lines">${ls.map((l) => `<div class="o-line"><div class="nm"><b>${esc(l.item.name)}</b><small>${rupees(l.item.price)} each</small></div>
+        <div class="m-step"><button type="button" data-q="-1" data-id="${l.id}" aria-label="One less">−</button><b>${l.qty}</b><button type="button" data-q="1" data-id="${l.id}" aria-label="One more">+</button></div>
+        <div class="amt">${rupees(l.qty * l.item.price)}</div></div>`).join('')}</div>
+      <div class="o-sum"><span>Total</span><b>${rupees(subtotal())}</b></div>
       <p class="muted small">${prepay() ? (data.restaurant.pay_online ? 'You pay online when you place the order.' : 'Please pay at the counter when you place the order. The restaurant marks it paid.') : 'You pay after your meal, and can add a tip then.'}</p>
-      <form id="oForm" novalidate><label>Mobile number</label><input name="mobile" required type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="10-digit mobile number" value="${esc(saved.mobile || '')}">
-      <label>Your name</label><input name="name" required maxlength="60" autocomplete="name" value="${esc(saved.name || nameFor(saved.mobile) || '')}">
+      <form id="oForm" novalidate><label>Mobile number</label><input name="mobile" required type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="10-digit mobile number" value="${esc(d.mobile)}">
+      <label>Your name</label><input name="name" required maxlength="60" autocomplete="name" value="${esc(d.name)}">
       ${counter() ? '' : `<label>Table number</label>${tableField}`}
+      <label for="oNote">Anything for the kitchen? <span class="muted">(optional)</span></label><textarea id="oNote" maxlength="200" rows="2">${esc(LS('dm_ordernote:' + slug) || '')}</textarea>
       <div class="err" id="oErr" role="alert"></div>
-      <button class="o-btn" id="oSubmit">${submitLabel()}</button><button class="o-btn ghost" type="button" id="oBack">Back to your order</button></form>`;
-    body().querySelector('#oBack').onclick = showCart;
-    const form = body().querySelector('#oForm'), mob = form.elements.mobile, nm = form.elements.name; let auto = nm.value;
-    mob.addEventListener('input', () => { const n = nameFor(mob.value); if (n && (!nm.value.trim() || nm.value === auto)) { nm.value = n; auto = n; } }); // a number we know shows its name
+      <button class="o-btn" id="oSubmit">${submitLabel()}</button></form>`;
+    const b = body(), form = b.querySelector('#oForm'), mob = form.elements.mobile, nm = form.elements.name; let auto = nm.value;
+    b.querySelectorAll('[data-q]').forEach((x) => x.onclick = () => setQty(Number(x.dataset.id), (cart.get(Number(x.dataset.id))?.qty || 0) + Number(x.dataset.q)));
+    mob.addEventListener('input', () => { const n2 = nameFor(mob.value); if (n2 && (!nm.value.trim() || nm.value === auto)) { nm.value = n2; auto = n2; d.name = n2; } }); // a number we know shows its name
+    form.addEventListener('input', () => { d.mobile = mob.value; d.name = nm.value; if (form.elements.table) d.table = form.elements.table.value; });
+    b.querySelector('#oNote').oninput = (e) => LS('dm_ordernote:' + slug, e.target.value);
     form.onsubmit = submitOrder;
   }
   async function submitOrder(e) {
@@ -118,9 +109,9 @@ const Ordering = (() => {
     try {
       const r = await api(`/api/v1/public/menu/${encodeURIComponent(slug)}/orders`, 'POST', {
         name: f.name.value, mobile: f.mobile.value, table: f.table?.value || '', note: LS('dm_ordernote:' + slug) || '', idem_key: key,
-        items: lineList().map((l) => ({ item_id: l.id, qty: l.qty, note: l.note })),
+        items: lineList().map((l) => ({ item_id: l.id, qty: l.qty })),
       });
-      LS(K.cust, { name: f.name.value.trim(), mobile: f.mobile.value.trim(), table: f.table?.value.trim() || '' }); rememberName(f.mobile.value, f.name.value.trim());
+      LS(K.cust, { name: f.name.value.trim(), mobile: f.mobile.value.trim(), table: f.table?.value.trim() || '' }); rememberName(f.mobile.value, f.name.value.trim()); draft = null;
       active = { order: r.order, token: r.token }; LS(K.order(), { id: r.order.id, token: r.token });
       cart.clear(); save(); LS('dm_ordernote:' + slug, null); document.querySelectorAll('[data-octl]').forEach((el) => { const i = byId(Number(el.dataset.octl)); if (i) el.innerHTML = ctl(i); });
       lastStatus = r.order.status; openStream(); dock(); showTrack();

@@ -62,7 +62,8 @@
 
   <!-- ORDERS & STAFF -->
   <section data-panel="orders" class="hidden">
-    <div class="card">
+    <div class="subtabs" id="ordSubs" role="tablist"><button type="button" class="on" data-sub="ordering">Ordering</button><button type="button" data-sub="team">Team</button><button type="button" data-sub="pay">Online payments</button></div>
+    <div class="card" data-sub="ordering">
       <h3>Online ordering</h3>
       <p class="small muted">When this is on, guests can add dishes on your menu page, send their order and pay. Your team runs it from the order desk. When it is off, your menu works exactly as before.</p>
       <label class="check"><input type="checkbox" id="ordOn"> Let guests order from the menu</label>
@@ -79,19 +80,19 @@
       <div class="card-foot"><a class="btn ghost" href="/staff">Open the order desk</a><button id="ordSave" type="button">Save</button></div>
     </div>
 
-    <div class="card hidden" id="ordTq">
+    <div class="card hidden" id="ordTq" data-sub="ordering">
       <h3>QR code for each table</h3>
       <p class="small muted">A guest who scans their table’s QR code gets that table number filled in automatically. Print them and stick one on each table.</p>
       <div class="tq" id="tqGrid"></div>
     </div>
 
-    <div class="card">
+    <div class="card sub-off" data-sub="team">
       <div class="toolbar" style="margin-bottom:6px"><div><h3 style="margin:0">Your team</h3><p class="small muted" style="margin:2px 0 0">Give each person their own login. They sign in at the same login page and land on the right screen.</p></div><div class="actions"><button type="button" id="addStaff" data-ico="plus">Add team member</button></div></div>
       <div class="small muted" style="margin:10px 0"><b>Restaurant manager</b> confirms orders, can change items and takes payment · <b>Kitchen in-charge</b> sees the kitchen ticket and taps “Food Ready” · <b>Table supplier</b> delivers the food. You can do everything the manager does from “Open the order desk”.</div>
       <div id="staffList"></div>
     </div>
 
-    <div class="card">
+    <div class="card sub-off" data-sub="pay">
       <h3>Online payments (Razorpay)</h3>
       <p class="small muted">Optional. Add your own Razorpay keys so guests can pay UPI or card in the page; the money goes straight to your account. Without keys, guests pay at the counter and the manager marks the bill paid.</p>
       <div id="rzpState" style="margin:8px 0"></div>
@@ -346,6 +347,11 @@ function renderStaff(list) {
     : '<p class="empty">No team members yet. Add your manager, kitchen in-charge and table supplier.</p>';
 }
 $('#ordType').addEventListener('change', () => $('#ordTableBox').classList.toggle('hidden', $('#ordType').value === 'counter'));
+$('#ordSubs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-sub]'); if (!b) return;
+  $('#ordSubs').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+  document.querySelectorAll('[data-panel="orders"] .card[data-sub]').forEach((c) => c.classList.toggle('sub-off', c.dataset.sub !== b.dataset.sub));
+});
 $('#ordSave').addEventListener('click', async () => {
   $('#ordErr').textContent = '';
   try { ord = await api('/api/v1/ordering/settings', 'PUT', { ordering_enabled: $('#ordOn').checked, table_count: Number($('#ordTables').value) || 0, pay_mode: $('#ordPay').value, order_type: $('#ordType').value }); renderTables(ord); toast(ord.ordering_enabled ? 'Ordering is on' : 'Ordering is off'); }

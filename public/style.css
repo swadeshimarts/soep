@@ -490,3 +490,11 @@ body.menu-page .chip { border-radius: 999px; }
 body.menu-page .m-card { border-radius: 20px; box-shadow: 0 10px 28px rgba(60,20,30,.08); overflow: hidden; transition: transform .2s, box-shadow .2s; }
 body.menu-page .m-card:hover { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(255,24,68,.16); }
 body.menu-page .m-foot { background: linear-gradient(160deg, #3a0612, #150308); border-radius: 28px 28px 0 0; }
+
+/* orders & staff sub-tabs, full-width dashboard */
+main.main { max-width: none; }
+.subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 16px; padding: 5px; background: #fff; border: 1px solid var(--line); border-radius: 16px; width: fit-content; max-width: 100%; box-shadow: 0 6px 18px rgba(60,20,30,.05); }
+.subtabs button { background: transparent; color: var(--muted); border: 0; border-radius: 12px; padding: 9px 18px; font-weight: 600; box-shadow: none; }
+.subtabs button:hover { background: var(--brand-50); color: var(--brand); }
+.subtabs button.on { background: var(--brand); color: #fff; box-shadow: 0 8px 18px -8px rgba(255,24,68,.6); }
+.card.sub-off { display: none !important; }
