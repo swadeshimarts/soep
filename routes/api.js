@@ -5,6 +5,7 @@ const rateLimit = require('express-rate-limit');
 const QRCode = require('qrcode');
 const { BASE_URL, BASE_PATH, SESSION_SECRET } = require('../lib/config');
 const { upload, uploadModel } = require('../lib/uploads');
+const model3d = require('../lib/model3d');
 const { sign, verify } = require('../lib/token');
 const svc = require('../lib/service');
 const { HttpError } = svc;
@@ -103,12 +104,26 @@ function menuRoutes(r, restaurantOf) {
   r.delete('/categories/:ref', async (req, res) => { await svc.deleteCategory(restaurantOf(req), ref(req)); res.status(204).end(); });
 
   // Items accept JSON (photo as a data URL) or multipart/form-data (field "image").
-  r.get('/items', async (req, res) => res.json({ items: (await svc.listItems(restaurantOf(req), Number(req.query.category_id) || null)).map(svc.itemOut) }));
-  r.post('/items', upload.single('image'), async (req, res) =>
-    res.status(201).json(svc.itemOut(await svc.saveItem(restaurantOf(req), req.body, photo(req)))));
+  r.get('/items', async (req, res) => res.json({ items: (await svc.listItems(restaurantOf(req), Number(req.query.category_id) || null)).map(svc.itemOut), model3d: model3d.enabled() }));
+  // With "make_3d" ticked, a new or changed photo is turned into a 3D model in the background (see lib/model3d.js).
+  const with3d = async (req, rid, saved, newPhoto) => {
+    const wants = req.body.make_3d === true || req.body.make_3d === 'true' || req.body.make_3d === 'on';
+    if (!wants || !model3d.enabled() || !saved.image) return saved;
+    if (!newPhoto && (saved.model || saved.model_status === 'processing')) return saved;
+    try { await model3d.start(rid, saved.id); } catch (e) { console.error('3D model not started:', e.message); }
+    return svc.getItem(rid, saved.id);
+  };
+  r.post('/items', upload.single('image'), async (req, res) => {
+    const rid = restaurantOf(req), p = photo(req);
+    res.status(201).json(svc.itemOut(await with3d(req, rid, await svc.saveItem(rid, req.body, p), !!p)));
+  });
   r.get('/items/:ref', async (req, res) => res.json(svc.itemOut(await svc.getItem(restaurantOf(req), ref(req)))));
-  r.put('/items/:ref', upload.single('image'), async (req, res) =>
-    res.json(svc.itemOut(await svc.saveItem(restaurantOf(req), { ...req.body, id: ref(req) }, photo(req)))));
+  r.put('/items/:ref', upload.single('image'), async (req, res) => {
+    const rid = restaurantOf(req), p = photo(req);
+    res.json(svc.itemOut(await with3d(req, rid, await svc.saveItem(rid, { ...req.body, id: ref(req) }, p), !!p)));
+  });
+  // The dashboard polls this while a 3D model is being made; each call also finishes the job when the model is ready.
+  r.get('/items/:ref/model/job', async (req, res) => { res.set('Cache-Control', 'no-store'); await model3d.settleItem(restaurantOf(req), ref(req)); res.json(svc.itemOut(await svc.getItem(restaurantOf(req), ref(req)))); });
   r.patch('/items/:ref/availability', async (req, res) => {
     const a = req.body.available;
     res.json(svc.itemOut(await svc.setItemAvailable(restaurantOf(req), ref(req), a === undefined ? undefined : (a === true || a === 'true' || a === 1 || a === '1'))));

@@ -507,3 +507,42 @@ test('AR: a dish can carry a .glb model; only real glb files are accepted; it re
   assert.equal((await call('DELETE', `/api/v1/items/${id}/model`, { token: o })).body.model, null);
   assert.equal((await fetch(base + item.model)).status, 404, 'the file is removed with the model');
 });
+
+test('3D from a photo: queued at the 3D service, finished by polling, saved as the dish model; refuses non-photos', async () => {
+  const model3d = require('../lib/model3d');
+  const o = S.a.owner;
+  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==';
+  const mk = (extra = {}) => call('POST', '/api/v1/items', { token: o, json: { name: '3D Dish ' + Math.random(), price: 10, category_id: S.a.pizza.category_id, image: png, ...extra } });
+  // switched off (no FAL_KEY): a ticked box does nothing and the dashboard is told so
+  delete process.env.FAL_KEY;
+  assert.equal((await call('GET', '/api/v1/items', { token: o })).body.model3d, false);
+  assert.equal((await mk({ make_3d: true })).body.model_status, null);
+
+  process.env.FAL_KEY = 'test-key';
+  const glb = Buffer.alloc(20); glb.write('glTF', 0, 'latin1'); glb.writeUInt32LE(2, 4); glb.writeUInt32LE(20, 8);
+  let polls = 0, submitted = null;
+  model3d.setFetch(async (url, opts = {}) => {
+    const json = body => ({ ok: true, status: 200, json: async () => body });
+    if (url === 'https://queue.fal.run/fal-ai/triposr') {
+      assert.equal(opts.headers.Authorization, 'Key test-key'); submitted = JSON.parse(opts.body);
+      return json({ request_id: 'r1', status_url: 'https://queue.fal.run/fal-ai/triposr/requests/r1/status', response_url: 'https://queue.fal.run/fal-ai/triposr/requests/r1' });
+    }
+    if (url.endsWith('/status')) return json({ status: ++polls < 2 ? 'IN_PROGRESS' : 'COMPLETED' });
+    if (url.endsWith('/requests/r1')) return json({ model_mesh: { url: 'https://v3.fal.media/files/x/model.glb' } });
+    if (url.startsWith('https://v3.fal.media/')) return { ok: true, status: 200, arrayBuffer: async () => glb };
+    throw new Error('unexpected ' + url);
+  });
+  const made = (await mk({ make_3d: true })).body;
+  assert.equal(made.model_status, 'processing'); assert.equal(made.model, null);
+  assert.match(submitted.image_url, /^data:image\/png;base64,/); assert.equal(submitted.output_format, 'glb');
+  const first = await call('GET', `/api/v1/items/${made.id}/model/job`, { token: o });
+  assert.equal(first.body.model_status, 'processing', 'still working on the first check');
+  const done = await call('GET', `/api/v1/items/${made.id}/model/job`, { token: o });
+  assert.equal(done.body.model_status, 'done'); assert.match(done.body.model, /\.glb$/);
+  assert.equal((await fetch(base + done.body.model)).status, 200);
+  assert.equal((await call('GET', '/api/v1/items', { token: o })).body.model3d, true);
+  // no photo to work from
+  const plain = await call('POST', '/api/v1/items', { token: o, json: { name: 'No photo ' + Math.random(), price: 5, category_id: S.a.pizza.category_id, make_3d: true } });
+  assert.equal(plain.body.model_status, null);
+  delete process.env.FAL_KEY; model3d.setFetch((...a) => fetch(...a));
+});

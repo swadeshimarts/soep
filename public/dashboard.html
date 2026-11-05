@@ -196,7 +196,7 @@
 <script src="/app.js"></script>
 <script src="/menu-library.js"></script>
 <script>
-let profile, categories = [], items = [], logoData = null, logoRemoved = false;
+let profile, categories = [], items = [], ai3d = false, logoData = null, logoRemoved = false;
 const thumbHtml = (img, name) => img ? `<img src="${esc(img)}" alt="" loading="lazy">` : esc((name || '?').trim().charAt(0).toUpperCase());
 
 // ---------- items ----------
@@ -211,10 +211,11 @@ function renderItems() {
   const rows = items.filter((i) => (!cat || String(i.category_id) === cat) && (!q || i.name.toLowerCase().includes(q) || i.description.toLowerCase().includes(q)));
   $('#itemList').innerHTML = rows.length ? rows.map((i) => `<div class="item ${i.available ? '' : 'off'}" style="--tc:${esc(profile.theme_color)}">
     <div class="thumb">${thumbHtml(i.image, i.name)}</div>
-    <div class="item-body"><div class="nm">${esc(i.name)}</div><div><span class="pill">${esc(i.category)}</span> ${i.available ? '' : '<span class="pill warn">Hidden</span>'}</div>
+    <div class="item-body"><div class="nm">${esc(i.name)}</div><div><span class="pill">${esc(i.category)}</span> ${i.available ? '' : '<span class="pill warn">Hidden</span>'} ${i.model_status === 'processing' ? '<span class="pill">3D being made…</span>' : i.model ? '<span class="pill ok">3D ready</span>' : i.model_status === 'failed' ? `<span class="pill warn" title="${esc(i.model_error || '')}">3D failed</span>` : ''}</div>
       <div class="ds">${esc(i.description)}</div><div class="price">${rupees(i.price)}</div>
       <div class="item-foot"><button class="sm ghost" data-act="edit" data-id="${i.id}">Edit</button><button class="sm ghost" data-act="toggle" data-id="${i.id}">${i.available ? 'Hide' : 'Show'}</button><button class="sm danger" data-act="del" data-id="${i.id}">Delete</button></div></div></div>`).join('')
     : `<div class="card empty" style="grid-column:1/-1">${items.length ? 'No items match your search.' : 'No items yet. Click “Add item” to create your first dish.'}</div>`;
+  watch3d('/api/v1', items, loadAll);
 }
 function fillCategoryFilter() {
   const cur = $('#iCat').value;
@@ -223,7 +224,7 @@ function fillCategoryFilter() {
 }
 async function loadAll() {
   const [c, i] = await Promise.all([api('/api/v1/categories'), api('/api/v1/items')]);
-  categories = c.categories; items = i.items;
+  categories = c.categories; items = i.items; ai3d = !!i.model3d;
   fillCategoryFilter(); renderItems(); renderCategories();
 }
 ['input', 'change'].forEach((ev) => ['#iSearch', '#iCat'].forEach((id) => $(id).addEventListener(ev, renderItems)));
@@ -241,7 +242,7 @@ function itemModal(item) {
         <div><label>Category</label><select name="category_id" required>${categories.map((c) => `<option value="${c.id}" ${item?.category_id === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
       </div>
       <label>Description</label><textarea name="description" maxlength="300" placeholder="What is in it? Any note for guests?">${esc(item?.description || '')}</textarea>
-      <div class="ar-pick"><label>3D model for AR <span class="muted">(optional, .glb file)</span></label><input type="file" id="ipModel" accept=".glb,model/gltf-binary">${item?.model ? '<label class="check"><input type="checkbox" id="ipModelRm"> Remove the current 3D model</label>' : ''}<div class="small muted">Guests on a phone get a “View in AR” button to see the dish on their table.</div></div>
+      <div class="ar-pick">${ai3d ? '<label class="check"><input type="checkbox" name="make_3d" checked> Make a 3D model for AR automatically from the photo</label>' : ''}<label>3D model for AR <span class="muted">(or upload your own .glb file)</span></label><input type="file" id="ipModel" accept=".glb,model/gltf-binary">${item?.model ? '<label class="check"><input type="checkbox" id="ipModelRm"> Remove the current 3D model</label>' : ''}<div class="small muted">Guests on a phone get a “View in AR” button to see the dish on their table.</div></div>
       <label class="check"><input type="checkbox" name="available" ${!item || item.available ? 'checked' : ''}> Show this item on the menu</label>
       <div class="err" id="itemErr" role="alert"></div>
       <div class="card-foot"><button type="button" class="ghost" data-close>Cancel</button><button id="itemSave">${item ? 'Save changes' : 'Add item'}</button></div>
@@ -255,7 +256,7 @@ function itemModal(item) {
   $('#itemForm', m).addEventListener('submit', async (e) => {
     e.preventDefault(); $('#itemErr', m).textContent = ''; $('#itemSave', m).disabled = true;
     const f = e.target.elements;
-    const body = { name: f.name.value, price: f.price.value, category_id: f.category_id.value, description: f.description.value, available: f.available.checked, image, remove_image: removeImg };
+    const body = { name: f.name.value, price: f.price.value, category_id: f.category_id.value, description: f.description.value, available: f.available.checked, make_3d: !!f.make_3d?.checked, image, remove_image: removeImg };
     try { const saved = await api(item ? `/api/v1/items/${item.id}` : '/api/v1/items', item ? 'PUT' : 'POST', body); await saveModel(`/api/v1`, saved.id, $('#ipModel', m), $('#ipModelRm', m)?.checked); closeModal(); toast(item ? 'Item saved' : 'Item added'); await loadAll(); }
     catch (er) { $('#itemErr', m).textContent = er.message; $('#itemSave', m).disabled = false; }
   });

@@ -144,6 +144,13 @@ const ICONS = {
 const ico = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 document.querySelectorAll('[data-ico]').forEach((el) => el.insertAdjacentHTML('afterbegin', ico(el.dataset.ico)));
 
+// While a dish's 3D model is being made, check on it every few seconds (that also finishes the job) and redraw the list.
+let w3dTimer;
+function watch3d(base, items, reload) {
+  clearTimeout(w3dTimer);
+  const busy = items.filter((i) => i.model_status === 'processing'); if (!busy.length) return;
+  w3dTimer = setTimeout(async () => { await Promise.all(busy.map((i) => rawApi(`${base}/items/${i.id}/model/job`).catch(() => {}))); reload(); }, 5000);
+}
 // Upload (or remove) the 3D model of a dish after the dish itself is saved. `base` is '/api/v1' or the admin's '/api/v1/admin/restaurants/:id'.
 async function saveModel(base, itemId, fileInput, remove) {
   const f = fileInput?.files?.[0];

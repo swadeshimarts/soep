@@ -3,7 +3,7 @@
 // (e.g. /api/v1/admin/restaurants/2). Needs app.js (api, $, esc, rupees, toast, openModal, closeModal, confirmDialog, resizeImage, ico).
 window.MenuManager = (() => {
   function mount(el, { base, themeColor = '#ff1844', onChange } = {}) {
-    let categories = [], items = [];
+    let categories = [], items = [], ai3d = false;
     const q = (s, root = el) => root.querySelector(s);
     el.innerHTML = `
       <div class="stats" data-stats>${skelStats(4)}</div>
@@ -27,16 +27,17 @@ window.MenuManager = (() => {
       const rows = items.filter((i) => (!cat || String(i.category_id) === cat) && (!term || i.name.toLowerCase().includes(term) || i.description.toLowerCase().includes(term)));
       q('[data-list]').innerHTML = rows.length ? rows.map((i) => `<div class="item ${i.available ? '' : 'off'}" style="--tc:${esc(themeColor)}">
         <div class="thumb">${thumb(i.image, i.name)}</div>
-        <div class="item-body"><div class="nm">${esc(i.name)}</div><div><span class="pill">${esc(i.category)}</span> ${i.available ? '' : '<span class="pill warn">Hidden</span>'}</div>
+        <div class="item-body"><div class="nm">${esc(i.name)}</div><div><span class="pill">${esc(i.category)}</span> ${i.available ? '' : '<span class="pill warn">Hidden</span>'} ${i.model_status === 'processing' ? '<span class="pill">3D being made…</span>' : i.model ? '<span class="pill ok">3D ready</span>' : i.model_status === 'failed' ? `<span class="pill warn" title="${esc(i.model_error || '')}">3D failed</span>` : ''}</div>
           <div class="ds">${esc(i.description)}</div><div class="price">${rupees(i.price)}</div>
           <div class="item-foot"><button class="sm ghost" data-act="edit" data-id="${i.id}">Edit</button><button class="sm ghost" data-act="toggle" data-id="${i.id}">${i.available ? 'Hide' : 'Show'}</button><button class="sm danger" data-act="del" data-id="${i.id}">Delete</button></div></div></div>`).join('')
         : `<div class="card empty" style="grid-column:1/-1">${items.length ? 'No items match your search.' : 'No items yet. Click “Add item” to create the first dish.'}</div>`;
+      watch3d(base, items, reload);
     }
     async function reload() {
       q('[data-list]').classList.add('is-busy');
       try {
         const [c, i] = await Promise.all([api(`${base}/categories`), api(`${base}/items`)]);
-        categories = c.categories; items = i.items; paint();
+        categories = c.categories; items = i.items; ai3d = !!i.model3d; paint();
       } finally { q('[data-list]').classList.remove('is-busy'); }
     }
     const changed = async () => { await reload(); onChange?.(); };
@@ -55,7 +56,7 @@ window.MenuManager = (() => {
             <div><label>Category</label><select name="category_id" required>${categories.map((c) => `<option value="${c.id}" ${item?.category_id === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
           </div>
           <label>Description</label><textarea name="description" maxlength="300" placeholder="What is in it? Any note for guests?">${esc(item?.description || '')}</textarea>
-          <div class="ar-pick"><label>3D model for AR <span class="muted">(optional, .glb file)</span></label><input type="file" data-model accept=".glb,model/gltf-binary">${item?.model ? '<label class="check"><input type="checkbox" data-modelrm> Remove the current 3D model</label>' : ''}<div class="small muted">Guests on a phone get a “View in AR” button to see the dish on their table.</div></div>
+          <div class="ar-pick">${ai3d ? '<label class="check"><input type="checkbox" name="make_3d" checked> Make a 3D model for AR automatically from the photo</label>' : ''}<label>3D model for AR <span class="muted">(or upload your own .glb file)</span></label><input type="file" data-model accept=".glb,model/gltf-binary">${item?.model ? '<label class="check"><input type="checkbox" data-modelrm> Remove the current 3D model</label>' : ''}<div class="small muted">Guests on a phone get a “View in AR” button to see the dish on their table.</div></div>
           <label class="check"><input type="checkbox" name="available" ${!item || item.available ? 'checked' : ''}> Show this item on the menu</label>
           <div class="err" data-err role="alert"></div>
           <div class="card-foot"><button type="button" class="ghost" data-close>Cancel</button><button data-save>${item ? 'Save changes' : 'Add item'}</button></div>
@@ -69,7 +70,7 @@ window.MenuManager = (() => {
       q('[data-itemform]', m).addEventListener('submit', async (e) => {
         e.preventDefault(); q('[data-err]', m).textContent = ''; q('[data-save]', m).disabled = true;
         const f = e.target.elements;
-        const body = { name: f.name.value, price: f.price.value, category_id: f.category_id.value, description: f.description.value, available: f.available.checked, image, remove_image: removeImg };
+        const body = { name: f.name.value, price: f.price.value, category_id: f.category_id.value, description: f.description.value, available: f.available.checked, make_3d: !!f.make_3d?.checked, image, remove_image: removeImg };
         try { const saved = await api(item ? `${base}/items/${item.id}` : `${base}/items`, item ? 'PUT' : 'POST', body); await saveModel(base, saved.id, q('[data-model]', m), q('[data-modelrm]', m)?.checked); closeModal(); toast(item ? 'Item saved' : 'Item added'); await changed(); }
         catch (er) { q('[data-err]', m).textContent = er.message; q('[data-save]', m).disabled = false; }
       });
