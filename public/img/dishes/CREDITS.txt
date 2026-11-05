@@ -318,3 +318,13 @@ Egg Puff: See-ming Lee, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Egg_T
 Cream Bun: Bowarsiuc, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:HK_%E6%97%BA%E8%A7%92_Mongkok_%E5%A7%8B%E5%89%B5%E4%B8%AD%E5%BF%83_Pioneer_Centre_exhibition_Oct_2017_IX1_food_%E5%A5%B6%E6%B2%B9%E5%8C%85_creambuns_%E7%91%9E%E5%A3%AB%E5%8D%B7_Swiss_Rolls.jpg
 Jam Bun: katorisi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Bean-jam-bun,anpan,katori-city,japan.JPG
 Butter Biscuit (Pack): jeffreyw, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Mmm..._buttermilk_drop_biscuit_peanut_butter_sammich_(5209296415).jpg
+
+AI-generated Food Lens replacement photos (OpenAI ImageGen):
+Dragon Chicken: AI-generated editorial food photo, no external attribution required
+Boost: AI-generated editorial food photo, no external attribution required
+Sundae: AI-generated editorial food photo, no external attribution required
+Butter Chicken: AI-generated editorial food photo, no external attribution required
+Fish Curry: AI-generated editorial food photo, no external attribution required
+Aloo Gobi: AI-generated editorial food photo, no external attribution required
+Chicken Shawarma: AI-generated editorial food photo, no external attribution required
+Cream of Mushroom Soup: AI-generated editorial food photo, no external attribution required

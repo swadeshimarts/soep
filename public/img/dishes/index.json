@@ -2296,12 +2296,9 @@
   "alt": "Black Coffee and Tea in White Cup is Hot.png"
  },
  "Boost": {
-  "file": "boost.jpg",
-  "pexels_id": 114348,
-  "by": "Fanghong",
-  "url": "https://commons.wikimedia.org/wiki/File:NarcissiWithDew_colors_boosted.jpg",
-  "license": "CC BY-SA 3.0",
-  "alt": "NarcissiWithDew colors boosted.jpg"
+  "file": "boost-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Boost"
  },
  "Fresh Lime Juice": {
   "file": "fresh-lime-juice.jpg",
@@ -2400,12 +2397,9 @@
   "alt": "Uncooked chicken wings with sauce.jpg"
  },
  "Cream of Mushroom Soup": {
-  "file": "cream-of-mushroom-soup.jpg",
-  "pexels_id": 77250057,
-  "by": "Famartin",
-  "url": "https://commons.wikimedia.org/wiki/File:2019-02-08_00_15_20_An_open_can_of_Campbell%27s_Condensed_Cream_of_Mushroom_Soup_in_the_Franklin_Farm_section_of_Oak_Hill,_Fairfax_County,_Virginia.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "2019-02-08 00 15 20 An open can of Campbell's Condensed Cream of Mushroom Soup in the Franklin Farm section of Oak Hill, Fairfax County, Virginia.jpg"
+  "file": "cream-of-mushroom-soup-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Cream of Mushroom Soup"
  },
  "Mutton Soup": {
   "file": "mutton-soup.jpg",
@@ -2424,20 +2418,14 @@
   "alt": "Rotini pasta with pesto sauce, tossed in red peppers, carrots and sweet onions - topped with slices of avocado (6489213475).jpg"
  },
  "Chicken Shawarma": {
-  "file": "chicken-shawarma.jpg",
-  "pexels_id": 25126647,
-  "by": "Biswarup Ganguly",
-  "url": "https://commons.wikimedia.org/wiki/File:Rice_Tehri_-_Chicken_Gravy_-_Onion_-_Salsa_Chicken_Shawarma_-_Kolkata_2013-03-14_5517.JPG",
-  "license": "CC BY 3.0",
-  "alt": "Rice Tehri - Chicken Gravy - Onion - Salsa Chicken Shawarma - Kolkata 2013-03-14 5517.JPG"
+  "file": "chicken-shawarma-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chicken Shawarma"
  },
  "Dragon Chicken": {
-  "file": "dragon-chicken.jpg",
-  "pexels_id": 94423694,
-  "by": "Kgbo",
-  "url": "https://commons.wikimedia.org/wiki/File:Local_wildlife;_bin_chicken_and_water_dragon_at_QAG_Cafe,_Brisbane,_2020.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Local wildlife; bin chicken and water dragon at QAG Cafe, Brisbane, 2020.jpg"
+  "file": "dragon-chicken-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Dragon Chicken"
  },
  "Chicken Triple Rice": {
   "file": "chicken-triple-rice.jpg",
@@ -2448,28 +2436,19 @@
   "alt": "Chicken Fillet & Triple Eggs with Rice.jpg"
  },
  "Aloo Gobi": {
-  "file": "aloo-gobi.jpg",
-  "pexels_id": 4021059,
-  "by": "Jess Lander from Culver City, CA, USA",
-  "url": "https://commons.wikimedia.org/wiki/File:Pakistani_gobi_aloo,_seekh_kebab,_and_beef_karahi.jpg",
-  "license": "CC BY 2.0",
-  "alt": "Pakistani gobi aloo, seekh kebab, and beef karahi.jpg"
+  "file": "aloo-gobi-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Aloo Gobi"
  },
  "Butter Chicken": {
-  "file": "butter-chicken.jpg",
-  "pexels_id": 19064317,
-  "by": "Mack Male from Edmonton, AB, Canada",
-  "url": "https://commons.wikimedia.org/wiki/File:Butter_Chicken_Wrap_from_Remedy.jpg",
-  "license": "CC BY-SA 2.0",
-  "alt": "Butter Chicken Wrap from Remedy.jpg"
+  "file": "butter-chicken-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Butter Chicken"
  },
  "Fish Curry": {
-  "file": "fish-curry.jpg",
-  "pexels_id": 10783791,
-  "by": "Silvermetals",
-  "url": "https://commons.wikimedia.org/wiki/File:Curry_Fishball.JPG",
-  "license": "CC BY 3.0",
-  "alt": "Curry Fishball.JPG"
+  "file": "fish-curry-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Fish Curry"
  },
  "Kothu Parotta (Egg)": {
   "file": "kothu-parotta-egg.jpg",
@@ -2512,12 +2491,9 @@
   "alt": "Melting Ice Cream (Unsplash).jpg"
  },
  "Sundae": {
-  "file": "sundae.jpg",
-  "pexels_id": 1643521,
-  "by": "ayustety (a flickr user)",
-  "url": "https://commons.wikimedia.org/wiki/File:Korean.food-Sundae-01.jpg",
-  "license": "CC BY-SA 2.0",
-  "alt": "Korean.food-Sundae-01.jpg"
+  "file": "sundae-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Sundae"
  },
  "Egg Puff": {
   "file": "egg-puff.jpg",
