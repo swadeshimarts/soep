@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css">
-<title>Admin · Digital Menu</title></head>
+<title>Admin · Food Lens</title></head>
 <body>
 <div class="shell">
 <aside class="side">
-  <div class="brand"><div class="mark" data-ico="shield"></div><div>Digital Menu<small>Admin console</small></div></div>
+  <div class="brand"><div class="mark" data-ico="shield"></div><div>Food Lens<small>Admin console</small></div></div>
   <nav class="tabs" id="tabs">
     <button class="on" data-tab="restaurants" data-ico="store" data-sub="Every onboarded restaurant, its onboarding price and status"><span>Restaurants</span></button>
     <button data-tab="onboard" data-ico="plus" data-title="Onboard restaurant" data-sub="Create the restaurant and its dashboard login"><span>Onboard restaurant</span></button>
@@ -107,7 +107,7 @@ function render() {
 const kv = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`;
 function credentialsModal(title, r, password) {
   const login = location.origin + '/login';
-  const text = `Digital Menu login\nLogin: ${login}\nMobile: ${r.owner_mobile || r.mobile}${(r.owner_email || r.email) ? `\nEmail: ${r.owner_email || r.email}` : ''}\nPassword: ${password}${r.menu_url ? `\nYour menu: ${r.menu_url}` : ''}`;
+  const text = `Food Lens login\nLogin: ${login}\nMobile: ${r.owner_mobile || r.mobile}${(r.owner_email || r.email) ? `\nEmail: ${r.owner_email || r.email}` : ''}\nPassword: ${password}${r.menu_url ? `\nYour menu: ${r.menu_url}` : ''}`;
   const m = openModal({ title, sub: 'Share these with the restaurant. You can view the password again from the table.', html: `
     <div class="kv-grid">${kv('Mobile', esc(r.owner_mobile || r.mobile))}${(r.owner_email || r.email) ? kv('Email', esc(r.owner_email || r.email)) : ''}${kv('Password', `<span class="secret">${esc(password)}</span>`)}${kv('Login page', esc(login))}${r.menu_url ? kv('Menu link', esc(r.menu_url)) : ''}</div>
     <div class="card-foot"><button class="ghost" data-close>Close</button><button id="copyCreds">Copy details</button></div>` });

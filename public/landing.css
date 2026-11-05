@@ -437,3 +437,8 @@ html.lenis,html.lenis body{height:auto}
 @media (prefers-reduced-motion: reduce) {
   .hw-form { display: none; } .hw-done { opacity: 1 !important; } .hw-check svg { stroke-dashoffset: 0 !important; } .hw-modal { display: none; } .hw-ic.new { opacity: 1 !important; } .hw-qr svg { clip-path: none !important; } .hw-printer { opacity: 1 !important; } .hw-poster { transform: none !important; }
 }
+
+/* hero dish selector: keep the round photo buttons round whatever the global button styles say */
+.h-thumbs .th{width:50px;height:50px;min-width:50px;min-height:0;padding:0;border-radius:50%;background:#fff;display:block;line-height:0;flex:none}
+.h-thumbs .th img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+@media(max-width:900px){.h-thumbs .th{width:42px;height:42px;min-width:42px}}

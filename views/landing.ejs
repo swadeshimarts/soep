@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Digital Menu · QR menus for restaurants · A Falfox Product</title>
+<title>Food Lens · QR menus for restaurants · A Falfox Product</title>
 <meta name="description" content="Give your restaurant a digital menu. Guests scan a QR code and browse your full menu with photos and prices on their phone. A Falfox product.">
 <meta name="theme-color" content="#fff5e9">
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/landing.css"><script src="/landing.js"></script><script src="/lenis.min.js" defer></script></head><body class="lp">
@@ -26,8 +26,8 @@
 
 <%
 const wa = (msg) => 'https://wa.me/' + whatsapp + '?text=' + encodeURIComponent(msg);
-const REGISTER = wa('Hi Falfox team, I would like to register my restaurant for Digital Menu (QR menu and ordering). Could you please get in touch with me?');
-const ENQUIRY = wa('Hi Falfox team, I have an enquiry about Digital Menu for restaurants. Could you please get in touch with me?');
+const REGISTER = wa('Hi Falfox team, I would like to register my restaurant for Food Lens (QR menu and ordering). Could you please get in touch with me?');
+const ENQUIRY = wa('Hi Falfox team, I have an enquiry about Food Lens for restaurants. Could you please get in touch with me?');
 const dishes = [
   { img:'pizza',   name:'PIZZA',      desc:'Wood-fired, blistered crust with fresh basil and molten mozzarella.', c1:'#ff1844', c2:'#ff6b81', c3:'#8f0020',
     ing:[['tomato',8,22,96,-20,0,.7],['leaf',21,76,74,40,2,.5],['leaf',86,17,84,-30,1,.9],['tomato',88,68,120,25,4,.4],['chili',72,86,62,10,0,.6]] },
@@ -62,7 +62,7 @@ const dishes = [
 <div class="lp-progress" id="prog" aria-hidden="true"></div>
 <div class="lp-navbar" id="navbar"><div class="lp-wrap">
   <div class="lp-nav">
-    <a class="lp-logo" href="#top"><span class="lp-bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>Digital Menu</a>
+    <a class="lp-logo" href="#top"><span class="lp-bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>Food Lens</a>
     <nav class="lp-links" id="links" aria-label="Main">
       <i class="lp-ind" aria-hidden="true"></i>
       <a href="#top">Home</a><a href="#why">Features</a><a href="#ar">On your table</a><a href="#how">How it works</a>
@@ -303,14 +303,14 @@ const dishes = [
         <% if (contact) { %><a href="mailto:<%= contact %>"><%= contact %></a><% } %>
         <a href="<%= ENQUIRY %>" target="_blank" rel="noopener">Enquiry on WhatsApp</a>
         <a href="/login">Restaurant login</a></div>
-      <div class="lp-fc"><a class="lp-logo" href="/"><span class="lp-bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>Digital Menu</a>
+      <div class="lp-fc"><a class="lp-logo" href="/"><span class="lp-bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>Food Lens</a>
         <p>Give your restaurant a digital menu. Guests scan a QR code and browse your dishes with photos and prices.</p>
         <a class="rbtn solid" href="/login">Restaurant login</a></div>
       <div class="lp-fr"><h4>Built by</h4>
         <a class="lp-fx" href="https://falfox.com" target="_blank" rel="noopener">A <b>Falfox</b> Product</a>
         <a href="https://falfox.com" target="_blank" rel="noopener">falfox.com</a></div>
     </div>
-    <p class="lp-copy2">© <%= new Date().getFullYear() %> Digital Menu. <a href="https://falfox.com" target="_blank" rel="noopener">A <b>Falfox</b> Product</a>. All rights reserved.</p>
+    <p class="lp-copy2">© <%= new Date().getFullYear() %> Food Lens. <a href="https://falfox.com" target="_blank" rel="noopener">A <b>Falfox</b> Product</a>. All rights reserved.</p>
   </div>
 </footer>
 </body></html>

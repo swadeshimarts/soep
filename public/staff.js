@@ -86,7 +86,7 @@ function render() {
     return `<section class="st-col ${c.key === activeCol ? 'show' : ''}" data-col="${c.key}"><h2>${c.title}<span>${items.length}</span></h2>${items.length ? items.map(card).join('') : `<p class="st-empty">${c.empty}</p>`}</section>`;
   }).join('')}</div>`;
   const urgent = role === 'kitchen' ? list.filter((o) => o.status === 'confirmed').length : role === 'waiter' ? list.filter((o) => o.status === 'ready').length : list.filter((o) => o.status === 'placed').length;
-  document.title = (urgent ? `(${urgent}) ` : '') + 'Order desk · Digital Menu';
+  document.title = (urgent ? `(${urgent}) ` : '') + 'Order desk · Food Lens';
 }
 $('#stTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-col]'); if (b) { activeCol = b.dataset.col; render(); } });
 setInterval(() => document.querySelectorAll('[data-since]').forEach((t) => { t.textContent = ago(t.dataset.since); }), 1000);
