@@ -9,7 +9,7 @@ window.FoodAR = (() => {
 
   function open(item) {
     const el = document.createElement('div'); el.className = 'ar-view'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
-    el.innerHTML = `<div class="ar-top"><div><b>${esc(item.name)}</b><small>Drag to turn it around</small></div><button type="button" class="ar-x" aria-label="Close">✕</button></div>
+    el.innerHTML = `<div class="ar-top"><div><b>${esc(item.name)}</b><small>Swipe to rotate</small></div><button type="button" class="ar-x" aria-label="Close">✕</button></div>
       <div class="ar-stage"><p class="ar-msg" data-msg>Loading the 3D model…</p></div>
       <div class="ar-foot"><p class="ar-note hidden" data-note>Live AR is not available on this phone or browser. You can still turn the dish around above.</p></div>`;
     const close = () => { el.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', onKey); };
@@ -20,7 +20,10 @@ window.FoodAR = (() => {
       const mv = document.createElement('model-viewer');
       mv.setAttribute('src', item.model); mv.setAttribute('alt', `3D model of ${item.name}`);
       mv.setAttribute('ar', ''); mv.setAttribute('ar-modes', 'webxr scene-viewer quick-look'); mv.setAttribute('ar-placement', 'floor'); mv.setAttribute('ar-scale', 'auto');
-      mv.setAttribute('camera-controls', ''); mv.setAttribute('auto-rotate', ''); mv.setAttribute('shadow-intensity', '1'); mv.setAttribute('touch-action', 'pan-y');
+      // Centered turntable: the dish can only be spun around; no zoom, no panning, fixed distance and tilt.
+      mv.setAttribute('camera-controls', ''); mv.setAttribute('disable-zoom', ''); mv.setAttribute('disable-pan', '');
+      mv.setAttribute('camera-target', 'auto auto auto'); mv.setAttribute('camera-orbit', '0deg 70deg auto');
+      mv.setAttribute('min-polar-angle', '70deg'); mv.setAttribute('max-polar-angle', '70deg'); mv.setAttribute('auto-rotate', ''); mv.setAttribute('shadow-intensity', '1'); mv.setAttribute('touch-action', 'pan-y');
       mv.innerHTML = '<button slot="ar-button" type="button" class="ar-go">📱 View on your table</button>';
       mv.addEventListener('load', () => { el.querySelector('[data-msg]')?.remove(); if (!mv.canActivateAR) el.querySelector('[data-note]').classList.remove('hidden'); });
       mv.addEventListener('error', () => { const m = el.querySelector('[data-msg]'); if (m) m.textContent = 'Could not load the 3D model. Please try again.'; });
