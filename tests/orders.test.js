@@ -476,6 +476,8 @@ test('starter menu library: seeded once, hidden from customers, offered in Add m
   const first = await seedCatalog();
   assert.equal(first.added, total);
   assert.equal((await seedCatalog()).added, 0, 'seeding again adds nothing');
+  const sys = await db.cols.restaurants.findOne({ slug: 'food-lens-library' });
+  assert.equal(await db.cols.items.countDocuments({ restaurant_id: sys._id, image: null }), 0, 'every starter dish has a picture');
   const admin = await login(process.env.ADMIN_EMAIL || 'admin@test.com', process.env.ADMIN_PASSWORD || 'AdminPass123');
   assert.ok(admin, 'admin can log in');
   const list = await call('GET', '/api/v1/admin/restaurants', { token: admin });

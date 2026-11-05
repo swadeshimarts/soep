@@ -13,11 +13,13 @@ window.MenuLibrary = (() => {
       <div data-p="items">
         <div class="filters lib-filters"><input type="search" data-q placeholder="Search dishes from all restaurants…" aria-label="Search dishes"><select data-rest aria-label="Restaurant"><option value="">All restaurants</option></select></div>
         <div class="lib-chips" data-chips></div>
+        <label class="check lib-all"><input type="checkbox" data-all> <span data-alllbl>Select all</span></label>
         <div class="lib-list" data-list>${skelRows(5)}</div>
         <div class="actions" style="justify-content:center;margin-top:10px"><button type="button" class="ghost sm hidden" data-more>Load more</button></div>
       </div>
       <div data-p="cats" class="hidden">
         <label class="check" style="margin-top:0"><input type="checkbox" data-with checked> Also add all the dishes in the categories I select</label>
+        <label class="check lib-all"><input type="checkbox" data-allc> Select all categories</label>
         <div class="lib-list" data-catlist style="margin-top:10px">${skelRows(4)}</div>
       </div>
       <div class="err" data-err role="alert"></div>
@@ -53,7 +55,7 @@ window.MenuLibrary = (() => {
         <div class="lib-main"><b>${esc(d.name)}</b><div class="muted small">${esc(d.restaurant)} · ${esc(d.category)}</div>${d.description ? `<div class="muted small ds">${esc(d.description)}</div>` : ''}</div>
         <div class="lib-price">${rupees(d.price)}</div></label>`).join('')
         : `<p class="empty">${catalog.length ? 'No dishes match your search.' : 'No other restaurant has a published menu yet.'}</p>`;
-      q('[data-more]').classList.toggle('hidden', rows.length >= total);
+      q('[data-more]').classList.toggle('hidden', rows.length >= total); allState();
     }
     async function loadDishes(append = false) {
       const p = new URLSearchParams({ limit: 30, offset: append ? rows.length : 0 });
@@ -75,6 +77,30 @@ window.MenuLibrary = (() => {
         : '<p class="empty">No other restaurant has a published menu yet.</p>';
     }
 
+    // ---- select all ----
+    // "Select all" takes every dish that matches the current search and filters (not just the 30 on screen), up to the import limit.
+    const MAX = 300;
+    function allState() { const all = q('[data-all]'), n = Math.min(total, MAX); q('[data-alllbl]').textContent = total ? `Select all ${n}${total > MAX ? ` (of ${total}, the most we can add at once)` : ''} matching dishes` : 'Select all'; all.disabled = !total; all.checked = !!total && rows.length > 0 && rows.every((d) => dishes.has(d.id)) && dishes.size >= n; }
+    async function pickAll(on) {
+      const all = q('[data-all]'); all.disabled = true; q('[data-err]').textContent = '';
+      try {
+        if (!on) { rows.forEach((d) => dishes.delete(d.id)); if (!filter.q && !filter.category && !filter.restaurant_id) dishes.clear(); else { const keep = await fetchAll(); keep.forEach((d) => dishes.delete(d.id)); } }
+        else (await fetchAll()).forEach((d) => dishes.set(d.id, d));
+      } catch (er) { q('[data-err]').textContent = er.message; }
+      drawDishes(); counter(); allState();
+    }
+    async function fetchAll() {
+      const out = [];
+      while (out.length < Math.min(total, MAX)) {
+        const p = new URLSearchParams({ limit: 100, offset: out.length });
+        for (const k of ['q', 'category', 'restaurant_id']) if (filter[k]) p.set(k, filter[k]);
+        const r = await api(`${base}/library/items?${p}`); if (!r.items.length) break; out.push(...r.items);
+      }
+      return out.slice(0, MAX);
+    }
+    q('[data-all]').addEventListener('change', (e) => pickAll(e.target.checked));
+    q('[data-allc]').addEventListener('change', (e) => { catalog.forEach((c) => e.target.checked ? categories.set(c.category_id, c) : categories.delete(c.category_id)); drawCats(); counter(); });
+
     // ---- wiring ----
     m.addEventListener('click', (e) => {
       const t = e.target.closest('[data-t]');
@@ -92,7 +118,7 @@ window.MenuLibrary = (() => {
       const cb = e.target.closest('[data-id]'); if (!cb) return;
       const d = rows.find((x) => x.id == cb.dataset.id);
       cb.checked ? dishes.set(d.id, d) : dishes.delete(d.id);
-      cb.closest('.lib-row').classList.toggle('sel', cb.checked); counter();
+      cb.closest('.lib-row').classList.toggle('sel', cb.checked); counter(); allState();
     });
     q('[data-catlist]').addEventListener('change', (e) => {
       const cb = e.target.closest('[data-cid]'); if (!cb) return;

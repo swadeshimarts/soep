@@ -552,3 +552,4 @@ button.bl-item .bl-nm { padding: 10px 12px 12px; }
 
 .o-tablebadge { display: inline-block; margin-top: 10px; padding: 6px 16px; border-radius: 999px; background: #fff; color: #ff1844; font-weight: 800; font-size: 15px; box-shadow: 0 8px 18px rgba(0,0,0,.2); }
 .o-body input[readonly] { background: #f1ece7; color: #151515; font-weight: 700; cursor: not-allowed; }
+.lib-all { margin: 8px 2px 6px; font-weight: 600; }
