@@ -120,6 +120,7 @@
         <div class="card">
           <h3>Pick items</h3>
           <input id="blSearch" type="search" placeholder="Search dishes…" autocomplete="off">
+          <div class="bl-cats" id="blCats" role="tablist"></div>
           <div class="bl-items" id="blItems"></div>
         </div>
         <div class="card bl-bill">
@@ -444,13 +445,22 @@ $('#rzpForm').addEventListener('submit', async (e) => {
 const bl = { cart: new Map(), method: 'cash', key: null, info: null };
 const blItems = () => items.filter((i) => i.available);
 const blTotal = () => [...bl.cart].reduce((t, [id, q]) => t + q * (items.find((i) => i.id === id)?.price || 0), 0);
+let blCat = 'all';
+function blRenderCats() {
+  const used = categories.filter((c) => blItems().some((i) => i.category_id === c.id));
+  if (blCat !== 'all' && !used.some((c) => String(c.id) === String(blCat))) blCat = 'all';
+  $('#blCats').innerHTML = [{ id: 'all', name: 'All' }, ...used].map((c) => `<button type="button" role="tab" class="${String(c.id) === String(blCat) ? 'on' : ''}" data-cat="${c.id}">${esc(c.name)}</button>`).join('');
+}
 function blRenderItems() {
   const q = $('#blSearch').value.trim().toLowerCase();
-  const rows = blItems().filter((i) => !q || i.name.toLowerCase().includes(q));
+  blRenderCats();
+  // typing searches the whole menu, whichever tab is open
+  const rows = blItems().filter((i) => (q ? i.name.toLowerCase().includes(q) : blCat === 'all' || String(i.category_id) === String(blCat)));
   $('#blItems').innerHTML = rows.length ? rows.map((i) => { const n = bl.cart.get(i.id) || 0;
-    return `<div class="bl-item"><div><b>${esc(i.name)}</b><small>${rupees(i.price)}</small></div>${n ? `<div class="m-step"><button type="button" data-bq="-1" data-id="${i.id}" aria-label="One less">−</button><b>${n}</b><button type="button" data-bq="1" data-id="${i.id}" aria-label="One more">+</button></div>` : `<button type="button" class="ghost sm" data-bq="1" data-id="${i.id}">+ Add</button>`}</div>`; }).join('')
+    return `<div class="bl-item ${n ? 'in' : ''}"><div class="bl-nm"><b>${esc(i.name)}</b><small>${rupees(i.price)}</small></div>${n ? `<div class="m-step"><button type="button" data-bq="-1" data-id="${i.id}" aria-label="One less">−</button><b>${n}</b><button type="button" data-bq="1" data-id="${i.id}" aria-label="One more">+</button></div>` : `<button type="button" class="ghost sm" data-bq="1" data-id="${i.id}">+ Add</button>`}</div>`; }).join('')
     : '<p class="empty">No dishes found.</p>';
 }
+$('#blCats').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; blCat = b.dataset.cat; $('#blSearch').value = ''; blRenderItems(); });
 function blRenderBill() {
   const lines = [...bl.cart].map(([id, n]) => ({ i: items.find((x) => x.id === id), n })).filter((l) => l.i);
   $('#blLines').innerHTML = lines.length ? lines.map((l) => `<div><span>${l.n} × ${esc(l.i.name)}</span><b>${rupees(l.n * l.i.price)}</b></div>`).join('') : '<p class="small muted">Tap “+ Add” on a dish to start the bill.</p>';

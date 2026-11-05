@@ -530,3 +530,13 @@ select:disabled, input:disabled { opacity: .55; cursor: not-allowed; background:
 .o-card-h, .o-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .o-pill { padding: 4px 10px; border-radius: 999px; background: #fff0f3; color: #e00f37; font-weight: 700; font-size: 12px; } .o-pill.s-paid { background: #e6f7ec; color: #12823b; } .o-pill.s-cancelled { background: #eee; color: #666; }
 .o-results { margin-top: 16px; }
+
+/* billing: category tabs and product grid */
+.bl-cats { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 4px; scrollbar-width: none; } .bl-cats::-webkit-scrollbar { display: none; }
+.bl-cats button { flex: none; background: #fff; color: var(--ink); border: 1px solid var(--line-2); border-radius: 999px; padding: 8px 16px; font-weight: 600; box-shadow: none; }
+.bl-cats button.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.bl-items { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-top: 12px; }
+.bl-item { flex-direction: column; align-items: stretch; justify-content: space-between; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+.bl-item.in { border-color: var(--brand); background: var(--brand-50); }
+.bl-item .bl-nm b { display: block; } .bl-item .bl-nm small { display: block; margin-top: 2px; font-weight: 700; color: var(--brand); }
+.bl-item > button, .bl-item > .m-step { align-self: flex-start; }
