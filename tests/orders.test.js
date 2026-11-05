@@ -412,3 +412,14 @@ test('pay with the order: paid while it is cooked, closes when served', async ()
   assert.equal(served.body.order.status, 'paid'); // already paid, so serving closes it
   await call('PUT', '/api/v1/ordering/settings', { token: o, json: { pay_mode: 'later' } });
 });
+
+test('non table based ordering (tea shop): no table needed, shown as pickup', async () => {
+  const o = S.a.owner;
+  assert.equal((await call('PUT', '/api/v1/ordering/settings', { token: o, json: { order_type: 'dining' } })).status, 400);
+  assert.equal((await call('PUT', '/api/v1/ordering/settings', { token: o, json: { order_type: 'counter' } })).body.order_type, 'counter');
+  assert.equal((await call('GET', `/api/v1/public/menu/${S.a.slug}`)).body.restaurant.order_type, 'counter');
+  const r = await call('POST', `/api/v1/public/menu/${S.a.slug}/orders`, { json: { name: 'Tea', mobile: '9811100011', idem_key: 'counter-1', items: [{ item_id: S.a.cola.id, qty: 2 }] } });
+  assert.equal(r.status, 201); assert.equal(r.body.order.table, ''); assert.equal(r.body.order.order_type, 'counter');
+  await call('PUT', '/api/v1/ordering/settings', { token: o, json: { order_type: 'table' } });
+  assert.equal((await call('POST', `/api/v1/public/menu/${S.a.slug}/orders`, { json: { name: 'Tea', mobile: '9811100011', idem_key: 'counter-2', items: [{ item_id: S.a.cola.id, qty: 1 }] } })).status, 400);
+});

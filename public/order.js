@@ -81,6 +81,8 @@ const Ordering = (() => {
   }
 
   /* ---------- checkout view ---------- */
+  const where = (o) => (o.table ? `Table ${esc(o.table)}` : 'Pickup');
+  const counter = () => data.restaurant.order_type === 'counter';
   const prepay = () => data.restaurant.pay_mode === 'now';
   const submitLabel = () => (prepay() ? (data.restaurant.pay_online ? `Pay ${rupees(subtotal())} &amp; place order` : `Place order · ${rupees(subtotal())}`) : `Submit order · ${rupees(subtotal())}`);
   const digits = (m) => String(m || '').replace(/\D/g, '').slice(-10);
@@ -97,7 +99,7 @@ const Ordering = (() => {
       <p class="muted small">${prepay() ? (data.restaurant.pay_online ? 'You pay online when you place the order.' : 'Please pay at the counter when you place the order. The restaurant marks it paid.') : 'You pay after your meal, and can add a tip then.'}</p>
       <form id="oForm" novalidate><label>Mobile number</label><input name="mobile" required type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="10-digit mobile number" value="${esc(saved.mobile || '')}">
       <label>Your name</label><input name="name" required maxlength="60" autocomplete="name" value="${esc(saved.name || nameFor(saved.mobile) || '')}">
-      <label>Table number</label>${tableField}
+      ${counter() ? '' : `<label>Table number</label>${tableField}`}
       <div class="err" id="oErr" role="alert"></div>
       <button class="o-btn" id="oSubmit">${submitLabel()}</button><button class="o-btn ghost" type="button" id="oBack">Back to your order</button></form>`;
     body().querySelector('#oBack').onclick = showCart;
@@ -109,16 +111,16 @@ const Ordering = (() => {
     e.preventDefault();
     const f = e.target.elements, err = body().querySelector('#oErr'), btn = body().querySelector('#oSubmit');
     err.textContent = '';
-    if (!f.name.value.trim() || !f.mobile.value.trim() || !f.table.value.trim()) { err.textContent = 'Please fill in your name, mobile number and table.'; return; }
+    if (!f.name.value.trim() || !f.mobile.value.trim() || (!counter() && !f.table.value.trim())) { err.textContent = counter() ? 'Please fill in your mobile number and name.' : 'Please fill in your name, mobile number and table.'; return; }
     unlockAudio(); btn.disabled = true; btn.textContent = 'Sending…';
     // one key per cart: a double tap or a retry after a bad network cannot create a second order
     let key = LS(K.idem()); if (!key) { key = (crypto.randomUUID?.() || String(Date.now()) + Math.random()); LS(K.idem(), key); }
     try {
       const r = await api(`/api/v1/public/menu/${encodeURIComponent(slug)}/orders`, 'POST', {
-        name: f.name.value, mobile: f.mobile.value, table: f.table.value, note: LS('dm_ordernote:' + slug) || '', idem_key: key,
+        name: f.name.value, mobile: f.mobile.value, table: f.table?.value || '', note: LS('dm_ordernote:' + slug) || '', idem_key: key,
         items: lineList().map((l) => ({ item_id: l.id, qty: l.qty, note: l.note })),
       });
-      LS(K.cust, { name: f.name.value.trim(), mobile: f.mobile.value.trim(), table: f.table.value.trim() }); rememberName(f.mobile.value, f.name.value.trim());
+      LS(K.cust, { name: f.name.value.trim(), mobile: f.mobile.value.trim(), table: f.table?.value.trim() || '' }); rememberName(f.mobile.value, f.name.value.trim());
       active = { order: r.order, token: r.token }; LS(K.order(), { id: r.order.id, token: r.token });
       cart.clear(); save(); LS('dm_ordernote:' + slug, null); document.querySelectorAll('[data-octl]').forEach((el) => { const i = byId(Number(el.dataset.octl)); if (i) el.innerHTML = ctl(i); });
       lastStatus = r.order.status; openStream(); dock(); showTrack();
@@ -142,7 +144,7 @@ const Ordering = (() => {
     const steps = o.status === 'cancelled' ? '' : `<ol class="o-steps">${STEPS.map((s, i) => `<li class="${i < idx ? 'done' : i === idx ? 'now' : ''}"><i>${i < idx ? '✓' : i + 1}</i><span>${s[1]}</span></li>`).join('')}</ol>`;
     const head = o.status === 'cancelled'
       ? `<div class="o-state bad"><h2>Order cancelled</h2><p>${esc(o.cancel_reason || 'The restaurant could not take this order.')}</p></div>`
-      : `<div class="o-state s-${o.status}"><div class="big">${o.status === 'ready' ? '🍽️' : o.status === 'paid' ? '✓' : o.status === 'served' ? '😋' : o.status === 'confirmed' ? '👨‍🍳' : '⏳'}</div><h2>${o.status === 'ready' ? 'Your food is ready!' : esc(o.status_label)}</h2><p>${NOTE[o.status] || ''}</p></div>`;
+      : `<div class="o-state s-${o.status}"><div class="big">${o.status === 'ready' ? '🍽️' : o.status === 'paid' ? '✓' : o.status === 'served' ? '😋' : o.status === 'confirmed' ? '👨‍🍳' : '⏳'}</div><h2>${o.status === 'ready' ? 'Your food is ready!' : esc(o.status_label)}</h2><p>${(counter() && o.status === 'ready' ? 'Your order is ready! Please collect it at the counter.' : NOTE[o.status]) || ''}</p></div>`;
     const lines = `<div class="o-bill">${o.items.map((i) => `<div><span>${i.qty} × ${esc(i.name)}${i.note ? `<small>${esc(i.note)}</small>` : ''}</span><b>${rupees(i.price * i.qty)}</b></div>`).join('')}
       <div class="sum"><span>Bill amount</span><b>${rupees(o.subtotal)}</b></div>${o.tip ? `<div><span>Tip</span><b>${rupees(o.tip)}</b></div><div class="sum"><span>Total</span><b>${rupees(o.total)}</b></div>` : ''}</div>`;
     const edited = o.edited && ['placed', 'confirmed', 'ready'].includes(o.status) ? '<p class="note">The restaurant updated your order. Please check the items below.</p>' : '';
@@ -152,7 +154,7 @@ const Ordering = (() => {
     if (o.status === 'served' || needsPrepay(o)) extra = payBlock(o);
     else if (o.pay_when === 'now' && o.payment.status === 'paid' && o.status !== 'paid') extra += '<p class="note">Paid. Thank you! Your food is on its way.</p>';
     if (o.status === 'paid' || o.status === 'cancelled') extra = '<button class="o-btn" type="button" id="oAgain">Order something else</button>';
-    body().innerHTML = `<p class="o-meta">Order <b>${esc(o.number)}</b> · Table ${esc(o.table)}</p>${head}${steps}${edited}${lines}${extra}`;
+    body().innerHTML = `<p class="o-meta">Order <b>${esc(o.number)}</b> · ${where(o)}</p>${head}${steps}${edited}${lines}${extra}`;
     const b = body(); b.querySelector('#oCancel')?.addEventListener('click', cancelOrder);
     b.querySelector('#oNotify')?.addEventListener('click', async () => { try { await Notification.requestPermission(); } catch {} showTrack(); });
     b.querySelector('#oAgain')?.addEventListener('click', () => { closeSheet(); scrollTo({ top: 0, behavior: 'smooth' }); });
@@ -230,10 +232,10 @@ const Ordering = (() => {
   }
   function foodReady(o) {
     chime(); try { navigator.vibrate?.([300, 120, 300, 120, 500]); } catch {}
-    try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Your food is ready!', { body: `Order ${o.number} · Table ${o.table}`, tag: 'food-ready' }); } catch {}
+    try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Your food is ready!', { body: `Order ${o.number} · ${where(o)}`, tag: 'food-ready' }); } catch {}
     let b = document.getElementById('oBanner');
     if (!b) { b = document.createElement('button'); b.id = 'oBanner'; b.type = 'button'; b.className = 'o-banner'; document.body.appendChild(b); }
-    b.innerHTML = `<span>🍽️</span><div><b>Your food is ready!</b><small>Order ${esc(o.number)} · Table ${esc(o.table)}. Tap to see your order.</small></div>`;
+    b.innerHTML = `<span>🍽️</span><div><b>Your food is ready!</b><small>Order ${esc(o.number)} · ${where(o)}. Tap to see your order.</small></div>`;
     b.onclick = () => { b.remove(); openTrack(); };
     setTimeout(() => b.remove(), 30000);
   }

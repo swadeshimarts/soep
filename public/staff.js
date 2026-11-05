@@ -44,9 +44,9 @@ function upsert(o, quiet) {
   const had = orders.get(o.id);
   if (!colOf(o)) orders.delete(o.id); else orders.set(o.id, o);
   if (!quiet) {
-    if (role === 'kitchen' && o.status === 'confirmed') { if (!had) alertUser(`New order ${o.number} · Table ${o.table}`); else if ((o.kot?.rev || 0) > (had.kot?.rev || 0)) alertUser(`Order ${o.number} was changed`); }
-    if (role === 'waiter' && o.status === 'ready' && !had) alertUser(`Order ${o.number} ready · Table ${o.table}`);
-    if (role === 'manager' && had && had.status !== 'ready' && o.status === 'ready') toast(`${o.number} is ready · Table ${o.table}`);
+    if (role === 'kitchen' && o.status === 'confirmed') { if (!had) alertUser(`New order ${o.number} · ${where(o)}`); else if ((o.kot?.rev || 0) > (had.kot?.rev || 0)) alertUser(`Order ${o.number} was changed`); }
+    if (role === 'waiter' && o.status === 'ready' && !had) alertUser(`Order ${o.number} ready · ${where(o)}`);
+    if (role === 'manager' && had && had.status !== 'ready' && o.status === 'ready') toast(`${o.number} is ready · ${where(o)}`);
   }
   render();
 }
@@ -57,13 +57,14 @@ async function resync() {
 /* ---------- rendering ---------- */
 const lines = (o, big) => `<ul class="st-lines ${big ? 'big' : ''}">${o.items.map((i) => `<li><b>${i.qty}×</b> <span>${esc(i.name)}</span>${i.note ? `<em>${esc(i.note)}</em>` : ''}</li>`).join('')}</ul>`;
 const changes = (o) => (o.kot?.rev > 0 && o.kot.changes?.length ? `<div class="st-upd"><b>Updated</b> ${o.kot.changes.map((c) => c.type === 'added' ? `+ ${esc(c.name)} ×${c.to}` : c.type === 'removed' ? `− ${esc(c.name)}` : `${esc(c.name)} ${c.from}→${c.to}`).join(' · ')}</div>` : '');
+const where = (o) => (o.table ? `Table ${esc(o.table)}` : 'Pickup');
 const payBadge = (o) => (o.payment?.status === 'paid' && o.status !== 'paid' ? `<span class="pill ok">Paid ${o.payment.method ? `· ${esc(o.payment.method)}` : ''}</span>` : o.payment?.requested === 'counter' ? '<span class="pill warn">Pays at counter</span>' : o.pay_when === 'now' && o.payment?.status === 'unpaid' ? '<span class="pill warn">Pay with order · unpaid</span>' : '');
 const prepay = (o, id) => (o.pay_when === 'now' && o.payment?.status === 'unpaid' && ['placed', 'confirmed', 'ready'].includes(o.status) ? `<button class="ghost sm" data-act="paid" ${id}>Take payment</button>` : '');
 function card(o) {
-  const head = `<div class="st-head"><b class="st-no">${esc(o.number)}</b><span class="st-tbl">Table ${esc(o.table)}</span><time class="st-age ${role === 'kitchen' ? tone(o.confirmed_at || o.created_at) : role === 'waiter' ? tone(o.ready_at || o.created_at, 3, 6) : tone(o.created_at)}" data-since="${esc(role === 'kitchen' ? o.confirmed_at || o.created_at : role === 'waiter' ? o.ready_at || o.created_at : o.created_at)}">${ago(role === 'kitchen' ? o.confirmed_at || o.created_at : role === 'waiter' ? o.ready_at || o.created_at : o.created_at)}</time></div>`;
+  const head = `<div class="st-head"><b class="st-no">${esc(o.number)}</b><span class="st-tbl">${where(o)}</span><time class="st-age ${role === 'kitchen' ? tone(o.confirmed_at || o.created_at) : role === 'waiter' ? tone(o.ready_at || o.created_at, 3, 6) : tone(o.created_at)}" data-since="${esc(role === 'kitchen' ? o.confirmed_at || o.created_at : role === 'waiter' ? o.ready_at || o.created_at : o.created_at)}">${ago(role === 'kitchen' ? o.confirmed_at || o.created_at : role === 'waiter' ? o.ready_at || o.created_at : o.created_at)}</time></div>`;
   const id = `data-id="${o.id}"`;
   if (role === 'kitchen') return `<article class="st-card" ${id}>${head}${changes(o)}${lines(o, true)}${o.note ? `<p class="st-note">${esc(o.note)}</p>` : ''}<button class="st-go lg" data-act="ready" ${id}>Food Ready</button></article>`;
-  if (role === 'waiter') return `<article class="st-card" ${id}>${head}${lines(o, true)}<button class="st-go lg" data-act="served" ${id}>Delivered to table</button></article>`;
+  if (role === 'waiter') return `<article class="st-card" ${id}>${head}${lines(o, true)}<button class="st-go lg" data-act="served" ${id}>${o.table ? 'Delivered to table' : 'Handed over'}</button></article>`;
   const who = `<div class="st-who">${esc(o.customer?.name || '')} · <a href="tel:${esc(o.customer?.mobile || '')}">${esc(o.customer?.mobile || '')}</a></div>`;
   const total = `<div class="st-total"><span>${o.edited ? 'Edited · ' : ''}Total</span><b>${rupees(o.total)}</b></div>`;
   let acts = '';
@@ -113,7 +114,7 @@ main.addEventListener('click', async (e) => {
 });
 
 function rejectDialog(o) {
-  const m = openModal({ title: `${o.status === 'placed' ? 'Reject' : 'Cancel'} order ${o.number}`, sub: `Table ${o.table}`, html: `
+  const m = openModal({ title: `${o.status === 'placed' ? 'Reject' : 'Cancel'} order ${o.number}`, sub: `${where(o)}`, html: `
     <label>Reason (the customer will see this)</label><input id="rjWhy" maxlength="140" placeholder="e.g. Kitchen is closed, item sold out">
     <div class="err" id="rjErr" role="alert"></div>
     <div class="card-foot"><button class="ghost" type="button" data-close>Keep order</button><button class="danger-solid" id="rjGo" type="button">Cancel order</button></div>` });
@@ -122,7 +123,7 @@ function rejectDialog(o) {
 
 async function payDialog(o) {
   let method = 'cash';
-  const m = openModal({ title: `Payment · ${o.number}`, sub: `Table ${o.table} · ${o.customer?.name || ''}`, html: `
+  const m = openModal({ title: `Payment · ${o.number}`, sub: `${where(o)} · ${o.customer?.name || ''}`, html: `
     <div class="st-bill">${o.items.map((i) => `<div><span>${i.qty}× ${esc(i.name)}</span><b>${rupees(i.price * i.qty)}</b></div>`).join('')}<div class="sum"><span>Subtotal</span><b>${rupees(o.subtotal)}</b></div></div>
     <label>Tip (₹)</label><input id="pyTip" type="number" min="0" step="1" inputmode="numeric" value="${o.tip || 0}">
     <p class="st-total big"><span>Total to collect</span><b id="pyTotal">${rupees(o.total)}</b></p>
@@ -139,7 +140,7 @@ async function payDialog(o) {
 async function editDialog(o) {
   menu ??= (await api('/api/v1/staff/menu')).categories;
   let cur = o, lines = o.items.map((i) => ({ item_id: i.item_id, name: i.name, price: i.price, qty: i.qty, note: i.note || '' }));
-  const m = openModal({ title: `Edit order ${o.number}`, sub: `Table ${o.table}${o.status === 'confirmed' ? ' · already in the kitchen, they will be told' : ''}`, wide: true, html: `
+  const m = openModal({ title: `Edit order ${o.number}`, sub: `${where(o)}${o.status === 'confirmed' ? ' · already in the kitchen, they will be told' : ''}`, wide: true, html: `
     <div id="edLines"></div>
     <label>Add an item</label>
     <div class="st-add"><select id="edPick"><option value="">Choose a dish…</option>${menu.map((c) => `<optgroup label="${esc(c.name)}">${c.items.map((i) => `<option value="${i.id}">${esc(i.name)} — ${rupees(i.price)}</option>`).join('')}</optgroup>`).join('')}</select><button type="button" class="ghost" id="edAdd">Add</button></div>
@@ -180,7 +181,7 @@ function connect() {
   const es = new EventSource('/api/v1/staff/stream');
   es.addEventListener('hello', () => { setLive(true); resync(); }); // every (re)connect reloads the truth, so nothing missed while offline stays missed
   es.addEventListener('order', (e) => upsert(JSON.parse(e.data).order));
-  es.addEventListener('attention', (e) => { const a = JSON.parse(e.data); if (a.kind === 'new-order') alertUser(`New order ${a.number} · Table ${a.table}`); else if (a.kind === 'pay-counter') alertUser(`Table ${a.table} will pay at the counter (${a.number})`); });
+  es.addEventListener('attention', (e) => { const a = JSON.parse(e.data); if (a.kind === 'new-order') alertUser(`New order ${a.number} · ${where(a)}`); else if (a.kind === 'pay-counter') alertUser(`${where(a)} will pay at the counter (${a.number})`); });
   es.onerror = () => setLive(false);
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) resync(); });
