@@ -540,3 +540,12 @@ select:disabled, input:disabled { opacity: .55; cursor: not-allowed; background:
 .bl-item.in { border-color: var(--brand); background: var(--brand-50); }
 .bl-item .bl-nm b { display: block; } .bl-item .bl-nm small { display: block; margin-top: 2px; font-weight: 700; color: var(--brand); }
 .bl-item > button, .bl-item > .m-step { align-self: flex-start; }
+
+/* billing: select-only product cards with photos, quantities in the bill */
+button.bl-item { width: 100%; text-align: left; justify-content: flex-start; align-items: stretch; padding: 0; gap: 0; color: var(--ink); overflow: hidden; box-shadow: none; display: flex; flex-direction: column; cursor: pointer; }
+button.bl-item:hover { transform: none; border-color: var(--brand); }
+.bl-img { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; background: linear-gradient(135deg, #ff7a8e, #ff1844 55%, #d10f38); color: #fff; font: 800 2rem 'Montserrat', sans-serif; overflow: hidden; }
+.bl-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bl-tick { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; background: #fff; color: var(--brand); display: grid; place-items: center; font-style: normal; font-weight: 800; box-shadow: 0 4px 10px rgba(0,0,0,.25); }
+button.bl-item .bl-nm { padding: 10px 12px 12px; }
+.bl-line { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; } .bl-line .bl-ln small { display: block; color: var(--muted); } .bl-amt { min-width: 64px; text-align: right; }

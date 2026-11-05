@@ -75,7 +75,7 @@
       </div>
       <p class="small muted">Table based: guests pick their table and food is brought to it. Non table based: no table, guests collect at the counter. “Pay with the order”: guests pay online if you have added Razorpay keys, otherwise they pay at the counter first and your manager marks the order paid.</p>
       <div id="ordTableBox">
-      <div class="row"><div><label for="ordTables">Number of tables</label><input id="ordTables" type="number" min="0" max="300" inputmode="numeric" placeholder="0"></div></div>
+      <div class="row"><div><label for="ordTables">Number of tables in restaurant</label><input id="ordTables" type="number" min="0" max="300" inputmode="numeric" placeholder="0"></div></div>
       <p class="small muted">Optional. With a number here, guests pick their table from a list and you can print one QR code per table (in the next card).</p>
       </div>
       <div class="err" id="ordErr" role="alert"></div>
@@ -83,7 +83,7 @@
     </div>
 
     <div class="card hidden" id="ordTq" data-sub="ordering">
-      <h3>QR code for each table</h3>
+      <div class="ord-head"><h3>QR code for each table</h3><a class="btn" id="tqAll" href="#">Download all</a></div>
       <p class="small muted">A guest who scans their table’s QR code gets that table number filled in automatically. Print them and stick one on each table.</p>
       <div class="tq" id="tqGrid"></div>
     </div>
@@ -378,10 +378,16 @@ async function loadOrdering() {
   $('#rzpHook').value = st.webhook_url; $('#rzpForm').elements.razorpay_key_id.value = st.razorpay_key_id || '';
   $('#rzpState').innerHTML = st.can_pay_online ? '<span class="pill ok">Online payment is on for your guests</span>' : '<span class="pill warn">Not set up: guests pay at the counter</span>';
 }
-function renderTables(st) {
-  const n = st.order_type === 'counter' ? 0 : st.table_count || 0; $('#ordTq').classList.toggle('hidden', !n); $('#ordTableBox').classList.toggle('hidden', st.order_type === 'counter');
+function renderTables() { ordView(); }
+// the table box shows only for table based ordering; the QR codes appear and update as the number is typed
+function ordView() {
+  const table = $('#ordType').value === 'table', n = table ? Math.min(300, Math.max(0, Math.floor(Number($('#ordTables').value)) || 0)) : 0;
+  $('#ordTableBox').classList.toggle('hidden', !table); $('#ordTq').classList.toggle('hidden', !n);
+  if (!n) { $('#tqGrid').innerHTML = ''; return; }
+  $('#tqAll').href = `/api/v1/ordering/table-qr.zip?count=${n}`;
   $('#tqGrid').innerHTML = Array.from({ length: n }, (_, k) => `<a class="tq-i" href="/api/v1/ordering/table-qr.png?table=${k + 1}&download=1" title="Download the QR code for table ${k + 1}"><img loading="lazy" alt="Table ${k + 1} QR code" src="/api/v1/ordering/table-qr.png?table=${k + 1}&size=240"><span>Table ${k + 1}</span></a>`).join('');
 }
+let tqTimer = 0; $('#ordTables').addEventListener('input', () => { clearTimeout(tqTimer); tqTimer = setTimeout(ordView, 350); });
 function renderStaff(list) {
   $('#staffList').innerHTML = list.length ? `<div class="table-wrap"><table><thead><tr><th>Name</th><th>Role</th><th>Login (mobile)</th><th></th></tr></thead><tbody>${list.map((u) => `<tr class="${u.disabled ? 'off' : ''}"><td><b>${esc(u.name)}</b> ${u.disabled ? '<span class="pill warn">Switched off</span>' : ''}</td><td>${esc(ROLE_TXT[u.role] || u.role)}</td><td>${esc(u.mobile || '')}</td>
     <td class="actions" style="justify-content:flex-end"><button class="sm ghost" data-st="reset" data-id="${u.id}">New password</button><button class="sm ghost" data-st="toggle" data-id="${u.id}" data-off="${u.disabled ? 1 : 0}">${u.disabled ? 'Switch on' : 'Switch off'}</button><button class="sm danger" data-st="del" data-id="${u.id}">Remove</button></td></tr>`).join('')}</tbody></table></div>`
@@ -393,7 +399,7 @@ function ordLock() {
   const l = document.querySelector('[data-sub="ordering"] a.btn[href="/staff"]'); l.classList.toggle('disabled', !on); l.setAttribute('aria-disabled', String(!on)); l.tabIndex = on ? 0 : -1;
 }
 $('#ordOn').addEventListener('change', ordLock);
-$('#ordType').addEventListener('change', () => $('#ordTableBox').classList.toggle('hidden', $('#ordType').value === 'counter'));
+$('#ordType').addEventListener('change', ordView);
 $('#ordSubs').addEventListener('click', (e) => {
   const b = e.target.closest('[data-sub]'); if (!b) return;
   $('#ordSubs').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
@@ -457,17 +463,19 @@ function blRenderItems() {
   // typing searches the whole menu, whichever tab is open
   const rows = blItems().filter((i) => (q ? i.name.toLowerCase().includes(q) : blCat === 'all' || String(i.category_id) === String(blCat)));
   $('#blItems').innerHTML = rows.length ? rows.map((i) => { const n = bl.cart.get(i.id) || 0;
-    return `<div class="bl-item ${n ? 'in' : ''}"><div class="bl-nm"><b>${esc(i.name)}</b><small>${rupees(i.price)}</small></div>${n ? `<div class="m-step"><button type="button" data-bq="-1" data-id="${i.id}" aria-label="One less">−</button><b>${n}</b><button type="button" data-bq="1" data-id="${i.id}" aria-label="One more">+</button></div>` : `<button type="button" class="ghost sm" data-bq="1" data-id="${i.id}">+ Add</button>`}</div>`; }).join('')
+    return `<button type="button" class="bl-item ${n ? 'in' : ''}" data-pick="${i.id}" aria-pressed="${n ? 'true' : 'false'}"><span class="bl-img">${i.image ? `<img src="${esc(i.image)}" alt="" loading="lazy">` : esc(i.name.trim().charAt(0).toUpperCase())}${n ? '<i class="bl-tick">✓</i>' : ''}</span><span class="bl-nm"><b>${esc(i.name)}</b><small>${rupees(i.price)}</small></span></button>`; }).join('')
     : '<p class="empty">No dishes found.</p>';
 }
 $('#blCats').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; blCat = b.dataset.cat; $('#blSearch').value = ''; blRenderItems(); });
 function blRenderBill() {
   const lines = [...bl.cart].map(([id, n]) => ({ i: items.find((x) => x.id === id), n })).filter((l) => l.i);
-  $('#blLines').innerHTML = lines.length ? lines.map((l) => `<div><span>${l.n} × ${esc(l.i.name)}</span><b>${rupees(l.n * l.i.price)}</b></div>`).join('') : '<p class="small muted">Tap “+ Add” on a dish to start the bill.</p>';
+  $('#blLines').innerHTML = lines.length ? lines.map((l) => `<div class="bl-line"><span class="bl-ln"><b>${esc(l.i.name)}</b><small>${rupees(l.i.price)} each</small></span><div class="m-step"><button type="button" data-bq="-1" data-id="${l.i.id}" aria-label="One less">−</button><b>${l.n}</b><button type="button" data-bq="1" data-id="${l.i.id}" aria-label="One more">+</button></div><b class="bl-amt">${rupees(l.n * l.i.price)}</b></div>`).join('') : '<p class="small muted">Pick dishes on the left to start the bill.</p>';
   $('#blTotal').textContent = rupees(blTotal());
 }
 function blSet(id, n) { n = Math.max(0, Math.min(50, n)); if (n) bl.cart.set(id, n); else bl.cart.delete(id); bl.key = null; blRenderItems(); blRenderBill(); }
-$('#blItems').addEventListener('click', (e) => { const b = e.target.closest('[data-bq]'); if (b) { const id = Number(b.dataset.id); blSet(id, (bl.cart.get(id) || 0) + Number(b.dataset.bq)); } });
+// the product grid only selects (tap again to unselect); quantities are changed in the bill
+$('#blItems').addEventListener('click', (e) => { const b = e.target.closest('[data-pick]'); if (b) { const id = Number(b.dataset.pick); blSet(id, bl.cart.has(id) ? 0 : 1); } });
+$('#blLines').addEventListener('click', (e) => { const b = e.target.closest('[data-bq]'); if (b) { const id = Number(b.dataset.id); blSet(id, (bl.cart.get(id) || 0) + Number(b.dataset.bq)); } });
 $('#blSearch').addEventListener('input', blRenderItems);
 $('#blMethods').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (!b) return; bl.method = b.dataset.m; $('#blMethods').querySelectorAll('[data-m]').forEach((x) => x.classList.toggle('ghost', x !== b)); });
 function blClear() { bl.cart.clear(); bl.key = null; $('#blName').value = ''; $('#blMobile').value = ''; $('#blErr').textContent = ''; blRenderItems(); blRenderBill(); }

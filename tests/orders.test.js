@@ -456,3 +456,16 @@ test('track by mobile number: status only, no secrets, only this restaurant and 
   const other = await call('GET', `/api/v1/public/menu/${S.b.slug}/orders/lookup?mobile=${mob}`);
   assert.ok(other.status !== 200 || other.body.orders.length === 0, 'another restaurant never sees these orders');
 });
+
+test('table QR downloads are named after the restaurant, and one zip holds every table', async () => {
+  const o = S.a.owner;
+  const one = await fetch(`${base}/api/v1/ordering/table-qr.png?table=3&download=1`, { headers: { authorization: `Bearer ${o}` } });
+  const disp = one.headers.get('content-disposition');
+  assert.match(disp, /attachment; filename="[A-Za-z0-9-]+-Table-3\.png"/);
+  const z = await fetch(`${base}/api/v1/ordering/table-qr.zip?count=3`, { headers: { authorization: `Bearer ${o}` } });
+  assert.equal(z.status, 200); assert.match(z.headers.get('content-disposition'), /Table-QR-Codes\.zip/);
+  const buf = Buffer.from(await z.arrayBuffer());
+  assert.equal(buf.readUInt32LE(0), 0x04034b50); assert.equal(buf.readUInt16LE(buf.length - 22 + 10), 3, 'three files in the archive');
+  for (const t of [1, 2, 3]) assert.ok(buf.includes(Buffer.from(`-Table-${t}.png`)));
+  assert.equal((await call('GET', '/api/v1/ordering/table-qr.zip?count=0', { token: o })).status, 400);
+});

@@ -94,12 +94,24 @@ module.exports = function ordersRoutes(auth) {
     res.json({ ...(await orders.listBills(rid(req), req.query.from, req.query.to)), restaurant: { name: r.name, address: r.address || '', phone: r.contact_phone || '', city: r.city || '' } });
   });
   router.post('/billing/bills', OWNER, async (req, res) => res.status(201).json({ bill: orders.billOut(await orders.createBill(req.user, req.body)) }));
+  // "Spice Garden" -> "Spice-Garden": the restaurant's own name in every downloaded file
+  const fileBase = r => String(r.name || r.slug).normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '') || r.slug;
   router.get('/ordering/table-qr.png', OWNER, async (req, res) => {
     const r = await cols.restaurants.findOne({ _id: rid(req) });
     const table = svc.text(req.query.table, 20);
     const url = `${BASE_URL}/m/${r.slug}${table ? `?table=${encodeURIComponent(table)}` : ''}`;
-    res.type('png').set('Content-Disposition', req.query.download ? `attachment; filename="${r.slug}-table-${table || 'any'}.png"` : 'inline');
+    res.type('png').set('Content-Disposition', req.query.download ? `attachment; filename="${fileBase(r)}-Table-${table.replace(/[^\w-]+/g, '') || 'any'}.png"` : 'inline');
     res.send(await QRCode.toBuffer(url, { width: Math.min(Math.max(Number(req.query.size) || 800, 128), 2048), margin: 2, errorCorrectionLevel: 'M' }));
+  });
+  // every table's QR code in one zip: Spice-Garden-Table-1.png ... Spice-Garden-Table-12.png
+  router.get('/ordering/table-qr.zip', OWNER, async (req, res) => {
+    const r = await cols.restaurants.findOne({ _id: rid(req) });
+    const n = Math.floor(Number(req.query.count));
+    if (!Number.isFinite(n) || n < 1 || n > 300) throw new HttpError(400, 'Number of tables must be between 1 and 300');
+    const files = [];
+    for (let t = 1; t <= n; t++) files.push({ name: `${fileBase(r)}-Table-${t}.png`, data: await QRCode.toBuffer(`${BASE_URL}/m/${r.slug}?table=${t}`, { width: 800, margin: 2, errorCorrectionLevel: 'M' }) });
+    res.type('application/zip').set('Content-Disposition', `attachment; filename="${fileBase(r)}-Table-QR-Codes.zip"`);
+    res.send(require('../lib/zip').zip(files));
   });
   router.get('/team', OWNER, noStore, async (req, res) => res.json({ staff: await team.listStaff(rid(req)), roles: team.ROLES }));
   router.post('/team', OWNER, async (req, res) => res.status(201).json(await team.createStaff(rid(req), req.body)));
