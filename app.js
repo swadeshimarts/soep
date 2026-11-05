@@ -66,7 +66,7 @@ app.use((req, res) => (req.path.startsWith('/api/') ? res.status(404).json({ err
 
 app.use((err, req, res, next) => {
   let status = err.status || 500, message = err.message;
-  if (err instanceof multer.MulterError) { status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400; message = err.code === 'LIMIT_FILE_SIZE' ? 'Image too large (max 5MB)' : err.message; }
+  if (err instanceof multer.MulterError) { status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400; message = err.code === 'LIMIT_FILE_SIZE' ? (req.path.endsWith('/model') ? '3D model too large (max 60MB)' : 'Image too large (max 5MB)') : err.message; }
   else if (err.type === 'entity.parse.failed') { status = 400; message = 'Invalid JSON'; }
   else if (err.type === 'entity.too.large') { status = 413; message = 'That image is too large'; }
   else if (db.isDuplicate(err)) { status = 409; message = 'That value is already in use'; }

@@ -4,7 +4,8 @@ const express = require('express');
 const rateLimit = require('express-rate-limit');
 const QRCode = require('qrcode');
 const { BASE_URL, BASE_PATH, SESSION_SECRET } = require('../lib/config');
-const { upload, uploadModel } = require('../lib/uploads');
+const { upload, uploadModel, isGlb } = require('../lib/uploads');
+const { optimizeGlb } = require('../lib/glbopt');
 const model3d = require('../lib/model3d');
 const { sign, verify } = require('../lib/token');
 const svc = require('../lib/service');
@@ -131,6 +132,7 @@ function menuRoutes(r, restaurantOf) {
   // The 3D model (.glb) shown in the guest menu's "View in AR". Sent as multipart/form-data, field "model".
   r.post('/items/:ref/model', uploadModel.single('model'), async (req, res) => {
     if (!req.file) throw new HttpError(400, 'Please choose a .glb 3D model file');
+    if (isGlb(req.file.filename)) await optimizeGlb(req.file.filename); // lighter for phones; the real check follows in setItemModel
     res.json(svc.itemOut(await svc.setItemModel(restaurantOf(req), ref(req), req.file.filename)));
   });
   r.delete('/items/:ref/model', async (req, res) => res.json(svc.itemOut(await svc.setItemModel(restaurantOf(req), ref(req), null))));
