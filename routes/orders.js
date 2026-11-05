@@ -87,6 +87,11 @@ module.exports = function ordersRoutes(auth) {
   const OWNER = auth('owner');
   router.get('/ordering/settings', OWNER, noStore, async (req, res) => res.json(await team.getSettings(rid(req))));
   router.put('/ordering/settings', OWNER, async (req, res) => res.json(await team.updateSettings(rid(req), req.body)));
+  router.get('/billing/bills', OWNER, noStore, async (req, res) => {
+    const r = await cols.restaurants.findOne({ _id: rid(req) });
+    res.json({ ...(await orders.listBills(rid(req), req.query.from, req.query.to)), restaurant: { name: r.name, address: r.address || '', phone: r.contact_phone || '', city: r.city || '' } });
+  });
+  router.post('/billing/bills', OWNER, async (req, res) => res.status(201).json({ bill: orders.billOut(await orders.createBill(req.user, req.body)) }));
   router.get('/ordering/table-qr.png', OWNER, async (req, res) => {
     const r = await cols.restaurants.findOne({ _id: rid(req) });
     const table = svc.text(req.query.table, 20);

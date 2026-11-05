@@ -10,6 +10,7 @@
     <button data-tab="categories" data-ico="tag" data-sub="Group your dishes, for example Starters or Drinks"><span>Categories</span></button>
     <button data-tab="qr" data-ico="qr" data-title="QR code" data-sub="Guests scan this to open your menu on their phone"><span>QR code</span></button>
     <button data-tab="orders" data-ico="key" data-title="Orders &amp; staff" data-sub="Online ordering, your team's logins and payments"><span>Orders &amp; staff</span></button>
+    <button data-tab="billing" data-ico="receipt" data-title="Billing" data-sub="Make bills at the counter and see every bill you have paid"><span>Billing</span></button>
     <button data-tab="details" data-ico="store" data-title="Restaurant details" data-sub="Branding, business information and password"><span>Restaurant details</span></button>
   </nav>
   <div class="spacer"></div>
@@ -110,6 +111,44 @@
   </section>
 
   <!-- DETAILS -->
+  <!-- BILLING -->
+  <section data-panel="billing" class="hidden">
+    <div class="subtabs" id="blSubs" role="tablist"><button type="button" class="on" data-bl="new">Counter billing</button><button type="button" data-bl="history">Bills &amp; history</button></div>
+
+    <div data-blp="new">
+      <div class="bl-grid">
+        <div class="card">
+          <h3>Pick items</h3>
+          <input id="blSearch" type="search" placeholder="Search dishes…" autocomplete="off">
+          <div class="bl-items" id="blItems"></div>
+        </div>
+        <div class="card bl-bill">
+          <h3>Bill</h3>
+          <div id="blLines" class="bl-lines"></div>
+          <div class="o-sum"><span>Total</span><b id="blTotal">₹0</b></div>
+          <div class="row"><div><label for="blMobile">Mobile <span class="muted">(optional)</span></label><input id="blMobile" type="tel" inputmode="tel" maxlength="16"></div>
+          <div><label for="blName">Name <span class="muted">(optional)</span></label><input id="blName" maxlength="60"></div></div>
+          <label>Received by</label>
+          <div class="st-methods" id="blMethods"><button type="button" data-m="cash">CASH</button><button type="button" class="ghost" data-m="upi">UPI</button><button type="button" class="ghost" data-m="card">CARD</button></div>
+          <div class="err" id="blErr" role="alert"></div>
+          <div class="card-foot"><button type="button" class="ghost" id="blClear">Clear</button><button type="button" id="blGo">Create bill &amp; print</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div data-blp="history" class="hidden">
+      <div class="card">
+        <div class="bl-filter">
+          <div><label for="blFrom">From</label><input id="blFrom" type="date"></div>
+          <div><label for="blTo">To</label><input id="blTo" type="date"></div>
+          <div class="bl-quick"><button type="button" class="ghost sm" data-q="0">Today</button><button type="button" class="ghost sm" data-q="1">Yesterday</button><button type="button" class="ghost sm" data-q="7">Last 7 days</button></div>
+        </div>
+      </div>
+      <div class="stats plain" id="blStats"></div>
+      <div class="card"><div id="blList"></div></div>
+    </div>
+  </section>
+
   <section data-panel="details" class="hidden">
     <div class="subtabs">
       <button type="button" data-subtab="branding" class="on">Branding</button>
@@ -393,12 +432,77 @@ $('#rzpForm').addEventListener('submit', async (e) => {
   catch (er) { $('#rzpErr').textContent = er.message; }
 });
 
+/* ---------- billing ---------- */
+const bl = { cart: new Map(), method: 'cash', key: null, info: null };
+const blItems = () => items.filter((i) => i.available);
+const blTotal = () => [...bl.cart].reduce((t, [id, q]) => t + q * (items.find((i) => i.id === id)?.price || 0), 0);
+function blRenderItems() {
+  const q = $('#blSearch').value.trim().toLowerCase();
+  const rows = blItems().filter((i) => !q || i.name.toLowerCase().includes(q));
+  $('#blItems').innerHTML = rows.length ? rows.map((i) => { const n = bl.cart.get(i.id) || 0;
+    return `<div class="bl-item"><div><b>${esc(i.name)}</b><small>${rupees(i.price)}</small></div>${n ? `<div class="m-step"><button type="button" data-bq="-1" data-id="${i.id}" aria-label="One less">−</button><b>${n}</b><button type="button" data-bq="1" data-id="${i.id}" aria-label="One more">+</button></div>` : `<button type="button" class="ghost sm" data-bq="1" data-id="${i.id}">+ Add</button>`}</div>`; }).join('')
+    : '<p class="empty">No dishes found.</p>';
+}
+function blRenderBill() {
+  const lines = [...bl.cart].map(([id, n]) => ({ i: items.find((x) => x.id === id), n })).filter((l) => l.i);
+  $('#blLines').innerHTML = lines.length ? lines.map((l) => `<div><span>${l.n} × ${esc(l.i.name)}</span><b>${rupees(l.n * l.i.price)}</b></div>`).join('') : '<p class="small muted">Tap “+ Add” on a dish to start the bill.</p>';
+  $('#blTotal').textContent = rupees(blTotal());
+}
+function blSet(id, n) { n = Math.max(0, Math.min(50, n)); if (n) bl.cart.set(id, n); else bl.cart.delete(id); bl.key = null; blRenderItems(); blRenderBill(); }
+$('#blItems').addEventListener('click', (e) => { const b = e.target.closest('[data-bq]'); if (b) { const id = Number(b.dataset.id); blSet(id, (bl.cart.get(id) || 0) + Number(b.dataset.bq)); } });
+$('#blSearch').addEventListener('input', blRenderItems);
+$('#blMethods').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (!b) return; bl.method = b.dataset.m; $('#blMethods').querySelectorAll('[data-m]').forEach((x) => x.classList.toggle('ghost', x !== b)); });
+function blClear() { bl.cart.clear(); bl.key = null; $('#blName').value = ''; $('#blMobile').value = ''; $('#blErr').textContent = ''; blRenderItems(); blRenderBill(); }
+$('#blClear').addEventListener('click', blClear);
+$('#blGo').addEventListener('click', async (e) => {
+  const btn = e.currentTarget, err = $('#blErr'); err.textContent = '';
+  if (!bl.cart.size) { err.textContent = 'Add at least one dish.'; return; }
+  btn.disabled = true; bl.key ||= crypto.randomUUID?.() || String(Date.now()) + Math.random();
+  try {
+    const r = await api('/api/v1/billing/bills', 'POST', { method: bl.method, name: $('#blName').value, mobile: $('#blMobile').value, idem_key: bl.key, items: [...bl.cart].map(([item_id, qty]) => ({ item_id, qty })) });
+    toast(`Bill ${r.bill.number} created`); printBill(r.bill); blClear();
+  } catch (er) { err.textContent = er.message; } finally { btn.disabled = false; }
+});
+function printBill(b) {
+  const r = bl.info || { name: profile.name, address: profile.address, phone: profile.contact_phone, city: profile.city };
+  const when = new Date(b.paid_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+  const html = `<!doctype html><meta charset="utf-8"><title>Bill ${esc(b.number)}</title><style>body{font:13px/1.45 monospace;width:280px;margin:0 auto;padding:12px;color:#000}h1{font-size:16px;text-align:center;margin:0}p{margin:2px 0;text-align:center}hr{border:0;border-top:1px dashed #000;margin:8px 0}table{width:100%;border-collapse:collapse}td{padding:2px 0;vertical-align:top}td:last-child{text-align:right}.t td{font-weight:bold;font-size:15px}</style>
+    <h1>${esc(r.name)}</h1>${r.address ? `<p>${esc(r.address)}</p>` : ''}${r.phone ? `<p>${esc(r.phone)}</p>` : ''}<hr>
+    <p>Bill ${esc(b.number)} · ${esc(when)}</p>${b.customer?.name && b.customer.name !== 'Walk-in' ? `<p>${esc(b.customer.name)}${b.customer.mobile ? ' · ' + esc(b.customer.mobile) : ''}</p>` : ''}${b.table ? `<p>Table ${esc(b.table)}</p>` : ''}<hr>
+    <table>${b.items.map((i) => `<tr><td>${i.qty} × ${esc(i.name)}</td><td>${rupees(i.qty * i.price)}</td></tr>`).join('')}${b.tip ? `<tr><td>Tip</td><td>${rupees(b.tip)}</td></tr>` : ''}<tr class="t"><td>Total</td><td>${rupees(b.total)}</td></tr></table><hr>
+    <p>Paid by ${esc((b.method || 'online').toUpperCase())}</p><p>Thank you, visit again!</p>`;
+  const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+  f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
+  setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch {} setTimeout(() => f.remove(), 2000); }, 250);
+}
+const ymd = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+let blBills = [];
+async function blLoadHistory() {
+  const from = $('#blFrom').value, to = $('#blTo').value;
+  try {
+    const r = await api(`/api/v1/billing/bills?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`); bl.info = r.restaurant; blBills = r.bills;
+    const m = r.summary.by_method, split = ['cash', 'upi', 'card', 'online'].filter((k) => m[k]).map((k) => `${k.toUpperCase()} ${rupees(m[k])}`).join(' · ') || '—';
+    $('#blStats').innerHTML = [['Bills', r.summary.count, 'hl'], ['Sales', rupees(r.summary.total)], ['Tips', rupees(r.summary.tips)], ['By payment', `<small>${split}</small>`]].map(([l, v, c]) => `<div class="stat ${c || ''}"><span>${l}</span><b>${v}</b></div>`).join('');
+    $('#blList').innerHTML = r.bills.length ? `<div class="table-wrap"><table><thead><tr><th>Bill</th><th>Date</th><th>Customer</th><th>Items</th><th>Paid by</th><th>Total</th><th></th></tr></thead><tbody>${r.bills.map((b) => `<tr><td><b>${esc(b.number)}</b><br><span class="pill">${b.source === 'counter' ? 'Counter' : b.table ? 'Table ' + esc(b.table) : 'Order'}</span></td><td>${esc(new Date(b.paid_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }))}</td><td>${esc(b.customer?.name || '')}${b.customer?.mobile ? `<br><span class="muted small">${esc(b.customer.mobile)}</span>` : ''}</td><td class="small">${b.items.map((i) => `${i.qty}× ${esc(i.name)}`).join(', ')}</td><td>${esc((b.method || 'online').toUpperCase())}</td><td><b>${rupees(b.total)}</b></td><td><button class="sm ghost" data-bp="${b.id}">Print</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">No bills in these dates.</p>';
+  } catch (er) { toast(er.message); }
+}
+$('#blList').addEventListener('click', (e) => { const b = e.target.closest('[data-bp]'); if (b) printBill(blBills.find((x) => x.id === Number(b.dataset.bp))); });
+['#blFrom', '#blTo'].forEach((s) => $(s).addEventListener('change', blLoadHistory));
+document.querySelector('.bl-quick').addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (!b) return; const n = Number(b.dataset.q), d = new Date(); d.setDate(d.getDate() - (n === 7 ? 6 : n)); $('#blFrom').value = ymd(d); $('#blTo').value = ymd(n === 1 ? d : new Date()); blLoadHistory(); });
+$('#blSubs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-bl]'); if (!b) return;
+  $('#blSubs').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+  document.querySelectorAll('[data-blp]').forEach((p) => p.classList.toggle('hidden', p.dataset.blp !== b.dataset.bl));
+  if (b.dataset.bl === 'history') { if (!$('#blFrom').value) { $('#blFrom').value = $('#blTo').value = ymd(new Date()); } blLoadHistory(); } else blRenderItems();
+});
+function openBilling() { blRenderItems(); blRenderBill(); }
+
 let showTab;
 (async () => {
   await requireRole('owner');
   profile = await api('/api/v1/restaurant'); fillProfile(); renderQr();
   subTabs(); await loadAll();
-  showTab = tabs($('#tabs'), (n) => { if (n === 'qr') renderQr(); if (n === 'orders') loadOrdering().catch((er) => toast(er.message)); });
+  showTab = tabs($('#tabs'), (n) => { if (n === 'qr') renderQr(); if (n === 'orders') loadOrdering().catch((er) => toast(er.message)); if (n === 'billing') openBilling(); });
 })();
 </script>
 </body></html>

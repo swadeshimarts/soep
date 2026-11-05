@@ -508,3 +508,15 @@ main.main { max-width: none; }
 .switch input:checked + .track { background: var(--brand); } .switch input:checked + .track::after { transform: translateX(20px); }
 .switch input:focus-visible + .track { box-shadow: var(--ring); }
 .switch .state::before { content: 'Off'; color: var(--muted); } .switch input:checked ~ .state::before { content: 'On'; color: var(--brand); }
+
+/* billing */
+.bl-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
+.bl-bill { position: sticky; top: 16px; }
+.bl-items { display: grid; gap: 4px; margin-top: 12px; max-height: 62vh; overflow: auto; }
+.bl-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; } .bl-item:hover { background: var(--brand-50); }
+.bl-item small { display: block; color: var(--muted); }
+.bl-lines { display: grid; gap: 6px; margin: 10px 0; } .bl-lines > div { display: flex; justify-content: space-between; gap: 10px; }
+.bl-filter { display: flex; gap: 14px; flex-wrap: wrap; align-items: end; } .bl-filter > div { min-width: 150px; } .bl-quick { display: flex; gap: 8px; }
+.stats.plain .stat::after { display: none; } .stats.plain .stat small { font-size: 12px; font-weight: 600; line-height: 1.5; display: block; }
+@media (max-width: 860px) { .bl-grid { grid-template-columns: 1fr; } .bl-bill { position: static; } }
+.bl-bill .card-foot button { white-space: nowrap; }

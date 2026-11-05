@@ -423,3 +423,22 @@ test('non table based ordering (tea shop): no table needed, shown as pickup', as
   await call('PUT', '/api/v1/ordering/settings', { token: o, json: { order_type: 'table' } });
   assert.equal((await call('POST', `/api/v1/public/menu/${S.a.slug}/orders`, { json: { name: 'Tea', mobile: '9811100011', idem_key: 'counter-2', items: [{ item_id: S.a.cola.id, qty: 1 }] } })).status, 400);
 });
+
+test('billing: counter bills for walk-ins and the bill history', async () => {
+  const o = S.a.owner;
+  const bad = await call('POST', '/api/v1/billing/bills', { token: o, json: { method: 'gold', items: [{ item_id: S.a.cola.id, qty: 1 }] } });
+  assert.equal(bad.status, 400);
+  assert.equal((await call('POST', '/api/v1/billing/bills', { token: o, json: { method: 'cash', items: [] } })).status, 400);
+  const make = (extra = {}) => call('POST', '/api/v1/billing/bills', { token: o, json: { method: 'upi', items: [{ item_id: S.a.cola.id, qty: 3 }], ...extra } });
+  const b = await make({ idem_key: 'bill-1', name: 'Ravi', mobile: '9811100022' });
+  assert.equal(b.status, 201); assert.equal(b.body.bill.source, 'counter'); assert.match(b.body.bill.number, /^#\d+$/);
+  assert.equal(b.body.bill.total, 181.5); assert.equal(b.body.bill.method, 'upi');
+  assert.equal((await make({ idem_key: 'bill-1' })).body.bill.id, b.body.bill.id, 'a double tap does not make a second bill');
+  const h = await call('GET', '/api/v1/billing/bills', { token: o });
+  assert.equal(h.status, 200);
+  assert.ok(h.body.bills.some(x => x.id === b.body.bill.id));
+  assert.equal(h.body.summary.count, h.body.bills.length);
+  assert.ok(h.body.summary.by_method.upi >= 181.5);
+  assert.equal((await call('GET', '/api/v1/billing/bills?from=2020-02-01&to=2019-01-01', { token: o })).status, 400);
+  assert.equal((await call('GET', '/api/v1/billing/bills', { token: S.a.staff.kitchen })).status, 403);
+});
