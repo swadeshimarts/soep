@@ -151,6 +151,32 @@ function watch3d(base, items, reload) {
   const busy = items.filter((i) => i.model_status === 'processing'); if (!busy.length) return;
   w3dTimer = setTimeout(async () => { await Promise.all(busy.map((i) => rawApi(`${base}/items/${i.id}/model/job`).catch(() => {}))); reload(); }, 5000);
 }
+// "Select all" + "Delete selected" for a dish list. `visible()` returns the ids of the dishes now shown (after search / category filter);
+// call the returned sync() after every redraw of the list. Each dish card carries <input type="checkbox" data-pick="ID">.
+function bulkSelect(listEl, { base, visible, reload }) {
+  const picked = new Set(), bar = document.createElement('div'); bar.className = 'bulk hidden';
+  bar.innerHTML = '<label class="check"><input type="checkbox" data-all> <span data-alllbl>Select all</span></label><span class="muted" data-n></span><button type="button" class="sm danger hidden" data-bdel>Delete selected</button>';
+  listEl.insertAdjacentElement('beforebegin', bar);
+  const all = bar.querySelector('[data-all]'), n = bar.querySelector('[data-n]'), del = bar.querySelector('[data-bdel]');
+  const sync = () => {
+    const ids = visible().map(String); [...picked].forEach((id) => { if (!ids.includes(id)) picked.delete(id); });
+    listEl.querySelectorAll('[data-pick]').forEach((c) => { c.checked = picked.has(c.dataset.pick); c.closest('.item')?.classList.toggle('picked', c.checked); });
+    bar.classList.toggle('hidden', !ids.length);
+    all.checked = !!ids.length && picked.size === ids.length; all.indeterminate = picked.size > 0 && picked.size < ids.length;
+    bar.querySelector('[data-alllbl]').textContent = `Select all (${ids.length})`;
+    n.textContent = picked.size ? `${picked.size} selected` : ''; del.classList.toggle('hidden', !picked.size); del.textContent = `Delete selected (${picked.size})`;
+  };
+  listEl.addEventListener('change', (e) => { const c = e.target.closest('[data-pick]'); if (!c) return; c.checked ? picked.add(c.dataset.pick) : picked.delete(c.dataset.pick); sync(); });
+  all.addEventListener('change', () => { picked.clear(); if (all.checked) visible().forEach((id) => picked.add(String(id))); sync(); });
+  del.addEventListener('click', async () => {
+    const ids = [...picked].map(Number); if (!ids.length) return;
+    if (!(await confirmDialog({ title: `Delete ${ids.length} item${ids.length > 1 ? 's' : ''}?`, message: 'They will be removed from the menu, with their photos and 3D models. This can\'t be undone.', confirmText: `Delete ${ids.length}`, danger: true }))) return;
+    del.disabled = true;
+    try { const r = await api(`${base}/items/bulk-delete`, 'POST', { ids }); picked.clear(); await reload(); toast(`${r.deleted} item${r.deleted === 1 ? '' : 's'} deleted`); }
+    catch (er) { toast(er.message); } finally { del.disabled = false; }
+  });
+  return sync;
+}
 // "Generate 3D model" button + live percentage inside the dish editor. `box` is the 3D section of the form; works for a saved dish with a photo.
 // The 3D service gives no exact percentage, so the bar is an estimate that reaches 100% when the .glb is downloaded and saved.
 function gen3d(box, base, item, onDone) {

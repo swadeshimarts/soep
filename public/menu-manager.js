@@ -15,6 +15,10 @@ window.MenuManager = (() => {
 
     const thumb = (img, name) => img ? `<img src="${esc(img)}" alt="" loading="lazy">` : esc((name || '?').trim().charAt(0).toUpperCase());
 
+    const visibleRows = () => {
+      const term = q('[data-q]').value.trim().toLowerCase(), cat = q('[data-cat]').value;
+      return items.filter((i) => (!cat || String(i.category_id) === cat) && (!term || i.name.toLowerCase().includes(term) || i.description.toLowerCase().includes(term)));
+    };
     function paint() {
       const on = items.filter((i) => i.available).length;
       q('[data-stats]').innerHTML = [['Total items', items.length, 'hl big'], ['Available', on], ['Hidden', items.length - on], ['Categories', categories.length]]
@@ -24,15 +28,16 @@ window.MenuManager = (() => {
       q('[data-cat]').value = cur;
 
       const term = q('[data-q]').value.trim().toLowerCase(), cat = q('[data-cat]').value;
-      const rows = items.filter((i) => (!cat || String(i.category_id) === cat) && (!term || i.name.toLowerCase().includes(term) || i.description.toLowerCase().includes(term)));
+      const rows = visibleRows();
       q('[data-list]').innerHTML = rows.length ? rows.map((i) => `<div class="item ${i.available ? '' : 'off'}" style="--tc:${esc(themeColor)}">
-        <div class="thumb">${thumb(i.image, i.name)}</div>
+        <label class="pick" title="Select"><input type="checkbox" data-pick="${i.id}" aria-label="Select ${esc(i.name)}"></label><div class="thumb">${thumb(i.image, i.name)}</div>
         <div class="item-body"><div class="nm">${esc(i.name)}</div><div><span class="pill">${esc(i.category)}</span> ${i.available ? '' : '<span class="pill warn">Hidden</span>'} ${i.model_status === 'processing' ? '<span class="pill">3D being made…</span>' : i.model ? '<span class="pill ok">3D ready</span>' : i.model_status === 'failed' ? `<span class="pill warn" title="${esc(i.model_error || '')}">3D failed</span>` : ''}</div>
           <div class="ds">${esc(i.description)}</div><div class="price">${rupees(i.price)}</div>
           <div class="item-foot"><button class="sm ghost" data-act="edit" data-id="${i.id}">Edit</button><button class="sm ghost" data-act="toggle" data-id="${i.id}">${i.available ? 'Hide' : 'Show'}</button><button class="sm danger" data-act="del" data-id="${i.id}">Delete</button></div></div></div>`).join('')
         : `<div class="card empty" style="grid-column:1/-1">${items.length ? 'No items match your search.' : 'No items yet. Click “Add item” to create the first dish.'}</div>`;
-      watch3d(base, items, reload);
+      syncPick(); watch3d(base, items, reload);
     }
+    const syncPick = bulkSelect(q('[data-list]'), { base, visible: () => visibleRows().map((i) => i.id), reload });
     async function reload() {
       q('[data-list]').classList.add('is-busy');
       try {

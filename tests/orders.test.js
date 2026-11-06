@@ -577,3 +577,17 @@ test('3D from a photo via Hyper3D Rodin: button starts it, progress is reported,
   assert.equal((await fetch(base + done.model)).status, 200);
   delete process.env.RODIN_API_KEY; model3d.setFetch((...a) => fetch(...a));
 });
+
+test('bulk delete: several dishes are removed in one call; bad input is refused; other restaurants are untouched', async () => {
+  const o = S.a.owner;
+  const mk = async n => (await call('POST', '/api/v1/items', { token: o, json: { name: `Bulk ${n} ${Math.random()}`, price: 10, category_id: S.a.pizza.category_id } })).body.id;
+  const [a, b, c] = [await mk(1), await mk(2), await mk(3)];
+  assert.equal((await call('POST', '/api/v1/items/bulk-delete', { token: o, json: { ids: [] } })).status, 400);
+  const r = await call('POST', '/api/v1/items/bulk-delete', { token: o, json: { ids: [a, b, 999999] } });
+  assert.equal(r.status, 200); assert.equal(r.body.deleted, 2);
+  const left = (await call('GET', '/api/v1/items', { token: o })).body.items.map(i => i.id);
+  assert.ok(!left.includes(a) && !left.includes(b) && left.includes(c));
+  const foreign = await call('POST', '/api/v1/items/bulk-delete', { token: o, json: { ids: [S.b.pizza.id] } });
+  assert.equal(foreign.body.deleted, 0, 'a restaurant cannot delete another restaurant\'s dish');
+  assert.ok((await call('GET', '/api/v1/items', { token: o })).body.items.some(i => i.id === c));
+});
