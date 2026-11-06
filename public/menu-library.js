@@ -54,7 +54,7 @@ window.MenuLibrary = (() => {
         <div class="lib-thumb">${d.image ? `<img src="${esc(d.image)}" alt="" loading="lazy">` : letter(d.name)}</div>
         <div class="lib-main"><b>${esc(d.name)}</b><div class="muted small">${esc(d.restaurant)} · ${esc(d.category)}</div>${d.description ? `<div class="muted small ds">${esc(d.description)}</div>` : ''}</div>
         <div class="lib-price">${rupees(d.price)}</div></label>`).join('')
-        : `<p class="empty">${catalog.length ? 'No dishes match your search.' : 'No other restaurant has a published menu yet.'}</p>`;
+        : `<p class="empty">${catalog.length ? 'No new dishes match. Dishes already on your menu are not shown.' : 'Nothing new to add. Dishes already on your menu are not shown.'}</p>`;
       q('[data-more]').classList.toggle('hidden', rows.length >= total); allState();
     }
     async function loadDishes(append = false) {
@@ -74,7 +74,7 @@ window.MenuLibrary = (() => {
         <input type="checkbox" data-cid="${c.category_id}" ${categories.has(c.category_id) ? 'checked' : ''}>
         <div class="lib-main"><b>${esc(c.name)}</b><div class="muted small">from ${esc(c.restaurant)}</div></div>
         <div class="muted small">${plural(c.items, 'dish', 'dishes')}</div></label>`).join('')
-        : '<p class="empty">No other restaurant has a published menu yet.</p>';
+        : '<p class="empty">Nothing new to add. Categories whose dishes are all on your menu are not shown.</p>';
     }
 
     // ---- select all ----

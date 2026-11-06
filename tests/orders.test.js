@@ -495,6 +495,13 @@ test('starter menu library: seeded once, hidden from customers, offered in Add m
   const cat = cats.body.categories.find(c => c.name === 'Tea & Coffee');
   const imp = await call('POST', '/api/v1/library/import', { token: S.a.owner, json: { items: [dish.id], categories: [{ category_id: cat.category_id, with_items: true }] } });
   assert.equal(imp.status, 200); assert.ok(imp.body.added_items > 10);
+  // what is already on the menu is no longer offered
+  const after = await call('GET', '/api/v1/library/items?category=Pizza&q=margherita', { token: S.a.owner });
+  assert.ok(!after.body.items.some(i => i.name === 'Margherita Pizza'), 'an added dish is not offered again');
+  assert.equal(after.body.total, after.body.items.length);
+  assert.ok(!(await call('GET', '/api/v1/library/categories', { token: S.a.owner })).body.categories.some(c => c.name === 'Tea & Coffee' && c.restaurant === 'Food Lens Menu Library'), 'a category with everything added is not offered');
+  const again = await call('POST', '/api/v1/library/import', { token: S.a.owner, json: { items: [dish.id], categories: [] } });
+  assert.equal(again.body.added_items, 0, 'importing it again still adds nothing');
 });
 
 test('AR: a dish can carry a .glb model; only real glb files are accepted; it reaches the guest menu', async () => {
