@@ -649,3 +649,14 @@ button.bl-item .bl-nm { padding: 10px 12px 12px; }
 .sd-acrylic { background: linear-gradient(160deg, #e9f2ff, #ffffff 60%, #dbe8ff); color: #14213d; border: 3px solid #cfe0ff; box-shadow: inset 0 0 0 4px rgba(255,255,255,.7); } .sd-acrylic .sd-qr { border: 1px solid #cfe0ff; }
 .sd-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; } .sd-row .sd-qty { margin-top: 4px; } .sd-total { text-align: right; } .sd-total b { display: block; font-size: 1.6rem; }
 .sd-req { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+
+/* standee popup: designs on the left, quantity and address on the right, so nothing needs scrolling */
+.sd-wrap { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.sd-left .sd-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.sd-opt { padding: 6px; gap: 4px; } .sd-name { flex-direction: column; gap: 0; font-size: 12px; } .sd-name span { color: var(--muted); }
+.sd-desc { margin: 0 0 6px; min-height: 2.6em; }
+.sd-right .row { gap: 8px; } .sd-right label { margin: 10px 0 4px; } .sd-right input { padding: 9px 12px; } .sd-right .card-foot { margin-top: 12px; }
+.sd-reqs { max-height: 92px; overflow: auto; } .sd-req { padding: 5px 0; font-size: 13px; }
+@media (max-width: 780px) { .sd-wrap { grid-template-columns: 1fr; } .sd-left .sd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sd-left .sd-card { padding: 7px 5px; } .sd-left .sd-top { font-size: 8px; gap: 2px; } .sd-left .sd-top b { font-size: 9.5px; } .sd-left .sd-logo { width: 22px; height: 22px; border-radius: 6px; }
+.sd-left .sd-scan { font-size: 8.5px; } .sd-left .sd-scan span { font-size: 6.5px; } .sd-left .sd-qr { width: 70%; padding: 3px; border-radius: 6px; } .sd-left .sd-foot { font-size: 6px; }

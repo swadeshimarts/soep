@@ -20,22 +20,28 @@ window.Standee = (() => {
     catch (er) { toast(er.message); return; }
     let design = designs[0].id, qty = 10;
     const m = openModal({ title: 'Request printed QR standees', sub: 'Choose a design. We print it with your QR code and send it to you once it is finished.', wide: true, html: `
-      <div class="sd-grid" data-designs>${designs.map((d) => `<label class="sd-opt"><input type="radio" name="sd" value="${d.id}" ${d.id === design ? 'checked' : ''}>${preview(d.id, profile)}<span class="sd-name"><b>${esc(d.name)}</b><b>${rupees(d.price)} each</b></span><span class="small muted">${esc(d.desc)}</span></label>`).join('')}</div>
-      <div class="sd-row"><div><label>How many?</label><div class="m-step sd-qty"><button type="button" data-qq="-1" aria-label="One less">−</button><b data-qty>${qty}</b><button type="button" data-qq="1" aria-label="One more">+</button></div></div><div class="sd-total"><span class="muted">Total</span><b data-total></b></div></div>
-      <form data-form autocomplete="on">
-        <label>Deliver to</label>
-        <div class="row"><div><input name="name" placeholder="Name" maxlength="60" required autocomplete="name"></div><div><input name="phone" type="tel" inputmode="tel" placeholder="Phone number" maxlength="16" required autocomplete="tel"></div></div>
-        <input name="line" placeholder="Address (street, area)" maxlength="200" required style="margin-top:8px" autocomplete="street-address">
-        <div class="row" style="margin-top:8px"><div><input name="city" placeholder="City" maxlength="60" required autocomplete="address-level2"></div><div><input name="pincode" inputmode="numeric" placeholder="Pincode" maxlength="8" required autocomplete="postal-code"></div></div>
-        <div class="err" data-err role="alert"></div>
-        ${online ? '' : '<div class="note">Online payment for standees is not switched on yet. Please contact Food Lens.</div>'}
-        <div class="card-foot"><button type="button" class="ghost" data-close>Close</button><button data-pay ${online ? '' : 'disabled'}>Pay</button></div>
-      </form>
-      <div data-mine></div>` });
+      <div class="sd-wrap">
+        <div class="sd-left">
+          <div class="sd-grid" data-designs>${designs.map((d) => `<label class="sd-opt"><input type="radio" name="sd" value="${d.id}" ${d.id === design ? 'checked' : ''}>${preview(d.id, profile)}<span class="sd-name"><b>${esc(d.name)}</b><span>${rupees(d.price)} each</span></span></label>`).join('')}</div>
+          <p class="small muted sd-desc" data-desc></p>
+          <div data-mine></div>
+        </div>
+        <form class="sd-right" data-form autocomplete="on">
+          <div class="sd-row"><div><label style="margin-top:0">How many?</label><div class="m-step sd-qty"><button type="button" data-qq="-1" aria-label="One less">−</button><b data-qty>${qty}</b><button type="button" data-qq="1" aria-label="One more">+</button></div></div><div class="sd-total"><span class="muted">Total</span><b data-total></b></div></div>
+          <label>Deliver to</label>
+          <div class="row"><div><input name="name" placeholder="Name" maxlength="60" required autocomplete="name"></div><div><input name="phone" type="tel" inputmode="tel" placeholder="Phone number" maxlength="16" required autocomplete="tel"></div></div>
+          <input name="line" placeholder="Address (street, area)" maxlength="200" required style="margin-top:8px" autocomplete="street-address">
+          <div class="row" style="margin-top:8px"><div><input name="city" placeholder="City" maxlength="60" required autocomplete="address-level2"></div><div><input name="pincode" inputmode="numeric" placeholder="Pincode" maxlength="8" required autocomplete="postal-code"></div></div>
+          <div class="err" data-err role="alert"></div>
+          ${online ? '' : '<div class="note">Online payment for standees is not switched on yet. Please contact Food Lens.</div>'}
+          <div class="card-foot"><button type="button" class="ghost" data-close>Close</button><button data-pay ${online ? '' : 'disabled'}>Pay</button></div>
+        </form>
+      </div>` });
+    m.querySelector('.modal-box').style.maxWidth = '1000px';
     const q = (s) => m.querySelector(s);
     const price = () => designs.find((d) => d.id === design).price;
-    const draw = () => { q('[data-qty]').textContent = qty; q('[data-total]').textContent = rupees(price() * qty); q('[data-pay]').textContent = `Pay ${rupees(price() * qty)}`; };
-    const mine = () => { q('[data-mine]').innerHTML = orders.length ? `<h4 style="margin:18px 0 6px">Your standee requests</h4>${orders.map((o) => { const [t, c] = STATUS[o.status] || [o.status, '']; return `<div class="sd-req"><span><b>${esc(o.design_name)}</b> × ${o.qty} · ${rupees(o.amount)}<br><small class="muted">${esc(o.created_at.slice(0, 10))}</small></span><span class="pill ${c}">${esc(t)}</span></div>`; }).join('')}` : ''; };
+    const draw = () => { q('[data-desc]').textContent = designs.find((d) => d.id === design).desc; q('[data-qty]').textContent = qty; q('[data-total]').textContent = rupees(price() * qty); q('[data-pay]').textContent = `Pay ${rupees(price() * qty)}`; };
+    const mine = () => { q('[data-mine]').innerHTML = orders.length ? `<h4 style="margin:8px 0 4px">Your standee requests</h4><div class="sd-reqs">${orders.map((o) => { const [t, c] = STATUS[o.status] || [o.status, '']; return `<div class="sd-req"><span><b>${esc(o.design_name)}</b> × ${o.qty} · ${rupees(o.amount)}<br><small class="muted">${esc(o.created_at.slice(0, 10))}</small></span><span class="pill ${c}">${esc(t)}</span></div>`; }).join('')}</div>` : ''; };
     draw(); mine();
     q('[data-designs]').addEventListener('change', (e) => { design = e.target.value; m.querySelectorAll('.sd-opt').forEach((l) => l.classList.toggle('on', l.querySelector('input').checked)); draw(); });
     m.querySelectorAll('.sd-opt').forEach((l) => l.classList.toggle('on', l.querySelector('input').checked));
