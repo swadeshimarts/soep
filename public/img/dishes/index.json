@@ -1,99 +1,63 @@
 {
  "Lemon Tea": {
-  "file": "lemon-tea.jpg",
-  "pexels_id": 10420364,
-  "by": "KaiMartin",
-  "url": "https://commons.wikimedia.org/wiki/File:Lemon_Balm_Tea.jpg",
-  "license": "CC BY-SA 3.0",
-  "alt": "Lemon Balm Tea.jpg"
+  "file": "lemon-tea-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Lemon Tea"
  },
  "Green Tea": {
-  "file": "green-tea.jpg",
-  "pexels_id": 8299037,
-  "by": "Wathriotu",
-  "url": "https://commons.wikimedia.org/wiki/File:Dilmah_Green_Tea_Jasmine_Petals_MJF_Group_1.JPG",
-  "license": "CC BY-SA 3.0",
-  "alt": "Dilmah Green Tea Jasmine Petals MJF Group 1.JPG"
+  "file": "green-tea-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Green Tea"
  },
  "Irani Chai": {
-  "file": "irani-chai.jpg",
-  "pexels_id": 40960376,
-  "by": "manojkumar chidambaram",
-  "url": "https://commons.wikimedia.org/wiki/File:Irani_chai_and_osmania_biscuits.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Irani chai and osmania biscuits.jpg"
+  "file": "irani-chai-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Irani Chai"
  },
  "Filter Coffee": {
-  "file": "filter-coffee.jpg",
-  "pexels_id": 3701163,
-  "by": "Alpha from Melbourne, Australia",
-  "url": "https://commons.wikimedia.org/wiki/File:Masala_Tea_and_South_Indian_Filter_Coffee.jpg",
-  "license": "CC BY-SA 2.0",
-  "alt": "Masala Tea and South Indian Filter Coffee.jpg"
+  "file": "filter-coffee-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Filter Coffee"
  },
  "Hot Coffee": {
-  "file": "hot-coffee.jpg",
-  "pexels_id": 40895994,
-  "by": "Shreya13jain",
-  "url": "https://commons.wikimedia.org/wiki/File:Hot_coffee_with_biscuits.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Hot coffee with biscuits.jpg"
+  "file": "hot-coffee-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Hot Coffee"
  },
  "Cappuccino": {
-  "file": "cappuccino.jpg",
-  "pexels_id": 3846456,
-  "by": "Brenda Annerl",
-  "url": "https://commons.wikimedia.org/wiki/File:Cappuccino_in_Sarajevo.jpg",
-  "license": "CC BY 2.0",
-  "alt": "Cappuccino in Sarajevo.jpg"
+  "file": "cappuccino-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Cappuccino"
  },
  "Cafe Latte": {
-  "file": "cafe-latte.jpg",
-  "pexels_id": 31632896,
-  "by": "Uri Tours",
-  "url": "https://commons.wikimedia.org/wiki/File:Cappucino_and_latte_served_at_Pyongyang_Hotel_Cafe_(10194364574).jpg",
-  "license": "CC BY-SA 2.0",
-  "alt": "Cappucino and latte served at Pyongyang Hotel Cafe (10194364574).jpg"
+  "file": "cafe-latte-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Cafe Latte"
  },
  "Espresso": {
-  "file": "espresso.jpg",
-  "pexels_id": 11187578,
-  "by": "Berthold Werner",
-  "url": "https://commons.wikimedia.org/wiki/File:Espresso_BW_1.jpg",
-  "license": "Public domain",
-  "alt": "Espresso BW 1.jpg"
+  "file": "espresso-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Espresso"
  },
  "Cold Coffee": {
-  "file": "cold-coffee.jpg",
-  "pexels_id": 40021715,
-  "by": "Thamizhpparithi Maari",
-  "url": "https://commons.wikimedia.org/wiki/File:A_cold_coffee_of_Salem.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "A cold coffee of Salem.jpg"
+  "file": "cold-coffee-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Cold Coffee"
  },
  "Hot Chocolate": {
-  "file": "hot-chocolate.jpg",
-  "pexels_id": 64366854,
-  "by": "JillWellington",
-  "url": "https://commons.wikimedia.org/wiki/File:Hot-chocolate-1906521_1920.jpg",
-  "license": "CC0",
-  "alt": "Hot-chocolate-1906521 1920.jpg"
+  "file": "hot-chocolate-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Hot Chocolate"
  },
  "Badam Milk": {
-  "file": "badam-milk.jpg",
-  "pexels_id": 40049503,
-  "by": "Thamizhpparithi Maari",
-  "url": "https://commons.wikimedia.org/wiki/File:A_cup_of_chilled_Badam_milk.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "A cup of chilled Badam milk.jpg"
+  "file": "badam-milk-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Badam Milk"
  },
  "Horlicks": {
-  "file": "horlicks.jpg",
-  "pexels_id": 85481093,
-  "by": "Gaurav Dhwaj Khadka",
-  "url": "https://commons.wikimedia.org/wiki/File:Horlicks.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Horlicks.jpg"
+  "file": "horlicks-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Horlicks"
  },
  "Orange Juice": {
   "file": "orange-juice.jpg",
@@ -2251,33 +2215,24 @@
   "alt": "Edgar (Croissant).png"
  },
  "Masala Chai": {
-  "file": "masala-chai.jpg",
-  "pexels_id": 40894924,
-  "by": "Jinymystery",
-  "url": "https://commons.wikimedia.org/wiki/File:Masala_Idli_with_Chai.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Masala Idli with Chai.JPG"
+  "file": "masala-chai-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Masala Chai"
  },
  "Ginger Tea": {
-  "file": "ginger-tea.jpg",
-  "pexels_id": 22927387,
-  "by": "A Girl With Tea from USA",
-  "url": "https://commons.wikimedia.org/wiki/File:Zingiber_Ginger_Coconut_Rooibos_-_Teavana_tisane.jpg",
-  "license": "CC BY 2.0",
-  "alt": "Zingiber Ginger Coconut Rooibos - Teavana tisane.jpg"
+  "file": "ginger-tea-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Ginger Tea"
  },
  "Black Tea": {
-  "file": "black-tea.jpg",
-  "pexels_id": 27942430,
-  "by": "epSos.de",
-  "url": "https://commons.wikimedia.org/wiki/File:Black_Coffee_and_Tea_in_White_Cup_is_Hot.png",
-  "license": "CC BY 2.0",
-  "alt": "Black Coffee and Tea in White Cup is Hot.png"
+  "file": "black-tea-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Black Tea"
  },
  "Boost": {
   "file": "boost-ai.jpg",
   "source": "OpenAI ImageGen",
-  "alt": "AI-generated editorial food photo for Boost"
+  "alt": "AI-generated editorial beverage photo for Boost"
  },
  "Fresh Lime Juice": {
   "file": "fresh-lime-juice.jpg",
@@ -2635,5 +2590,10 @@
   "file": "paneer-puff-ai.jpg",
   "source": "OpenAI ImageGen",
   "alt": "AI-generated editorial food photo for Paneer Puff"
+ },
+ "Elaichi Tea": {
+  "file": "elaichi-tea-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Elaichi Tea"
  }
 }

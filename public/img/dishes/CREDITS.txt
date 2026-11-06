@@ -361,3 +361,19 @@ Plain Curd: AI-generated editorial food photo, no external attribution required
 Pickle: AI-generated editorial food photo, no external attribution required
 Doughnut: AI-generated editorial food photo, no external attribution required
 Paneer Puff: AI-generated editorial food photo, no external attribution required
+Badam Milk: AI-generated editorial food photo, no external attribution required
+Black Tea: AI-generated editorial food photo, no external attribution required
+Cappuccino: AI-generated editorial food photo, no external attribution required
+Cafe Latte: AI-generated editorial food photo, no external attribution required
+Cold Coffee: AI-generated editorial food photo, no external attribution required
+Elaichi Tea: AI-generated editorial food photo, no external attribution required
+Filter Coffee: AI-generated editorial food photo, no external attribution required
+Espresso: AI-generated editorial food photo, no external attribution required
+Ginger Tea: AI-generated editorial food photo, no external attribution required
+Green Tea: AI-generated editorial food photo, no external attribution required
+Hot Coffee: AI-generated editorial food photo, no external attribution required
+Hot Chocolate: AI-generated editorial food photo, no external attribution required
+Horlicks: AI-generated editorial food photo, no external attribution required
+Irani Chai: AI-generated editorial food photo, no external attribution required
+Masala Chai: AI-generated editorial food photo, no external attribution required
+Lemon Tea: AI-generated editorial food photo, no external attribution required
