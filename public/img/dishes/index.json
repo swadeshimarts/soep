@@ -1496,12 +1496,9 @@
   "alt": "Aloo Tikki Chaat.JPG"
  },
  "Pav Bhaji": {
-  "file": "pav-bhaji.jpg",
-  "pexels_id": 16009970,
-  "by": "Harsh Agrawal from New Delhi, India",
-  "url": "https://commons.wikimedia.org/wiki/File:A_Pav_Bhaji_stand_at_Chandni_Chowk,_Delhi.jpg",
-  "license": "CC BY 2.0",
-  "alt": "A Pav Bhaji stand at Chandni Chowk, Delhi.jpg"
+  "file": "pav-bhaji-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Pav Bhaji"
  },
  "Vada Pav": {
   "file": "vada-pav.jpg",
@@ -1512,12 +1509,9 @@
   "alt": "Vada Pavs.jpg"
  },
  "Dabeli": {
-  "file": "dabeli.jpg",
-  "pexels_id": 15895211,
-  "by": "No machine-readable author provided. Vmg.nkt assumed (based on copyright claims).",
-  "url": "https://commons.wikimedia.org/wiki/File:Jayoti_Dabeli_Wala_Nakhatrana.jpg",
-  "license": "CC BY-SA 3.0",
-  "alt": "Jayoti Dabeli Wala Nakhatrana.jpg"
+  "file": "dabeli-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Dabeli"
  },
  "Masala Pav": {
   "file": "masala-pav.jpg",
@@ -1576,12 +1570,9 @@
   "alt": "Sundal having mango.JPG"
  },
  "Murukku": {
-  "file": "murukku.jpg",
-  "pexels_id": 6886350,
-  "by": "sarav",
-  "url": "https://commons.wikimedia.org/wiki/File:Murukku.jpg",
-  "license": "Public domain",
-  "alt": "Murukku.jpg"
+  "file": "murukku-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Murukku"
  },
  "Banana Chips": {
   "file": "banana-chips.jpg",
@@ -1768,12 +1759,9 @@
   "alt": "Kadai chicken.jpg"
  },
  "Chicken Curry": {
-  "file": "chicken-curry.jpg",
-  "pexels_id": 40558058,
-  "by": "AthulKumar",
-  "url": "https://commons.wikimedia.org/wiki/File:Chicken_Curry_and_Fry.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Chicken Curry and Fry.jpg"
+  "file": "chicken-curry-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chicken Curry"
  },
  "Chicken Chettinad": {
   "file": "chicken-chettinad.jpg",
@@ -1912,12 +1900,9 @@
   "alt": "Amritsari Aloo Kulcha.jpg"
  },
  "Parotta": {
-  "file": "parotta.jpg",
-  "pexels_id": 17626117,
-  "by": "BalaramanL",
-  "url": "https://commons.wikimedia.org/wiki/File:%E0%AE%AA%E0%AF%81%E0%AE%B0%E0%AF%8B%E0%AE%9F%E0%AF%8D%E0%AE%9F%E0%AE%BE%E0%AE%95%E0%AF%8D%E0%AE%95%E0%AE%9F%E0%AF%88(Parotta).jpg",
-  "license": "CC BY-SA 3.0",
-  "alt": "புரோட்டாக்கடை(Parotta).jpg"
+  "file": "parotta-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Parotta"
  },
  "Poori (2 pcs)": {
   "file": "poori-2-pcs.jpg",
@@ -2032,12 +2017,9 @@
   "alt": "RollednRoastedPapads.jpg"
  },
  "Pickle": {
-  "file": "pickle.jpg",
-  "pexels_id": 39973866,
-  "by": "Bhaskaranaidu",
-  "url": "https://commons.wikimedia.org/wiki/File:Aavakaaya...Mango_pickle_and_its_container.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Aavakaaya...Mango pickle and its container.JPG"
+  "file": "pickle-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Pickle"
  },
  "Gulab Jamun (2 pcs)": {
   "file": "gulab-jamun-2-pcs.jpg",
@@ -2256,12 +2238,9 @@
   "alt": "Bread-food-healthy-breakfast (24244213301).jpg"
  },
  "Doughnut": {
-  "file": "doughnut.jpg",
-  "pexels_id": 61645130,
-  "by": "Evan-Amos",
-  "url": "https://commons.wikimedia.org/wiki/File:Dough-Doughnut-Blood-Orange.jpg",
-  "license": "Public domain",
-  "alt": "Dough-Doughnut-Blood-Orange.jpg"
+  "file": "doughnut-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Doughnut"
  },
  "Croissant": {
   "file": "croissant.jpg",
@@ -2526,5 +2505,135 @@
   "url": "https://commons.wikimedia.org/wiki/File:Mmm..._buttermilk_drop_biscuit_peanut_butter_sammich_(5209296415).jpg",
   "license": "CC BY 2.0",
   "alt": "Mmm... buttermilk drop biscuit peanut butter sammich (5209296415).jpg"
+ },
+ "Chapati Kurma": {
+  "file": "chapati-kurma-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chapati Kurma"
+ },
+ "Ghee Podi Idli": {
+  "file": "ghee-podi-idli-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Ghee Podi Idli"
+ },
+ "Gobi Paratha": {
+  "file": "gobi-paratha-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Gobi Paratha"
+ },
+ "Idiyappam with Kurma": {
+  "file": "idiyappam-with-kurma-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Idiyappam with Kurma"
+ },
+ "Parotta Salna": {
+  "file": "parotta-salna-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Parotta Salna"
+ },
+ "Paneer Paratha": {
+  "file": "paneer-paratha-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Paneer Paratha"
+ },
+ "Mixed Veg Uttapam": {
+  "file": "mixed-veg-uttapam-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Mixed Veg Uttapam"
+ },
+ "Plain Uttapam": {
+  "file": "plain-uttapam-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Plain Uttapam"
+ },
+ "Mushroom Manchurian": {
+  "file": "mushroom-manchurian-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Mushroom Manchurian"
+ },
+ "Lemon Coriander Soup": {
+  "file": "lemon-coriander-soup-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Lemon Coriander Soup"
+ },
+ "Bombay Masala Sandwich": {
+  "file": "bombay-masala-sandwich-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Bombay Masala Sandwich"
+ },
+ "Chicken Alfredo Pasta": {
+  "file": "chicken-alfredo-pasta-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chicken Alfredo Pasta"
+ },
+ "Chicken Hakka Noodles": {
+  "file": "chicken-hakka-noodles-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chicken Hakka Noodles"
+ },
+ "Chicken Schezwan Noodles": {
+  "file": "chicken-schezwan-noodles-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chicken Schezwan Noodles"
+ },
+ "Chilli Garlic Noodles": {
+  "file": "chilli-garlic-noodles-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chilli Garlic Noodles"
+ },
+ "Egg Hakka Noodles": {
+  "file": "egg-hakka-noodles-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Egg Hakka Noodles"
+ },
+ "Pink Sauce Pasta": {
+  "file": "pink-sauce-pasta-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Pink Sauce Pasta"
+ },
+ "Chicken Pan Fried Momos (6 pcs)": {
+  "file": "chicken-pan-fried-momos-6-pcs-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chicken Pan Fried Momos (6 pcs)"
+ },
+ "Chicken Kurkure Momos (6 pcs)": {
+  "file": "chicken-kurkure-momos-6-pcs-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chicken Kurkure Momos (6 pcs)"
+ },
+ "Peanut Masala": {
+  "file": "peanut-masala-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Peanut Masala"
+ },
+ "Jeera Aloo": {
+  "file": "jeera-aloo-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Jeera Aloo"
+ },
+ "Mutton Chukka": {
+  "file": "mutton-chukka-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Mutton Chukka"
+ },
+ "Phulka": {
+  "file": "phulka-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Phulka"
+ },
+ "Mixed Veg Raita": {
+  "file": "mixed-veg-raita-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Mixed Veg Raita"
+ },
+ "Plain Curd": {
+  "file": "plain-curd-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Plain Curd"
+ },
+ "Paneer Puff": {
+  "file": "paneer-puff-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Paneer Puff"
  }
 }
