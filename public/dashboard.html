@@ -6,11 +6,11 @@
 <aside class="side">
   <div class="brand"><div class="mark" data-ico="menu"></div><div><span id="brandName">Restaurant</span><small>Menu dashboard</small></div></div>
   <nav class="tabs" id="tabs">
+    <button data-tab="billing" data-ico="receipt" data-title="Billing" data-sub="Make bills at the counter and see every bill you have paid"><span>Billing</span></button>
     <button class="on" data-tab="items" data-ico="list" data-title="Menu items" data-sub="Add dishes with a photo, price and category"><span>Menu items</span></button>
     <button data-tab="categories" data-ico="tag" data-sub="Group your dishes, for example Starters or Drinks"><span>Categories</span></button>
     <button data-tab="qr" data-ico="qr" data-title="QR code" data-sub="Guests scan this to open your menu on their phone"><span>QR code</span></button>
     <button data-tab="orders" data-ico="key" data-title="Orders &amp; staff" data-sub="Online ordering, your team's logins and payments"><span>Orders &amp; staff</span></button>
-    <button data-tab="billing" data-ico="receipt" data-title="Billing" data-sub="Make bills at the counter and see every bill you have paid"><span>Billing</span></button>
     <button data-tab="details" data-ico="store" data-title="Restaurant details" data-sub="Branding, business information and password"><span>Restaurant details</span></button>
   </nav>
   <div class="spacer"></div>
@@ -354,6 +354,7 @@ $('#dlPoster').addEventListener('click', async () => {
 // ---------- details ----------
 function fillProfile() {
   $('#brandName').textContent = profile.name.length > 18 ? profile.name.slice(0, 17) + '…' : profile.name;
+  { const mark = document.querySelector('.brand .mark'); mark.classList.toggle('has-logo', !!profile.logo); if (profile.logo) mark.innerHTML = `<img src="${esc(profile.logo)}" alt="${esc(profile.name)} logo">`; else if (!mark.querySelector('svg')) mark.innerHTML = ico('menu'); } // the restaurant's own logo in the corner
   const f = $('#pf').elements; for (const k of ['name', 'owner', 'contact_phone', 'city', 'address', 'tagline', 'theme_color']) f[k].value = profile[k] || '';
   $('#mobileRO').value = profile.owner_mobile || ''; $('#emailRO').value = profile.owner_email || ''; logoData = null; logoRemoved = false; showLogo(profile.logo);
 }
