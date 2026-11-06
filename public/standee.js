@@ -1,0 +1,63 @@
+// "Request printed standee": pick a design, quantity and delivery address, pay online; Food Lens prints it and sends it once it is finished.
+// Needs app.js (api, esc, rupees, toast, openModal, closeModal).
+window.Standee = (() => {
+  const STATUS = { awaiting_payment: ['Awaiting payment', 'warn'], paid: ['Paid · waiting to be printed', ''], printing: ['Being printed', ''], delivered: ['Sent to you', 'ok'] };
+  const loadRzp = () => window.Razorpay ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = ok; s.onerror = () => no(new Error('Could not load the payment window. Check your internet and try again.')); document.head.appendChild(s); });
+
+  // what each design looks like, drawn with this restaurant's own name, logo, colour and QR code
+  function preview(id, profile) {
+    const mark = profile.logo ? `<img class="sd-logo" src="${esc(profile.logo)}" alt="">` : '';
+    return `<div class="sd-card sd-${id}" style="--tc:${esc(profile.theme_color || '#ff1844')}">
+      <div class="sd-top">${mark}<b>${esc(profile.name)}</b></div>
+      <div class="sd-scan">Scan to see our menu<br><span>and order from your table</span></div>
+      <div class="sd-qr"><img src="/api/v1/qr.png?size=360&level=H" alt="QR code"></div>
+      <div class="sd-foot">Food Lens</div></div>`;
+  }
+
+  async function open({ profile }) {
+    let designs = [], online = false, orders = [];
+    try { const [d, o] = await Promise.all([api('/api/v1/standee/designs'), api('/api/v1/standee/orders')]); designs = d.designs; online = d.online; orders = o.orders; }
+    catch (er) { toast(er.message); return; }
+    let design = designs[0].id, qty = 10;
+    const m = openModal({ title: 'Request printed QR standees', sub: 'Choose a design. We print it with your QR code and send it to you once it is finished.', wide: true, html: `
+      <div class="sd-grid" data-designs>${designs.map((d) => `<label class="sd-opt"><input type="radio" name="sd" value="${d.id}" ${d.id === design ? 'checked' : ''}>${preview(d.id, profile)}<span class="sd-name"><b>${esc(d.name)}</b><b>${rupees(d.price)} each</b></span><span class="small muted">${esc(d.desc)}</span></label>`).join('')}</div>
+      <div class="sd-row"><div><label>How many?</label><div class="m-step sd-qty"><button type="button" data-qq="-1" aria-label="One less">−</button><b data-qty>${qty}</b><button type="button" data-qq="1" aria-label="One more">+</button></div></div><div class="sd-total"><span class="muted">Total</span><b data-total></b></div></div>
+      <form data-form autocomplete="on">
+        <label>Deliver to</label>
+        <div class="row"><div><input name="name" placeholder="Name" maxlength="60" required autocomplete="name"></div><div><input name="phone" type="tel" inputmode="tel" placeholder="Phone number" maxlength="16" required autocomplete="tel"></div></div>
+        <input name="line" placeholder="Address (street, area)" maxlength="200" required style="margin-top:8px" autocomplete="street-address">
+        <div class="row" style="margin-top:8px"><div><input name="city" placeholder="City" maxlength="60" required autocomplete="address-level2"></div><div><input name="pincode" inputmode="numeric" placeholder="Pincode" maxlength="8" required autocomplete="postal-code"></div></div>
+        <div class="err" data-err role="alert"></div>
+        ${online ? '' : '<div class="note">Online payment for standees is not switched on yet. Please contact Food Lens.</div>'}
+        <div class="card-foot"><button type="button" class="ghost" data-close>Close</button><button data-pay ${online ? '' : 'disabled'}>Pay</button></div>
+      </form>
+      <div data-mine></div>` });
+    const q = (s) => m.querySelector(s);
+    const price = () => designs.find((d) => d.id === design).price;
+    const draw = () => { q('[data-qty]').textContent = qty; q('[data-total]').textContent = rupees(price() * qty); q('[data-pay]').textContent = `Pay ${rupees(price() * qty)}`; };
+    const mine = () => { q('[data-mine]').innerHTML = orders.length ? `<h4 style="margin:18px 0 6px">Your standee requests</h4>${orders.map((o) => { const [t, c] = STATUS[o.status] || [o.status, '']; return `<div class="sd-req"><span><b>${esc(o.design_name)}</b> × ${o.qty} · ${rupees(o.amount)}<br><small class="muted">${esc(o.created_at.slice(0, 10))}</small></span><span class="pill ${c}">${esc(t)}</span></div>`; }).join('')}` : ''; };
+    draw(); mine();
+    q('[data-designs]').addEventListener('change', (e) => { design = e.target.value; m.querySelectorAll('.sd-opt').forEach((l) => l.classList.toggle('on', l.querySelector('input').checked)); draw(); });
+    m.querySelectorAll('.sd-opt').forEach((l) => l.classList.toggle('on', l.querySelector('input').checked));
+    m.addEventListener('click', (e) => { const b = e.target.closest('[data-qq]'); if (b) { qty = Math.max(1, Math.min(200, qty + Number(b.dataset.qq))); draw(); } });
+    q('[data-form]').addEventListener('submit', async (e) => {
+      e.preventDefault(); const err = q('[data-err]'), btn = q('[data-pay]'); err.textContent = ''; btn.disabled = true;
+      try {
+        const address = Object.fromEntries(new FormData(e.target));
+        const { request, checkout } = await api('/api/v1/standee/orders', 'POST', { design, qty, address });
+        await loadRzp();
+        const done = await new Promise((resolve, reject) => {
+          const rz = new window.Razorpay({ key: checkout.key_id, amount: checkout.amount, currency: checkout.currency, order_id: checkout.order_id, name: 'Food Lens', description: `${qty} × ${designs.find((d) => d.id === design).name} QR standee`,
+            prefill: { name: address.name, contact: address.phone }, theme: { color: profile.theme_color || '#ff1844' },
+            handler: (r) => resolve(r), modal: { ondismiss: () => reject(new Error('Payment was not completed. Your request is saved; you can pay by sending a new request.')) } });
+          rz.on('payment.failed', (r) => reject(new Error(r.error?.description || 'The payment failed. Please try again.'))); rz.open();
+        });
+        const paid = await api(`/api/v1/standee/orders/${request.id}/confirm`, 'POST', { payment_id: done.razorpay_payment_id, signature: done.razorpay_signature });
+        orders = (await api('/api/v1/standee/orders')).orders;
+        q('[data-form]').innerHTML = `<div class="o-state" style="text-align:center;padding:16px 8px"><div style="font-size:2.4rem">✅</div><h3 style="margin:6px 0">Request received</h3><p class="muted">Payment of ${rupees(paid.amount)} received. Your ${paid.qty} × ${esc(paid.design_name)} standees will be sent to you once they are finished.</p><div class="card-foot" style="justify-content:center"><button type="button" data-close>Done</button></div></div>`;
+        mine();
+      } catch (er) { err.textContent = er.message; btn.disabled = false; }
+    });
+  }
+  return { open };
+})();

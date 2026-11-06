@@ -154,7 +154,9 @@ function menuRoutes(r, restaurantOf) {
   r.post('/library/import', async (req, res) => res.json(await svc.importFromLibrary(restaurantOf(req), req.body)));
 }
 
-// ---- super admin ----
+// ---- QR standees: printed table stands ordered by a restaurant, paid online, fulfilled by Food Lens ----
+const standee = require('../lib/standee');
+
 const admin = express.Router();
 admin.use(auth('admin'));
 admin.get('/summary', async (req, res) => res.json(await svc.summary()));
@@ -175,6 +177,15 @@ admin.post('/restaurants/:id/reveal-password', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ password: await svc.revealOwnerPassword(id(req)) });
 });
+admin.get('/standee-orders', async (req, res) => res.json({ orders: await standee.listAll() }));
+admin.patch('/standee-orders/:id', async (req, res) => res.json(await standee.setStatus(id(req), req.body.status)));
+// the restaurant's menu QR at print quality, for making the standee
+admin.get('/standee-orders/:id/qr.png', async (req, res) => {
+  const o = await require('../lib/db').cols.standees.findOne({ _id: id(req) }); if (!o) throw new HttpError(404, 'Request not found');
+  const r = await svc.getRestaurant(o.restaurant_id);
+  res.type('png').set('Content-Disposition', `attachment; filename="${r.slug}-menu-qr.png"`);
+  res.send(await QRCode.toBuffer(`${BASE_URL}/m/${r.slug}`, { width: 1600, margin: 2, errorCorrectionLevel: 'H' }));
+});
 admin.delete('/restaurants/:id', async (req, res) => { await svc.deleteRestaurant(id(req)); res.status(204).end(); });
 // Manage a restaurant's menu on its behalf (what the "Manage menu" button in the admin console uses).
 const adminMenu = express.Router({ mergeParams: true });
@@ -194,6 +205,10 @@ owner.patch('/restaurant', async (req, res) => res.json(svc.restaurantOut(await 
 
 menuRoutes(owner, rid);
 
+owner.get('/standee/designs', async (req, res) => res.json({ designs: standee.DESIGNS, online: standee.enabled() }));
+owner.get('/standee/orders', async (req, res) => { res.set('Cache-Control', 'no-store'); res.json({ orders: await standee.listFor(rid(req)) }); });
+owner.post('/standee/orders', async (req, res) => res.status(201).json(await standee.create(rid(req), req.body)));
+owner.post('/standee/orders/:id/confirm', async (req, res) => res.json(await standee.confirm(rid(req), id(req), req.body)));
 owner.get('/qr.png', async (req, res) => {
   const r = await svc.getRestaurant(rid(req));
   res.type('png').set('Content-Disposition', req.query.download ? `attachment; filename="${r.slug}-menu-qr.png"` : 'inline');
