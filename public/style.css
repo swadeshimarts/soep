@@ -589,3 +589,10 @@ button.bl-item .bl-nm { padding: 10px 12px 12px; }
 .lib-chipbar { display: flex; align-items: center; gap: 6px; } .lib-chipbar .lib-chips { flex: 1; min-width: 0; cursor: grab; scroll-behavior: auto; user-select: none; overscroll-behavior-x: contain; }
 .lib-arr { flex: none; width: 30px; height: 30px; padding: 0; margin-bottom: 8px; border-radius: 50%; background: var(--card); color: var(--ink); border: 1px solid var(--line); font-size: 18px; line-height: 1; }
 .lib-arr:hover { background: var(--raised); } @media (pointer: coarse) { .lib-arr { display: none; } }
+
+/* Your order: price and quantity stepper line up on the right, one above the other, on every row */
+.o-line { grid-template-columns: minmax(0, 1fr) auto; row-gap: 8px; align-items: start; }
+.o-line .nm { grid-column: 1; grid-row: 1 / span 2; min-width: 0; }
+.o-line .amt { grid-column: 2; grid-row: 1; min-width: 0; text-align: right; justify-self: end; }
+.o-line .m-step { grid-column: 2; grid-row: 2; justify-self: end; }
+.o-line .line-note { grid-row: 3; }
