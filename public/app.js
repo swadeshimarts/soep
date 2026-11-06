@@ -172,8 +172,23 @@ function bulkSelect(listEl, { base, visible, reload }) {
     const ids = [...picked].map(Number); if (!ids.length) return;
     if (!(await confirmDialog({ title: `Delete ${ids.length} item${ids.length > 1 ? 's' : ''}?`, message: 'They will be removed from the menu, with their photos and 3D models. This can\'t be undone.', confirmText: `Delete ${ids.length}`, danger: true }))) return;
     del.disabled = true;
-    try { const r = await api(`${base}/items/bulk-delete`, 'POST', { ids }); picked.clear(); await reload(); toast(`${r.deleted} item${r.deleted === 1 ? '' : 's'} deleted`); }
-    catch (er) { toast(er.message); } finally { del.disabled = false; }
+    // delete in small batches so a percentage can be shown while it works
+    const ov = document.createElement('div'); ov.className = 'modal bulk-prog'; ov.setAttribute('role', 'alert');
+    ov.innerHTML = '<div class="modal-box confirm-box"><h3>Deleting items…</h3><div class="g3d-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><p class="muted" data-t>0%</p></div>';
+    document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+    const fill = ov.querySelector('i'), txt = ov.querySelector('[data-t]'), bar2 = ov.querySelector('.g3d-bar');
+    const show = (done) => { const pct = Math.round((done / ids.length) * 100); fill.style.width = pct + '%'; bar2.setAttribute('aria-valuenow', pct); txt.textContent = `${pct}%  (${done} of ${ids.length})`; };
+    let deleted = 0, done = 0, failure = null;
+    try {
+      for (let k = 0; k < ids.length; k += 20) {
+        const part = ids.slice(k, k + 20);
+        deleted += (await api(`${base}/items/bulk-delete`, 'POST', { ids: part })).deleted; done += part.length; part.forEach((id) => picked.delete(String(id))); show(done);
+      }
+    } catch (er) { failure = er; }
+    ov.remove(); document.body.style.overflow = '';
+    await reload();
+    toast(failure ? `${deleted} deleted, then it stopped: ${failure.message}` : `${deleted} item${deleted === 1 ? '' : 's'} deleted`);
+    del.disabled = false;
   });
   return sync;
 }
