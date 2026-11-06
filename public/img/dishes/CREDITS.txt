@@ -537,3 +537,95 @@ Veg Biryani: AI-generated editorial food photo, no external attribution required
 Veg Fried Rice: AI-generated editorial food photo, no external attribution required
 Tomato Rice: AI-generated editorial food photo, no external attribution required
 Veg Pulao: AI-generated editorial food photo, no external attribution required
+Aloo Tikki Burger: AI-generated editorial food photo, no external attribution required
+Cheese Veg Burger: AI-generated editorial food photo, no external attribution required
+Chicken Burger: AI-generated editorial food photo, no external attribution required
+Cheese Chicken Burger: AI-generated editorial food photo, no external attribution required
+Chicken Cheese Sandwich: AI-generated editorial food photo, no external attribution required
+Chicken Sandwich: AI-generated editorial food photo, no external attribution required
+Club Sandwich: AI-generated editorial food photo, no external attribution required
+Double Chicken Burger: AI-generated editorial food photo, no external attribution required
+Egg Burger: AI-generated editorial food photo, no external attribution required
+Egg Sandwich: AI-generated editorial food photo, no external attribution required
+Grilled Paneer Sandwich: AI-generated editorial food photo, no external attribution required
+Paneer Burger: AI-generated editorial food photo, no external attribution required
+Veg Burger: AI-generated editorial food photo, no external attribution required
+Zinger Burger: AI-generated editorial food photo, no external attribution required
+Veg Sandwich: AI-generated editorial food photo, no external attribution required
+Veg Cheese Sandwich: AI-generated editorial food photo, no external attribution required
+Cheese Dosa: AI-generated editorial food photo, no external attribution required
+Egg Dosa: AI-generated editorial food photo, no external attribution required
+Ghee Dosa: AI-generated editorial food photo, no external attribution required
+Ghee Roast: AI-generated editorial food photo, no external attribution required
+Masala Dosa: AI-generated editorial food photo, no external attribution required
+Mysore Masala Dosa: AI-generated editorial food photo, no external attribution required
+Onion Dosa: AI-generated editorial food photo, no external attribution required
+Onion Rava Dosa: AI-generated editorial food photo, no external attribution required
+Onion Uttapam: AI-generated editorial food photo, no external attribution required
+Paneer Dosa: AI-generated editorial food photo, no external attribution required
+Plain Dosa: AI-generated editorial food photo, no external attribution required
+Podi Dosa: AI-generated editorial food photo, no external attribution required
+Pesarattu: AI-generated editorial food photo, no external attribution required
+Rava Dosa: AI-generated editorial food photo, no external attribution required
+Set Dosa (3 pcs): AI-generated editorial food photo, no external attribution required
+Tomato Uttapam: AI-generated editorial food photo, no external attribution required
+Baby Corn Fry: AI-generated editorial food photo, no external attribution required
+Aloo Bonda: AI-generated editorial food photo, no external attribution required
+Cheese Balls: AI-generated editorial food photo, no external attribution required
+Chilli Paneer: AI-generated editorial food photo, no external attribution required
+Crispy Corn: AI-generated editorial food photo, no external attribution required
+Gobi Manchurian: AI-generated editorial food photo, no external attribution required
+Gobi 65: AI-generated editorial food photo, no external attribution required
+Hara Bhara Kabab: AI-generated editorial food photo, no external attribution required
+Mushroom Tikka: AI-generated editorial food photo, no external attribution required
+Mirchi Bajji: AI-generated editorial food photo, no external attribution required
+Paneer 65: AI-generated editorial food photo, no external attribution required
+Onion Pakoda: AI-generated editorial food photo, no external attribution required
+Paneer Tikka: AI-generated editorial food photo, no external attribution required
+Paneer Pakora: AI-generated editorial food photo, no external attribution required
+Samosa (2 pcs): AI-generated editorial food photo, no external attribution required
+Veg Spring Rolls: AI-generated editorial food photo, no external attribution required
+Veg Cutlet: AI-generated editorial food photo, no external attribution required
+Veg Seekh Kabab: AI-generated editorial food photo, no external attribution required
+Veg Platter: AI-generated editorial food photo, no external attribution required
+White Sauce Pasta: AI-generated editorial food photo, no external attribution required
+Red Sauce Pasta: AI-generated editorial food photo, no external attribution required
+Spaghetti Aglio e Olio: AI-generated editorial food photo, no external attribution required
+Veg Hakka Noodles: AI-generated editorial food photo, no external attribution required
+Schezwan Noodles: AI-generated editorial food photo, no external attribution required
+Singapore Noodles: AI-generated editorial food photo, no external attribution required
+Veg Chow Mein: AI-generated editorial food photo, no external attribution required
+BBQ Chicken Pizza: AI-generated editorial food photo, no external attribution required
+Cheese Pizza: AI-generated editorial food photo, no external attribution required
+Cheese Garlic Bread: AI-generated editorial food photo, no external attribution required
+Chicken Tikka Pizza: AI-generated editorial food photo, no external attribution required
+Chicken Supreme Pizza: AI-generated editorial food photo, no external attribution required
+Corn & Cheese Pizza: AI-generated editorial food photo, no external attribution required
+Farmhouse Pizza: AI-generated editorial food photo, no external attribution required
+Garlic Bread: AI-generated editorial food photo, no external attribution required
+Margherita Pizza: AI-generated editorial food photo, no external attribution required
+Mexican Green Wave Pizza: AI-generated editorial food photo, no external attribution required
+Paneer Tikka Pizza: AI-generated editorial food photo, no external attribution required
+Pepperoni Pizza: AI-generated editorial food photo, no external attribution required
+Veg Supreme Pizza: AI-generated editorial food photo, no external attribution required
+Prawn Biryani: AI-generated editorial food photo, no external attribution required
+Schezwan Fried Rice: AI-generated editorial food photo, no external attribution required
+South Indian Thali: AI-generated editorial food photo, no external attribution required
+Snack Combo: AI-generated editorial food photo, no external attribution required
+Veg Meals: AI-generated editorial food photo, no external attribution required
+Tandoori Roti: AI-generated editorial food photo, no external attribution required
+Veechu Parotta: AI-generated editorial food photo, no external attribution required
+Poori (2 pcs): AI-generated editorial food photo, no external attribution required
+Rumali Roti: AI-generated editorial food photo, no external attribution required
+Ragi Dosa: AI-generated editorial food photo, no external attribution required
+Russian Salad: AI-generated editorial food photo, no external attribution required
+Sprouts Salad: AI-generated editorial food photo, no external attribution required
+Sev Puri: AI-generated editorial food photo, no external attribution required
+Samosa Chaat: AI-generated editorial food photo, no external attribution required
+Potato Wedges: AI-generated editorial food photo, no external attribution required
+Vada Pav: AI-generated editorial food photo, no external attribution required
+Sundal: AI-generated editorial food photo, no external attribution required
+Veg Maggi: AI-generated editorial food photo, no external attribution required
+Veg Manchurian (Dry): AI-generated editorial food photo, no external attribution required
+Veg Manchurian (Gravy): AI-generated editorial food photo, no external attribution required
+Veg Schezwan Fried Rice: AI-generated editorial food photo, no external attribution required

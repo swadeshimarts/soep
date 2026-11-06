@@ -230,252 +230,159 @@
   "alt": "AI-generated editorial food photo for Corn Flakes with Milk"
  },
  "Plain Dosa": {
-  "file": "plain-dosa.jpg",
-  "pexels_id": 40837838,
-  "by": "Rakesh Origanti",
-  "url": "https://commons.wikimedia.org/wiki/File:Plain_Dosa_with_Peanut_Chutney.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Plain Dosa with Peanut Chutney.jpg"
+  "file": "plain-dosa-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Plain Dosa"
  },
  "Ghee Dosa": {
-  "file": "ghee-dosa.jpg",
-  "pexels_id": 3168085,
-  "by": "Charles Haynes",
-  "url": "https://commons.wikimedia.org/wiki/File:Dosa_and_ghee.jpg",
-  "license": "CC BY-SA 2.0",
-  "alt": "Dosa and ghee.jpg"
+  "file": "ghee-dosa-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Ghee Dosa"
  },
  "Masala Dosa": {
-  "file": "masala-dosa.jpg",
-  "pexels_id": 36997950,
-  "by": "KARTY JazZ",
-  "url": "https://commons.wikimedia.org/wiki/File:Masala_Dosa_as_served_in_Tamil_Nadu,India.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Masala Dosa as served in Tamil Nadu,India.JPG"
+  "file": "masala-dosa-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Masala Dosa"
  },
  "Ghee Roast": {
-  "file": "ghee-roast.jpg",
-  "pexels_id": 40619585,
-  "by": "Thamizhpparithi Maari",
-  "url": "https://commons.wikimedia.org/wiki/File:Ghee_roast.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Ghee roast.jpg"
+  "file": "ghee-roast-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Ghee Roast"
  },
  "Mysore Masala Dosa": {
-  "file": "mysore-masala-dosa.jpg",
-  "pexels_id": 40974376,
-  "by": "Kaushik AP",
-  "url": "https://commons.wikimedia.org/wiki/File:Cheese_mysore_masala_dosa.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Cheese mysore masala dosa.jpg"
+  "file": "mysore-masala-dosa-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Mysore Masala Dosa"
  },
  "Onion Dosa": {
-  "file": "onion-dosa.jpg",
-  "pexels_id": 40974373,
-  "by": "Kaushik AP",
-  "url": "https://commons.wikimedia.org/wiki/File:Onion_sada_dosa.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Onion sada dosa.jpg"
+  "file": "onion-dosa-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Onion Dosa"
  },
  "Rava Dosa": {
-  "file": "rava-dosa.jpg",
-  "pexels_id": 40423249,
-  "by": "Thamizhpparithi Maari",
-  "url": "https://commons.wikimedia.org/wiki/File:Rava_Dosa_of_Salem.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Rava Dosa of Salem.jpg"
+  "file": "rava-dosa-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Rava Dosa"
  },
  "Onion Rava Dosa": {
-  "file": "onion-rava-dosa.jpg",
-  "pexels_id": 176159338,
-  "by": "Contrapunctus-1",
-  "url": "https://commons.wikimedia.org/wiki/File:Rava_onion_masala_dosa_at_Udupi_Upahar,_Wilson_Garden,_Bangalore_(2025-09-19).jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Rava onion masala dosa at Udupi Upahar, Wilson Garden, Bangalore (2025-09-19).jpg"
+  "file": "onion-rava-dosa-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Onion Rava Dosa"
  },
  "Paneer Dosa": {
-  "file": "paneer-dosa.jpg",
-  "pexels_id": 40950278,
-  "by": "FoodPlate",
-  "url": "https://commons.wikimedia.org/wiki/File:Paneer_Dosa-_The_Hyderabad_Bandi_style.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Paneer Dosa- The Hyderabad Bandi style.jpg"
+  "file": "paneer-dosa-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Paneer Dosa"
  },
  "Cheese Dosa": {
-  "file": "cheese-dosa.jpg",
-  "pexels_id": 40933579,
-  "by": "Adi2812",
-  "url": "https://commons.wikimedia.org/wiki/File:Special_Cheese_Dosa.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Special Cheese Dosa.jpg"
+  "file": "cheese-dosa-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Cheese Dosa"
  },
  "Set Dosa (3 pcs)": {
-  "file": "set-dosa-3-pcs.jpg",
-  "pexels_id": 40789851,
-  "by": "Srishti Singh",
-  "url": "https://commons.wikimedia.org/wiki/File:Tasty_Set_Dosa.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Tasty Set Dosa.jpg"
+  "file": "set-dosa-3-pcs-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Set Dosa (3 pcs)"
  },
  "Egg Dosa": {
-  "file": "egg-dosa.jpg",
-  "pexels_id": 40914624,
-  "by": "Avinashvh1n1",
-  "url": "https://commons.wikimedia.org/wiki/File:Egg_Dosa.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Egg Dosa.JPG"
+  "file": "egg-dosa-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Egg Dosa"
  },
  "Pesarattu": {
-  "file": "pesarattu.jpg",
-  "pexels_id": 40832101,
-  "by": "Ashok Kumar P S",
-  "url": "https://commons.wikimedia.org/wiki/File:Pesarattu_with_ginger_chutney.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Pesarattu with ginger chutney.jpg"
+  "file": "pesarattu-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Pesarattu"
  },
  "Onion Uttapam": {
-  "file": "onion-uttapam.jpg",
-  "pexels_id": 40256969,
-  "by": "Thamizhpparithi Maari",
-  "url": "https://commons.wikimedia.org/wiki/File:Onion_Uttapam.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Onion Uttapam.jpg"
+  "file": "onion-uttapam-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Onion Uttapam"
  },
  "Tomato Uttapam": {
-  "file": "tomato-uttapam.jpg",
-  "pexels_id": 40817022,
-  "by": "Nish1892",
-  "url": "https://commons.wikimedia.org/wiki/File:Onion_Tomato_Uttapam.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Onion Tomato Uttapam.jpg"
+  "file": "tomato-uttapam-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Tomato Uttapam"
  },
  "Paneer Tikka": {
-  "file": "paneer-tikka.jpg",
-  "pexels_id": 40558282,
-  "by": "Niteshset",
-  "url": "https://commons.wikimedia.org/wiki/File:Paneer_Tikka_Over_the_wood_fire.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Paneer Tikka Over the wood fire.jpg"
+  "file": "paneer-tikka-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Paneer Tikka"
  },
  "Gobi Manchurian": {
-  "file": "gobi-manchurian.jpg",
-  "pexels_id": 40833190,
-  "by": "Harsha K R from Bangalore, India",
-  "url": "https://commons.wikimedia.org/wiki/File:Gobi_Manchurian.jpg",
-  "license": "CC BY-SA 2.0",
-  "alt": "Gobi Manchurian.jpg"
+  "file": "gobi-manchurian-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Gobi Manchurian"
  },
  "Chilli Paneer": {
-  "file": "chilli-paneer.jpg",
-  "pexels_id": 15816482,
-  "by": "Ramesh NG",
-  "url": "https://commons.wikimedia.org/wiki/File:Paneer_Chilli.jpg",
-  "license": "CC BY-SA 2.0",
-  "alt": "Paneer Chilli.jpg"
+  "file": "chilli-paneer-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chilli Paneer"
  },
  "Paneer 65": {
-  "file": "paneer-65.jpg",
-  "pexels_id": 40894923,
-  "by": "Jinymystery",
-  "url": "https://commons.wikimedia.org/wiki/File:Paneer_65.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Paneer 65.jpg"
+  "file": "paneer-65-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Paneer 65"
  },
  "Gobi 65": {
-  "file": "gobi-65.jpg",
-  "pexels_id": 192379335,
-  "by": "Andy Li",
-  "url": "https://commons.wikimedia.org/wiki/File:GOBI_65_-_Mini_Madras_2026-05-14.jpg",
-  "license": "CC0",
-  "alt": "GOBI 65 - Mini Madras 2026-05-14.jpg"
+  "file": "gobi-65-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Gobi 65"
  },
  "Baby Corn Fry": {
-  "file": "baby-corn-fry.jpg",
-  "pexels_id": 40956881,
-  "by": "Gowthydaas",
-  "url": "https://commons.wikimedia.org/wiki/File:Golden_fry_baby_corn.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Golden fry baby corn.jpg"
+  "file": "baby-corn-fry-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Baby Corn Fry"
  },
  "Veg Spring Rolls": {
-  "file": "veg-spring-rolls.jpg",
-  "pexels_id": 25268921,
-  "by": "Jennifer from Vancouver, Canada",
-  "url": "https://commons.wikimedia.org/wiki/File:Vegan_spring_rolls.jpg",
-  "license": "CC BY 2.0",
-  "alt": "Vegan spring rolls.jpg"
+  "file": "veg-spring-rolls-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Spring Rolls"
  },
  "Veg Cutlet": {
-  "file": "veg-cutlet.jpg",
-  "pexels_id": 40693593,
-  "by": "Raamsanjay",
-  "url": "https://commons.wikimedia.org/wiki/File:Veg-_Cutlet.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Veg- Cutlet.jpg"
+  "file": "veg-cutlet-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Cutlet"
  },
  "Hara Bhara Kabab": {
-  "file": "hara-bhara-kabab.jpg",
-  "pexels_id": 40979276,
-  "by": "Kanikatwl",
-  "url": "https://commons.wikimedia.org/wiki/File:Hara_bhara_kabab-.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Hara bhara kabab-.JPG"
+  "file": "hara-bhara-kabab-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Hara Bhara Kabab"
  },
  "Onion Pakoda": {
-  "file": "onion-pakoda.jpg",
-  "pexels_id": 29036944,
-  "by": "Stan Dalone",
-  "url": "https://commons.wikimedia.org/wiki/File:Onion_pakodas_and_other_goodies_..._Higgs_Boson_included!.jpg",
-  "license": "CC BY-SA 2.0",
-  "alt": "Onion pakodas and other goodies ... Higgs Boson included!.jpg"
+  "file": "onion-pakoda-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Onion Pakoda"
  },
  "Mirchi Bajji": {
-  "file": "mirchi-bajji.jpg",
-  "pexels_id": 40893688,
-  "by": "Bhaskaranaidu",
-  "url": "https://commons.wikimedia.org/wiki/File:Andhra_famous_mirchi_bajji.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Andhra famous mirchi bajji.JPG"
+  "file": "mirchi-bajji-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Mirchi Bajji"
  },
  "Aloo Bonda": {
-  "file": "aloo-bonda.jpg",
-  "pexels_id": 29695525,
-  "by": "Divya Kudua",
-  "url": "https://commons.wikimedia.org/wiki/File:Aaloo_Bonda.jpg",
-  "license": "CC BY 2.0",
-  "alt": "Aaloo Bonda.jpg"
+  "file": "aloo-bonda-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Aloo Bonda"
  },
  "Samosa (2 pcs)": {
-  "file": "samosa-2-pcs.jpg",
-  "pexels_id": 7262287,
-  "by": "த.உழவன்",
-  "url": "https://commons.wikimedia.org/wiki/File:Food_-_samosa_-_India_-Tamil_word_16.jpg",
-  "license": "CC BY-SA 3.0",
-  "alt": "Food - samosa - India -Tamil word 16.jpg"
+  "file": "samosa-2-pcs-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Samosa (2 pcs)"
  },
  "Paneer Pakora": {
-  "file": "paneer-pakora.jpg",
-  "pexels_id": 40567596,
-  "by": "Vidurmayor",
-  "url": "https://commons.wikimedia.org/wiki/File:Paneer_Pakora_-_Cottage_Cheese_Fritters.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Paneer Pakora - Cottage Cheese Fritters.jpg"
+  "file": "paneer-pakora-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Paneer Pakora"
  },
  "Cheese Balls": {
-  "file": "cheese-balls.jpg",
-  "pexels_id": 40942004,
-  "by": "Bingo2310",
-  "url": "https://commons.wikimedia.org/wiki/File:Cheese_Balls.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Cheese Balls.jpg"
+  "file": "cheese-balls-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Cheese Balls"
  },
  "Veg Platter": {
-  "file": "veg-platter.jpg",
-  "pexels_id": 40954320,
-  "by": "Nikhil Komath",
-  "url": "https://commons.wikimedia.org/wiki/File:Veg_Platter.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Veg Platter.jpg"
+  "file": "veg-platter-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Platter"
  },
  "Chicken 65": {
   "file": "chicken-65-ai.jpg",
@@ -583,204 +490,129 @@
   "alt": "AI-generated editorial food photo for Chicken Clear Soup"
  },
  "Veg Burger": {
-  "file": "veg-burger.jpg",
-  "pexels_id": 6553424,
-  "by": "JohnSeb",
-  "url": "https://commons.wikimedia.org/wiki/File:Veggie_burger_flickr_user_johnseb_creative_commons.jpg",
-  "license": "CC BY 2.0",
-  "alt": "Veggie burger flickr user johnseb creative commons.jpg"
+  "file": "veg-burger-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Burger"
  },
  "Cheese Veg Burger": {
-  "file": "cheese-veg-burger.jpg",
-  "pexels_id": 41340055,
-  "by": "Virajnene95",
-  "url": "https://commons.wikimedia.org/wiki/File:Soni_Snacks-_Veg_Cheese_Burger.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Soni Snacks- Veg Cheese Burger.jpg"
+  "file": "cheese-veg-burger-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Cheese Veg Burger"
  },
  "Paneer Burger": {
-  "file": "paneer-burger.jpg",
-  "pexels_id": 103135932,
-  "by": "Shweta1389",
-  "url": "https://commons.wikimedia.org/wiki/File:Tikka_paneer_burger_-_by_Shweta_Kushwaha_-_Chhattisgarh_-_18.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Tikka paneer burger - by Shweta Kushwaha - Chhattisgarh - 18.jpg"
+  "file": "paneer-burger-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Paneer Burger"
  },
  "Aloo Tikki Burger": {
-  "file": "aloo-tikki-burger.jpg",
-  "pexels_id": 40948527,
-  "by": "Vikramdewangan22889",
-  "url": "https://commons.wikimedia.org/wiki/File:Aloo_Tikki_Burger.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Aloo Tikki Burger.jpg"
+  "file": "aloo-tikki-burger-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Aloo Tikki Burger"
  },
  "Chicken Burger": {
-  "file": "chicken-burger.jpg",
-  "pexels_id": 14852609,
-  "by": "Evan-Amos",
-  "url": "https://commons.wikimedia.org/wiki/File:Burger-King-Chicken-Tenders.jpg",
-  "license": "Public domain",
-  "alt": "Burger-King-Chicken-Tenders.jpg"
+  "file": "chicken-burger-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chicken Burger"
  },
  "Cheese Chicken Burger": {
-  "file": "cheese-chicken-burger.jpg",
-  "pexels_id": 194380073,
-  "by": "PattayaPatrol",
-  "url": "https://commons.wikimedia.org/wiki/File:DFC_1186_Crispy_chicken_burger_topped_with_melted_cheese_and_bacon_served_with_fresh_lettuce_tomato_and_a_side_of_fries_and_coleslaw.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "DFC 1186 Crispy chicken burger topped with melted cheese and bacon served with fresh lettuce tomato and a side of fries and coleslaw.jpg"
+  "file": "cheese-chicken-burger-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Cheese Chicken Burger"
  },
  "Double Chicken Burger": {
-  "file": "double-chicken-burger.jpg",
-  "pexels_id": 132785917,
-  "by": "Donald Trung Quoc Don (Chữ Hán: 徵國單) - Wikimedia Commons - © CC BY-SA 4.0 International.(Want to use this image?)Original publication 📤: --Donald Trung 『徵國單』 (No Fake News 💬) (WikiProject Numismatics 💴) (Articles 📚) 08:16, 8 June 2023 (UTC)",
-  "url": "https://commons.wikimedia.org/wiki/File:Double_Zinger_burger_(Kentucky_Fried_Chicken),_The_Hague_(2023)_01.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Double Zinger burger (Kentucky Fried Chicken), The Hague (2023) 01.jpg"
+  "file": "double-chicken-burger-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Double Chicken Burger"
  },
  "Zinger Burger": {
-  "file": "zinger-burger.jpg",
-  "pexels_id": 180344758,
-  "by": "Bahnfrend",
-  "url": "https://commons.wikimedia.org/wiki/File:Zinger_Burger_Box_Hot_%26_Crispy,_KFC_Garden_City_Food_Court_WA,_2025_(02).jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Zinger Burger Box Hot & Crispy, KFC Garden City Food Court WA, 2025 (02).jpg"
+  "file": "zinger-burger-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Zinger Burger"
  },
  "Egg Burger": {
-  "file": "egg-burger.jpg",
-  "pexels_id": 68087684,
-  "by": "Scottb211 from Gaylord, Michigan, U.S.A.",
-  "url": "https://commons.wikimedia.org/wiki/File:Ranchero_Burger_(w-_fried_egg_on_top)_and_sweet_potato_fries_(17201101851).jpg",
-  "license": "CC BY 2.0",
-  "alt": "Ranchero Burger (w- fried egg on top) and sweet potato fries (17201101851).jpg"
+  "file": "egg-burger-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Egg Burger"
  },
  "Veg Sandwich": {
-  "file": "veg-sandwich.jpg",
-  "pexels_id": 40715206,
-  "by": "Sojanya",
-  "url": "https://commons.wikimedia.org/wiki/File:Veg_Sandwich.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Veg Sandwich.jpg"
+  "file": "veg-sandwich-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Sandwich"
  },
  "Veg Cheese Sandwich": {
-  "file": "veg-cheese-sandwich.jpg",
-  "pexels_id": 102640683,
-  "by": "VismayaPL",
-  "url": "https://commons.wikimedia.org/wiki/File:Veg_Cheese_Sandwich.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Veg Cheese Sandwich.jpg"
+  "file": "veg-cheese-sandwich-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Cheese Sandwich"
  },
  "Grilled Paneer Sandwich": {
-  "file": "grilled-paneer-sandwich.jpg",
-  "pexels_id": 35602793,
-  "by": "Vegan Feast Catering",
-  "url": "https://commons.wikimedia.org/wiki/File:Grilled_Veggie_Tofu_Paneer_Sandwich_with_Mango_Chutney_(4918261643).jpg",
-  "license": "CC BY 2.0",
-  "alt": "Grilled Veggie Tofu Paneer Sandwich with Mango Chutney (4918261643).jpg"
+  "file": "grilled-paneer-sandwich-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Grilled Paneer Sandwich"
  },
  "Club Sandwich": {
-  "file": "club-sandwich.jpg",
-  "pexels_id": 80212249,
-  "by": "Geoff Peters from Vancouver, BC, Canada",
-  "url": "https://commons.wikimedia.org/wiki/File:Club_sandwich_and_fries_(3374728879).jpg",
-  "license": "CC BY 2.0",
-  "alt": "Club sandwich and fries (3374728879).jpg"
+  "file": "club-sandwich-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Club Sandwich"
  },
  "Chicken Sandwich": {
-  "file": "chicken-sandwich.jpg",
-  "pexels_id": 1765685,
-  "by": "J. Reed",
-  "url": "https://commons.wikimedia.org/wiki/File:ChickFilA-ChickenSandwich.jpg",
-  "license": "CC BY-SA 2.0",
-  "alt": "ChickFilA-ChickenSandwich.jpg"
+  "file": "chicken-sandwich-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chicken Sandwich"
  },
  "Chicken Cheese Sandwich": {
-  "file": "chicken-cheese-sandwich.jpg",
-  "pexels_id": 23097578,
-  "by": "jeffreyw",
-  "url": "https://commons.wikimedia.org/wiki/File:Jerk_chicken_and_cheese_sandwiches.jpg",
-  "license": "CC BY 2.0",
-  "alt": "Jerk chicken and cheese sandwiches.jpg"
+  "file": "chicken-cheese-sandwich-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chicken Cheese Sandwich"
  },
  "Egg Sandwich": {
-  "file": "egg-sandwich.jpg",
-  "pexels_id": 7106145,
-  "by": "John Verive",
-  "url": "https://commons.wikimedia.org/wiki/File:Egg_and_cheese_breakfast_sandwich.jpg",
-  "license": "CC BY-SA 2.0",
-  "alt": "Egg and cheese breakfast sandwich.jpg"
+  "file": "egg-sandwich-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Egg Sandwich"
  },
  "Margherita Pizza": {
-  "file": "margherita-pizza.jpg",
-  "pexels_id": 39023550,
-  "by": "Sarahinloes",
-  "url": "https://commons.wikimedia.org/wiki/File:Gemignani_Margherita_Pizza.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Gemignani Margherita Pizza.JPG"
+  "file": "margherita-pizza-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Margherita Pizza"
  },
  "Cheese Pizza": {
-  "file": "cheese-pizza.jpg",
-  "pexels_id": 23109561,
-  "by": "jeffreyw",
-  "url": "https://commons.wikimedia.org/wiki/File:Cheese_crust_pizza_(3).jpg",
-  "license": "CC BY 2.0",
-  "alt": "Cheese crust pizza (3).jpg"
+  "file": "cheese-pizza-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Cheese Pizza"
  },
  "Farmhouse Pizza": {
-  "file": "farmhouse-pizza.jpg",
-  "pexels_id": 103626065,
-  "by": "Shah Naisargi",
-  "url": "https://commons.wikimedia.org/wiki/File:FarmhousePizza_Monopoly_Mumbai.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "FarmhousePizza Monopoly Mumbai.jpg"
+  "file": "farmhouse-pizza-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Farmhouse Pizza"
  },
  "Paneer Tikka Pizza": {
-  "file": "paneer-tikka-pizza.jpg",
-  "pexels_id": 103562653,
-  "by": "M N Swarna",
-  "url": "https://commons.wikimedia.org/wiki/File:Paneer_Tikka_Pizza-Home-AndhraPradesh-020.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Paneer Tikka Pizza-Home-AndhraPradesh-020.jpg"
+  "file": "paneer-tikka-pizza-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Paneer Tikka Pizza"
  },
  "Pepperoni Pizza": {
-  "file": "pepperoni-pizza.jpg",
-  "pexels_id": 79505,
-  "by": "Unknown",
-  "url": "https://commons.wikimedia.org/wiki/File:Pepperoni_pizza.jpg",
-  "license": "Public domain",
-  "alt": "Pepperoni pizza.jpg"
+  "file": "pepperoni-pizza-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Pepperoni Pizza"
  },
  "BBQ Chicken Pizza": {
-  "file": "bbq-chicken-pizza.jpg",
-  "pexels_id": 102245030,
-  "by": "AugustineKajur",
-  "url": "https://commons.wikimedia.org/wiki/File:Chicken_BBQ_Pizza-Delhi.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Chicken BBQ Pizza-Delhi.jpg"
+  "file": "bbq-chicken-pizza-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for BBQ Chicken Pizza"
  },
  "Garlic Bread": {
-  "file": "garlic-bread.jpg",
-  "pexels_id": 40895212,
-  "by": "Shreya13jain",
-  "url": "https://commons.wikimedia.org/wiki/File:Garlic_bread_with_cheese.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Garlic bread with cheese.jpg"
+  "file": "garlic-bread-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Garlic Bread"
  },
  "Cheese Garlic Bread": {
-  "file": "cheese-garlic-bread.jpg",
-  "pexels_id": 40990552,
-  "by": "Mrudit161187",
-  "url": "https://commons.wikimedia.org/wiki/File:Cheese_filled_Garlic_Bread.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Cheese filled Garlic Bread.jpg"
+  "file": "cheese-garlic-bread-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Cheese Garlic Bread"
  },
  "White Sauce Pasta": {
-  "file": "white-sauce-pasta.jpg",
-  "pexels_id": 49340663,
-  "by": "TourismSchool",
-  "url": "https://commons.wikimedia.org/wiki/File:Very_Tasty_Chicken_Pasta_in_white_sauce.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Very Tasty Chicken Pasta in white sauce.jpg"
+  "file": "white-sauce-pasta-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for White Sauce Pasta"
  },
  "Macaroni & Cheese": {
   "file": "macaroni-cheese-ai.jpg",
@@ -788,12 +620,9 @@
   "alt": "AI-generated editorial food photo for Macaroni & Cheese"
  },
  "Spaghetti Aglio e Olio": {
-  "file": "spaghetti-aglio-e-olio.jpg",
-  "pexels_id": 122563219,
-  "by": "Sacha47",
-  "url": "https://commons.wikimedia.org/wiki/File:Spaghetti_aglio_e_olio.png",
-  "license": "CC BY-SA 4.0",
-  "alt": "Spaghetti aglio e olio.png"
+  "file": "spaghetti-aglio-e-olio-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Spaghetti Aglio e Olio"
  },
  "Baked Pasta": {
   "file": "baked-pasta-ai.jpg",
@@ -801,36 +630,24 @@
   "alt": "AI-generated editorial food photo for Baked Pasta"
  },
  "Veg Hakka Noodles": {
-  "file": "veg-hakka-noodles.jpg",
-  "pexels_id": 102781195,
-  "by": "Farhana Sayyed",
-  "url": "https://commons.wikimedia.org/wiki/File:Hakka_Noodles_Veg.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Hakka Noodles Veg.jpg"
+  "file": "veg-hakka-noodles-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Hakka Noodles"
  },
  "Schezwan Noodles": {
-  "file": "schezwan-noodles.jpg",
-  "pexels_id": 52256962,
-  "by": "Biswarup Ganguly",
-  "url": "https://commons.wikimedia.org/wiki/File:Mixed_Schezwan_Fried_Rice_-_Noodles_%26_Live_Pasta_-_Avani_Riverside_Mall_-_Howrah_2016-10-10_0153.JPG",
-  "license": "CC BY 3.0",
-  "alt": "Mixed Schezwan Fried Rice - Noodles & Live Pasta - Avani Riverside Mall - Howrah 2016-10-10 0153.JPG"
+  "file": "schezwan-noodles-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Schezwan Noodles"
  },
  "Singapore Noodles": {
-  "file": "singapore-noodles.jpg",
-  "pexels_id": 125718304,
-  "by": "Shreveport-Bossier Convention and Tourist Bureau",
-  "url": "https://commons.wikimedia.org/wiki/File:Singapore_Fried_Rice_Noodles,_Lemongrass,_Bossier_City_Louisiana.jpg",
-  "license": "CC BY 2.0",
-  "alt": "Singapore Fried Rice Noodles, Lemongrass, Bossier City Louisiana.jpg"
+  "file": "singapore-noodles-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Singapore Noodles"
  },
  "Veg Chow Mein": {
-  "file": "veg-chow-mein.jpg",
-  "pexels_id": 35685680,
-  "by": "Jennifer from Vancouver, Canada",
-  "url": "https://commons.wikimedia.org/wiki/File:Vegetable_Chow_Mein_in_Vancouver,_BC_(5611849162).jpg",
-  "license": "CC BY 2.0",
-  "alt": "Vegetable Chow Mein in Vancouver, BC (5611849162).jpg"
+  "file": "veg-chow-mein-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Chow Mein"
  },
  "Chicken Chow Mein": {
   "file": "chicken-chow-mein-ai.jpg",
@@ -948,12 +765,9 @@
   "alt": "AI-generated editorial food photo for Mutton Biryani"
  },
  "Prawn Biryani": {
-  "file": "prawn-biryani.jpg",
-  "pexels_id": 40792291,
-  "by": "Meghanavarma123",
-  "url": "https://commons.wikimedia.org/wiki/File:Prawns_Biryani.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Prawns Biryani.jpg"
+  "file": "prawn-biryani-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Prawn Biryani"
  },
  "Fish Biryani": {
   "file": "fish-biryani-ai.jpg",
@@ -981,12 +795,9 @@
   "alt": "AI-generated editorial food photo for Chicken Fried Rice"
  },
  "Schezwan Fried Rice": {
-  "file": "schezwan-fried-rice.jpg",
-  "pexels_id": 40029122,
-  "by": "Nandhinikandhasamy",
-  "url": "https://commons.wikimedia.org/wiki/File:Schezwan_Egg_Fried_Rice_with_raitha_02.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Schezwan Egg Fried Rice with raitha 02.jpg"
+  "file": "schezwan-fried-rice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Schezwan Fried Rice"
  },
  "Jeera Rice": {
   "file": "jeera-rice-ai.jpg",
@@ -1034,12 +845,9 @@
   "alt": "AI-generated editorial food photo for Kashmiri Pulao"
  },
  "Veg Meals": {
-  "file": "veg-meals.jpg",
-  "pexels_id": 40964286,
-  "by": "Raghavendra22",
-  "url": "https://commons.wikimedia.org/wiki/File:Kerala_Veg_Meals.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Kerala Veg Meals.jpg"
+  "file": "veg-meals-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Meals"
  },
  "Fish Meals": {
   "file": "fish-meals-ai.jpg",
@@ -1057,12 +865,9 @@
   "alt": "AI-generated editorial food photo for North Indian Thali"
  },
  "South Indian Thali": {
-  "file": "south-indian-thali.jpg",
-  "pexels_id": 40680528,
-  "by": "Ananth ravi varma",
-  "url": "https://commons.wikimedia.org/wiki/File:South_indian_thali_2.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "South indian thali 2.JPG"
+  "file": "south-indian-thali-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for South Indian Thali"
  },
  "Biryani Combo": {
   "file": "biryani-combo-ai.jpg",
@@ -1080,20 +885,14 @@
   "alt": "AI-generated editorial food photo for Pizza Combo"
  },
  "Veg Manchurian (Dry)": {
-  "file": "veg-manchurian-dry.jpg",
-  "pexels_id": 40397750,
-  "by": "HungryKya",
-  "url": "https://commons.wikimedia.org/wiki/File:IndianPlatedVegManchurianCurry.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "IndianPlatedVegManchurianCurry.jpg"
+  "file": "veg-manchurian-dry-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Manchurian (Dry)"
  },
  "Veg Manchurian (Gravy)": {
-  "file": "veg-manchurian-gravy.jpg",
-  "pexels_id": 40397751,
-  "by": "HungryKya",
-  "url": "https://commons.wikimedia.org/wiki/File:IndianVegManchurianCurry.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "IndianVegManchurianCurry.jpg"
+  "file": "veg-manchurian-gravy-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Manchurian (Gravy)"
  },
  "Chilli Gobi": {
   "file": "chilli-gobi-ai.jpg",
@@ -1101,12 +900,9 @@
   "alt": "AI-generated editorial food photo for Chilli Gobi"
  },
  "Veg Schezwan Fried Rice": {
-  "file": "veg-schezwan-fried-rice.jpg",
-  "pexels_id": 182600141,
-  "by": "Sakurakat",
-  "url": "https://commons.wikimedia.org/wiki/File:Veg_Triple_Schezwan_Fried_Rice_Vishwanand_2026-01-28.jpg",
-  "license": "CC0",
-  "alt": "Veg Triple Schezwan Fried Rice Vishwanand 2026-01-28.jpg"
+  "file": "veg-schezwan-fried-rice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Schezwan Fried Rice"
  },
  "Paneer Chilli (Gravy)": {
   "file": "paneer-chilli-gravy-ai.jpg",
@@ -1139,12 +935,9 @@
   "alt": "AI-generated editorial food photo for Pani Puri (6 pcs)"
  },
  "Sev Puri": {
-  "file": "sev-puri.jpg",
-  "pexels_id": 18753081,
-  "by": "https://www.flickr.com/photos/feastguru_kirti/",
-  "url": "https://commons.wikimedia.org/wiki/File:Sev_Puri.jpg",
-  "license": "CC BY-SA 2.0",
-  "alt": "Sev Puri.jpg"
+  "file": "sev-puri-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Sev Puri"
  },
  "Bhel Puri": {
   "file": "bhel-puri-ai.jpg",
@@ -1162,12 +955,9 @@
   "alt": "AI-generated editorial food photo for Papdi Chaat"
  },
  "Samosa Chaat": {
-  "file": "samosa-chaat.jpg",
-  "pexels_id": 40775591,
-  "by": "Arpita Kulkarni",
-  "url": "https://commons.wikimedia.org/wiki/File:Samosa_chaat.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Samosa chaat.jpg"
+  "file": "samosa-chaat-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Samosa Chaat"
  },
  "Aloo Tikki Chaat": {
   "file": "aloo-tikki-chaat-ai.jpg",
@@ -1180,12 +970,9 @@
   "alt": "AI-generated editorial food photo for Pav Bhaji"
  },
  "Vada Pav": {
-  "file": "vada-pav.jpg",
-  "pexels_id": 3463390,
-  "by": "Warren Noronha",
-  "url": "https://commons.wikimedia.org/wiki/File:Vada_Pavs.jpg",
-  "license": "CC BY 2.0",
-  "alt": "Vada Pavs.jpg"
+  "file": "vada-pav-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Vada Pav"
  },
  "Dabeli": {
   "file": "dabeli-ai.jpg",
@@ -1213,12 +1000,9 @@
   "alt": "AI-generated editorial food photo for Cheese Fries"
  },
  "Potato Wedges": {
-  "file": "potato-wedges.jpg",
-  "pexels_id": 26500272,
-  "by": "Rooey202",
-  "url": "https://commons.wikimedia.org/wiki/File:Roasted_Potato_Wedges_with_Shallots_and_Rosemary_(5706897999).jpg",
-  "license": "CC BY 2.0",
-  "alt": "Roasted Potato Wedges with Shallots and Rosemary (5706897999).jpg"
+  "file": "potato-wedges-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Potato Wedges"
  },
  "Corn Chaat": {
   "file": "corn-chaat-ai.jpg",
@@ -1226,12 +1010,9 @@
   "alt": "AI-generated editorial food photo for Corn Chaat"
  },
  "Sundal": {
-  "file": "sundal.jpg",
-  "pexels_id": 17944767,
-  "by": "Surya Prakash.S.A.",
-  "url": "https://commons.wikimedia.org/wiki/File:Sundal_having_mango.JPG",
-  "license": "CC BY-SA 3.0",
-  "alt": "Sundal having mango.JPG"
+  "file": "sundal-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Sundal"
  },
  "Murukku": {
   "file": "murukku-ai.jpg",
@@ -1494,12 +1275,9 @@
   "alt": "Kothu Parotta (Chicken) as served in Tamil Nadu, India.jpg"
  },
  "Tandoori Roti": {
-  "file": "tandoori-roti.jpg",
-  "pexels_id": 40833153,
-  "by": "arvind grover from New York City, USA",
-  "url": "https://commons.wikimedia.org/wiki/File:Green_chilli_tandoori_roti.jpg",
-  "license": "CC BY-SA 2.0",
-  "alt": "Green chilli tandoori roti.jpg"
+  "file": "tandoori-roti-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Tandoori Roti"
  },
  "Butter Roti": {
   "file": "butter-roti-ai.jpg",
@@ -1542,12 +1320,9 @@
   "alt": "AI-generated editorial food photo for Parotta"
  },
  "Poori (2 pcs)": {
-  "file": "poori-2-pcs.jpg",
-  "pexels_id": 39854886,
-  "by": "Vyom25",
-  "url": "https://commons.wikimedia.org/wiki/File:Poori-Sabzi_potato.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Poori-Sabzi potato.JPG"
+  "file": "poori-2-pcs-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Poori (2 pcs)"
  },
  "Bhatura": {
   "file": "bhatura-ai.jpg",
@@ -1560,20 +1335,14 @@
   "alt": "AI-generated editorial food photo for Lachha Paratha"
  },
  "Rumali Roti": {
-  "file": "rumali-roti.jpg",
-  "pexels_id": 40215630,
-  "by": "Thamizhpparithi Maari",
-  "url": "https://commons.wikimedia.org/wiki/File:A_Rumali_Roti.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "A Rumali Roti.jpg"
+  "file": "rumali-roti-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Rumali Roti"
  },
  "Ragi Dosa": {
-  "file": "ragi-dosa.jpg",
-  "pexels_id": 40689314,
-  "by": "Nairdeepa",
-  "url": "https://commons.wikimedia.org/wiki/File:Special_Ragi_Masala_Dosa.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Special Ragi Masala Dosa.JPG"
+  "file": "ragi-dosa-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Ragi Dosa"
  },
  "Green Salad": {
   "file": "green-salad-ai.jpg",
@@ -1581,12 +1350,9 @@
   "alt": "AI-generated editorial food photo for Green Salad"
  },
  "Russian Salad": {
-  "file": "russian-salad.jpg",
-  "pexels_id": 3294513,
-  "by": "AlMare",
-  "url": "https://commons.wikimedia.org/wiki/File:Russian_Olivier_salad.jpg",
-  "license": "CC BY 2.5",
-  "alt": "Russian Olivier salad.jpg"
+  "file": "russian-salad-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Russian Salad"
  },
  "Greek Salad": {
   "file": "greek-salad-ai.jpg",
@@ -1895,12 +1661,9 @@
   "alt": "AI-generated editorial food photo for Energy Drink"
  },
  "Crispy Corn": {
-  "file": "crispy-corn.jpg",
-  "pexels_id": 35595554,
-  "by": "H. Alexander Talbot",
-  "url": "https://commons.wikimedia.org/wiki/File:CornBreadSoupCollardGreensCrispyLeavesBarigoule_(8328812999).jpg",
-  "license": "CC BY 2.0",
-  "alt": "CornBreadSoupCollardGreensCrispyLeavesBarigoule (8328812999).jpg"
+  "file": "crispy-corn-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Crispy Corn"
  },
  "Chilli Chicken": {
   "file": "chilli-chicken-ai.jpg",
@@ -1933,12 +1696,9 @@
   "alt": "AI-generated editorial food photo for Mutton Soup"
  },
  "Red Sauce Pasta": {
-  "file": "red-sauce-pasta.jpg",
-  "pexels_id": 35685688,
-  "by": "Jennifer from Vancouver, Canada",
-  "url": "https://commons.wikimedia.org/wiki/File:Rotini_pasta_with_pesto_sauce,_tossed_in_red_peppers,_carrots_and_sweet_onions_-_topped_with_slices_of_avocado_(6489213475).jpg",
-  "license": "CC BY 2.0",
-  "alt": "Rotini pasta with pesto sauce, tossed in red peppers, carrots and sweet onions - topped with slices of avocado (6489213475).jpg"
+  "file": "red-sauce-pasta-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Red Sauce Pasta"
  },
  "Chicken Shawarma": {
   "file": "chicken-shawarma-ai.jpg",
@@ -1984,12 +1744,9 @@
   "alt": "AI-generated editorial food photo for Chapati"
  },
  "Sprouts Salad": {
-  "file": "sprouts-salad.jpg",
-  "pexels_id": 33524575,
-  "by": "Cajsa Lilliehook from Portland",
-  "url": "https://commons.wikimedia.org/wiki/File:Brussels_Sprouts_and_Grapefruit_Salad_(8648754715).jpg",
-  "license": "CC BY-SA 2.0",
-  "alt": "Brussels Sprouts and Grapefruit Salad (8648754715).jpg"
+  "file": "sprouts-salad-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Sprouts Salad"
  },
  "Ice Cream (Vanilla)": {
   "file": "ice-cream-vanilla.jpg",
@@ -2251,5 +2008,60 @@
   "file": "sweet-corn-veg-soup-ai.jpg",
   "source": "OpenAI ImageGen",
   "alt": "AI-generated editorial food photo for Sweet Corn Veg Soup"
+ },
+ "Podi Dosa": {
+  "file": "podi-dosa-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Podi Dosa"
+ },
+ "Mushroom Tikka": {
+  "file": "mushroom-tikka-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Mushroom Tikka"
+ },
+ "Veg Seekh Kabab": {
+  "file": "veg-seekh-kabab-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Seekh Kabab"
+ },
+ "Chicken Tikka Pizza": {
+  "file": "chicken-tikka-pizza-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chicken Tikka Pizza"
+ },
+ "Chicken Supreme Pizza": {
+  "file": "chicken-supreme-pizza-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chicken Supreme Pizza"
+ },
+ "Corn & Cheese Pizza": {
+  "file": "corn-cheese-pizza-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Corn & Cheese Pizza"
+ },
+ "Mexican Green Wave Pizza": {
+  "file": "mexican-green-wave-pizza-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Mexican Green Wave Pizza"
+ },
+ "Veg Supreme Pizza": {
+  "file": "veg-supreme-pizza-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Supreme Pizza"
+ },
+ "Snack Combo": {
+  "file": "snack-combo-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Snack Combo"
+ },
+ "Veechu Parotta": {
+  "file": "veechu-parotta-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veechu Parotta"
+ },
+ "Veg Maggi": {
+  "file": "veg-maggi-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Maggi"
  }
 }
