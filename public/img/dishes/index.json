@@ -663,76 +663,49 @@
   "alt": "Chicken Steamed Momos.jpg"
  },
  "Chicken Fried Momos (6 pcs)": {
-  "file": "chicken-fried-momos-6-pcs.jpg",
-  "pexels_id": 40700525,
-  "by": "vishnu surapaneni",
-  "url": "https://commons.wikimedia.org/wiki/File:Fried_Chicken_Momos.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Fried Chicken Momos.JPG"
+  "file": "chicken-fried-momos-6-pcs-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chicken Fried Momos (6 pcs)"
  },
  "Veg Roll": {
-  "file": "veg-roll.jpg",
-  "pexels_id": 40697888,
-  "by": "Mailz2kumar",
-  "url": "https://commons.wikimedia.org/wiki/File:Veg_Roll.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Veg Roll.JPG"
+  "file": "veg-roll-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Roll"
  },
  "Paneer Roll": {
-  "file": "paneer-roll.jpg",
-  "pexels_id": 40975709,
-  "by": "Satadaldas1966",
-  "url": "https://commons.wikimedia.org/wiki/File:CHILLY_-PANEER-SPRING_ROLL.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "CHILLY -PANEER-SPRING ROLL.JPG"
+  "file": "paneer-roll-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Paneer Roll"
  },
  "Egg Roll": {
-  "file": "egg-roll.jpg",
-  "pexels_id": 9382735,
-  "by": "Biswarup Ganguly",
-  "url": "https://commons.wikimedia.org/wiki/File:Egg_Roll_1414.JPG",
-  "license": "CC BY-SA 3.0",
-  "alt": "Egg Roll 1414.JPG"
+  "file": "egg-roll-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Egg Roll"
  },
  "Chicken Roll": {
-  "file": "chicken-roll.jpg",
-  "pexels_id": 95159718,
-  "by": "Rajeeb Dutta",
-  "url": "https://commons.wikimedia.org/wiki/File:Chicken_65_roll-MB33.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Chicken 65 roll-MB33.jpg"
+  "file": "chicken-roll-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chicken Roll"
  },
  "Falafel Wrap": {
-  "file": "falafel-wrap.jpg",
-  "pexels_id": 70625463,
-  "by": "FakirNL",
-  "url": "https://commons.wikimedia.org/wiki/File:Falafel_wrap_at_Down_The_Rabbit_Hole_2018.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Falafel wrap at Down The Rabbit Hole 2018.jpg"
+  "file": "falafel-wrap-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Falafel Wrap"
  },
  "Veg Tacos": {
-  "file": "veg-tacos.jpg",
-  "pexels_id": 35685703,
-  "by": "Jennifer from Vancouver, Canada",
-  "url": "https://commons.wikimedia.org/wiki/File:Vegetables_and_Black_Bean_Tacos_(7212559656).jpg",
-  "license": "CC BY 2.0",
-  "alt": "Vegetables and Black Bean Tacos (7212559656).jpg"
+  "file": "veg-tacos-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Tacos"
  },
  "Chicken Tacos": {
-  "file": "chicken-tacos.jpg",
-  "pexels_id": 86667021,
-  "by": "Bernard DUPONT",
-  "url": "https://commons.wikimedia.org/wiki/File:Tacos_de_Pok_Chuk_and_Chicken_Fajitas_-_Wayan%27e,_M%C3%A9rida,_Yucat%C3%A1n.jpg",
-  "license": "CC BY-SA 2.0",
-  "alt": "Tacos de Pok Chuk and Chicken Fajitas - Wayan'e, Mérida, Yucatán.jpg"
+  "file": "chicken-tacos-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chicken Tacos"
  },
  "Veg Burrito": {
-  "file": "veg-burrito.jpg",
-  "pexels_id": 35685636,
-  "by": "Jennifer from Vancouver, Canada",
-  "url": "https://commons.wikimedia.org/wiki/File:Vegan_Burrito_at_Steamrollers_(4135509566).jpg",
-  "license": "CC BY 2.0",
-  "alt": "Vegan Burrito at Steamrollers (4135509566).jpg"
+  "file": "veg-burrito-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Burrito"
  },
  "Veg Biryani": {
   "file": "veg-biryani-ai.jpg",
@@ -1030,124 +1003,79 @@
   "alt": "AI-generated editorial food photo for Maggi Noodles"
  },
  "Paneer Butter Masala": {
-  "file": "paneer-butter-masala.jpg",
-  "pexels_id": 40676097,
-  "by": "Shrutica",
-  "url": "https://commons.wikimedia.org/wiki/File:Paneer_NO_Butter_Masala.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Paneer NO Butter Masala.jpg"
+  "file": "paneer-butter-masala-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Paneer Butter Masala"
  },
  "Kadai Paneer": {
-  "file": "kadai-paneer.jpg",
-  "pexels_id": 40619601,
-  "by": "Thamizhpparithi Maari",
-  "url": "https://commons.wikimedia.org/wiki/File:Green_pepper_Kadai_paneer.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Green pepper Kadai paneer.jpg"
+  "file": "kadai-paneer-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Kadai Paneer"
  },
  "Palak Paneer": {
-  "file": "palak-paneer.jpg",
-  "pexels_id": 40564179,
-  "by": "DreamyFlutura11",
-  "url": "https://commons.wikimedia.org/wiki/File:Palak_Paneer_(Cottage_cheese_in_spinach_gravy).jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Palak Paneer (Cottage cheese in spinach gravy).jpg"
+  "file": "palak-paneer-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Palak Paneer"
  },
  "Shahi Paneer": {
-  "file": "shahi-paneer.jpg",
-  "pexels_id": 29694703,
-  "by": "Om Yadav",
-  "url": "https://commons.wikimedia.org/wiki/File:Shahi_Paneer_garnished_with_fresh_mint.jpg",
-  "license": "CC BY 2.0",
-  "alt": "Shahi Paneer garnished with fresh mint.jpg"
+  "file": "shahi-paneer-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Shahi Paneer"
  },
  "Paneer Tikka Masala": {
-  "file": "paneer-tikka-masala.jpg",
-  "pexels_id": 40631954,
-  "by": "Rohitvalecha",
-  "url": "https://commons.wikimedia.org/wiki/File:Paneer_Tikka_Masala.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Paneer Tikka Masala.jpg"
+  "file": "paneer-tikka-masala-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Paneer Tikka Masala"
  },
  "Matar Paneer": {
-  "file": "matar-paneer.jpg",
-  "pexels_id": 40558547,
-  "by": "Hrishikes",
-  "url": "https://commons.wikimedia.org/wiki/File:Matar_paneer.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Matar paneer.jpg"
+  "file": "matar-paneer-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Matar Paneer"
  },
  "Dal Tadka": {
-  "file": "dal-tadka.jpg",
-  "pexels_id": 40558144,
-  "by": "Hrishikes",
-  "url": "https://commons.wikimedia.org/wiki/File:Channa_dal_ka_tadka.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Channa dal ka tadka.jpg"
+  "file": "dal-tadka-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Dal Tadka"
  },
  "Dal Makhani": {
-  "file": "dal-makhani.jpg",
-  "pexels_id": 40582960,
-  "by": "Arun Sekhar",
-  "url": "https://commons.wikimedia.org/wiki/File:Dal_Makhani_in_North_east.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Dal Makhani in North east.jpg"
+  "file": "dal-makhani-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Dal Makhani"
  },
  "Chana Masala": {
-  "file": "chana-masala.jpg",
-  "pexels_id": 40834140,
-  "by": "Johan Bichel Lindegaard from Copenhagen, Denmark",
-  "url": "https://commons.wikimedia.org/wiki/File:Chana_masala_(5727362126).jpg",
-  "license": "CC BY 2.0",
-  "alt": "Chana masala (5727362126).jpg"
+  "file": "chana-masala-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chana Masala"
  },
  "Aloo Jeera": {
-  "file": "aloo-jeera.jpg",
-  "pexels_id": 40979773,
-  "by": "Kanikatwl",
-  "url": "https://commons.wikimedia.org/wiki/File:Jeera_aloo_served_with_sprouts_and_dal.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Jeera aloo served with sprouts and dal.jpg"
+  "file": "aloo-jeera-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Aloo Jeera"
  },
  "Bhindi Masala": {
-  "file": "bhindi-masala.jpg",
-  "pexels_id": 40582335,
-  "by": "Arun Sekhar",
-  "url": "https://commons.wikimedia.org/wiki/File:Roti_with_Bhindi_Masala.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Roti with Bhindi Masala.jpg"
+  "file": "bhindi-masala-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Bhindi Masala"
  },
  "Baingan Bharta": {
-  "file": "baingan-bharta.jpg",
-  "pexels_id": 40896766,
-  "by": "Mdsmds0",
-  "url": "https://commons.wikimedia.org/wiki/File:Baingan_Bharta.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Baingan Bharta.JPG"
+  "file": "baingan-bharta-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Baingan Bharta"
  },
  "Veg Kolhapuri": {
-  "file": "veg-kolhapuri.jpg",
-  "pexels_id": 40954892,
-  "by": "Vivekprasad97",
-  "url": "https://commons.wikimedia.org/wiki/File:Veg_Kolhapuri.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Veg Kolhapuri.jpg"
+  "file": "veg-kolhapuri-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Kolhapuri"
  },
  "Malai Kofta": {
-  "file": "malai-kofta.jpg",
-  "pexels_id": 40848950,
-  "by": "Ragini Chaturvedi",
-  "url": "https://commons.wikimedia.org/wiki/File:Yummy_malai_da_kofta.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Yummy malai da kofta.jpg"
+  "file": "malai-kofta-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Malai Kofta"
  },
  "Mushroom Masala": {
-  "file": "mushroom-masala.jpg",
-  "pexels_id": 93269932,
-  "by": "Dr. Raju Kasambe",
-  "url": "https://commons.wikimedia.org/wiki/File:Mushroom_Masala_by_Dr._Raju_Kasambe_IMG_20190701_(9).jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Mushroom Masala by Dr. Raju Kasambe IMG 20190701 (9).jpg"
+  "file": "mushroom-masala-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Mushroom Masala"
  },
  "Sambar": {
   "file": "sambar.jpg",
@@ -1158,44 +1086,29 @@
   "alt": "Idly sambar vada.JPG"
  },
  "Egg Curry": {
-  "file": "egg-curry.jpg",
-  "pexels_id": 6706957,
-  "by": "Corpse Reviver",
-  "url": "https://commons.wikimedia.org/wiki/File:Quail%27s_egg_Curry_and_rice.jpg",
-  "license": "CC BY-SA 3.0",
-  "alt": "Quail's egg Curry and rice.jpg"
+  "file": "egg-curry-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Egg Curry"
  },
  "Egg Masala": {
-  "file": "egg-masala.jpg",
-  "pexels_id": 40257046,
-  "by": "Thamizhpparithi Maari",
-  "url": "https://commons.wikimedia.org/wiki/File:Egg_Masala.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Egg Masala.jpg"
+  "file": "egg-masala-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Egg Masala"
  },
  "Dal Fry": {
-  "file": "dal-fry.jpg",
-  "pexels_id": 40697889,
-  "by": "Mailz2kumar",
-  "url": "https://commons.wikimedia.org/wiki/File:Dal_Fry.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Dal Fry.JPG"
+  "file": "dal-fry-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Dal Fry"
  },
  "Chicken Tikka Masala": {
-  "file": "chicken-tikka-masala.jpg",
-  "pexels_id": 40971235,
-  "by": "Sohini Kumar",
-  "url": "https://commons.wikimedia.org/wiki/File:Butter_Nan_and_Chicken_Tikka_Masala.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Butter Nan and Chicken Tikka Masala.jpg"
+  "file": "chicken-tikka-masala-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chicken Tikka Masala"
  },
  "Kadai Chicken": {
-  "file": "kadai-chicken.jpg",
-  "pexels_id": 40847447,
-  "by": "Keerthi93",
-  "url": "https://commons.wikimedia.org/wiki/File:Kadai_chicken.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Kadai chicken.jpg"
+  "file": "kadai-chicken-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Kadai Chicken"
  },
  "Chicken Curry": {
   "file": "chicken-curry-ai.jpg",
@@ -1203,12 +1116,9 @@
   "alt": "AI-generated editorial food photo for Chicken Curry"
  },
  "Chicken Chettinad": {
-  "file": "chicken-chettinad.jpg",
-  "pexels_id": 40021716,
-  "by": "Thamizhpparithi Maari",
-  "url": "https://commons.wikimedia.org/wiki/File:A_close-up_of_Chicken_Chettinad.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "A close-up of Chicken Chettinad.jpg"
+  "file": "chicken-chettinad-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chicken Chettinad"
  },
  "Chicken Korma": {
   "file": "chicken-korma.jpg",
@@ -1219,60 +1129,39 @@
   "alt": "Lamb Saag and Chicken Korma - Northern Indian, Palms Food Court.jpg"
  },
  "Chicken Do Pyaza": {
-  "file": "chicken-do-pyaza.jpg",
-  "pexels_id": 40944959,
-  "by": "Deboli Dutta",
-  "url": "https://commons.wikimedia.org/wiki/File:Chicken_do_pyaza.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Chicken do pyaza.JPG"
+  "file": "chicken-do-pyaza-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chicken Do Pyaza"
  },
  "Mutton Curry": {
-  "file": "mutton-curry.jpg",
-  "pexels_id": 40677177,
-  "by": "UserWiki",
-  "url": "https://commons.wikimedia.org/wiki/File:Mutton_Curry_with_Rice.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Mutton Curry with Rice.jpg"
+  "file": "mutton-curry-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Mutton Curry"
  },
  "Mutton Rogan Josh": {
-  "file": "mutton-rogan-josh.jpg",
-  "pexels_id": 40877174,
-  "by": "Karan1dhawan",
-  "url": "https://commons.wikimedia.org/wiki/File:Mutton_rogan_josh_in_blue_bowl.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Mutton rogan josh in blue bowl.jpg"
+  "file": "mutton-rogan-josh-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Mutton Rogan Josh"
  },
  "Fish Masala": {
-  "file": "fish-masala.jpg",
-  "pexels_id": 40833766,
-  "by": "Connie Ma from Chicago, United States of America",
-  "url": "https://commons.wikimedia.org/wiki/File:Masala_fish_fry_with_onions_in_Alappuzha.jpg",
-  "license": "CC BY-SA 2.0",
-  "alt": "Masala fish fry with onions in Alappuzha.jpg"
+  "file": "fish-masala-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Fish Masala"
  },
  "Prawn Masala": {
-  "file": "prawn-masala.jpg",
-  "pexels_id": 24905968,
-  "by": "Jon Sullivan",
-  "url": "https://commons.wikimedia.org/wiki/File:Shrimp_masala_made_with_jumbo_prawns.jpg",
-  "license": "Public domain",
-  "alt": "Shrimp masala made with jumbo prawns.jpg"
+  "file": "prawn-masala-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Prawn Masala"
  },
  "Egg Bhurji": {
-  "file": "egg-bhurji.jpg",
-  "pexels_id": 40695714,
-  "by": "Essh2981",
-  "url": "https://commons.wikimedia.org/wiki/File:Egg-bhurji.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Egg-bhurji.jpg"
+  "file": "egg-bhurji-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Egg Bhurji"
  },
  "Kothu Parotta (Chicken)": {
-  "file": "kothu-parotta-chicken.jpg",
-  "pexels_id": 39475723,
-  "by": "KARTY JazZ",
-  "url": "https://commons.wikimedia.org/wiki/File:Kothu_Parotta_(Chicken)_as_served_in_Tamil_Nadu,_India.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Kothu Parotta (Chicken) as served in Tamil Nadu, India.jpg"
+  "file": "kothu-parotta-chicken-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Kothu Parotta (Chicken)"
  },
  "Tandoori Roti": {
   "file": "tandoori-roti-ai.jpg",
@@ -1395,172 +1284,109 @@
   "alt": "AI-generated editorial food photo for Pickle"
  },
  "Gulab Jamun (2 pcs)": {
-  "file": "gulab-jamun-2-pcs.jpg",
-  "pexels_id": 33160273,
-  "by": "Premnath Thirumalaisamy",
-  "url": "https://commons.wikimedia.org/wiki/File:1_Gulab_Jamun_Mithai_Sweets_of_India.jpg",
-  "license": "CC BY 2.0",
-  "alt": "1 Gulab Jamun Mithai Sweets of India.jpg"
+  "file": "gulab-jamun-2-pcs-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Gulab Jamun (2 pcs)"
  },
  "Rasmalai (2 pcs)": {
-  "file": "rasmalai-2-pcs.jpg",
-  "pexels_id": 7162666,
-  "by": "Secretlondon",
-  "url": "https://commons.wikimedia.org/wiki/File:Rasmalai_Secretlondon_09.jpg",
-  "license": "CC BY-SA 3.0",
-  "alt": "Rasmalai Secretlondon 09.jpg"
+  "file": "rasmalai-2-pcs-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Rasmalai (2 pcs)"
  },
  "Rasgulla (2 pcs)": {
-  "file": "rasgulla-2-pcs.jpg",
-  "pexels_id": 40693044,
-  "by": "Charx0r",
-  "url": "https://commons.wikimedia.org/wiki/File:Rasgulla_1.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Rasgulla 1.JPG"
+  "file": "rasgulla-2-pcs-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Rasgulla (2 pcs)"
  },
  "Gajar Halwa": {
-  "file": "gajar-halwa.jpg",
-  "pexels_id": 28439029,
-  "by": "rovingI",
-  "url": "https://commons.wikimedia.org/wiki/File:Gajar_Halwa_(Carrot_fudge).jpg",
-  "license": "CC BY 2.0",
-  "alt": "Gajar Halwa (Carrot fudge).jpg"
+  "file": "gajar-halwa-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Gajar Halwa"
  },
  "Kesari": {
-  "file": "kesari.jpg",
-  "pexels_id": 39753111,
-  "by": "AntanO",
-  "url": "https://commons.wikimedia.org/wiki/File:Kesari.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Kesari.jpg"
+  "file": "kesari-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Kesari"
  },
  "Payasam": {
-  "file": "payasam.jpg",
-  "pexels_id": 14918727,
-  "by": "Navaneeth Krishnan S",
-  "url": "https://commons.wikimedia.org/wiki/File:Dal-payasam.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Dal-payasam.JPG"
+  "file": "payasam-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Payasam"
  },
  "Kheer": {
-  "file": "kheer.jpg",
-  "pexels_id": 29631430,
-  "by": "ohbernadine",
-  "url": "https://commons.wikimedia.org/wiki/File:Kheer_Indian_Sweet_Dessert_Mithai_2010.jpg",
-  "license": "CC BY-SA 2.0",
-  "alt": "Kheer Indian Sweet Dessert Mithai 2010.jpg"
+  "file": "kheer-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Kheer"
  },
  "Jalebi": {
-  "file": "jalebi.jpg",
-  "pexels_id": 39852052,
-  "by": "Vyom25",
-  "url": "https://commons.wikimedia.org/wiki/File:Jalebi_a_sweer_dish.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Jalebi a sweer dish.JPG"
+  "file": "jalebi-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Jalebi"
  },
  "Moong Dal Halwa": {
-  "file": "moong-dal-halwa.jpg",
-  "pexels_id": 40832897,
-  "by": "WeakieFoo",
-  "url": "https://commons.wikimedia.org/wiki/File:Moong_Dal_Halwa.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Moong Dal Halwa.JPG"
+  "file": "moong-dal-halwa-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Moong Dal Halwa"
  },
  "Ice Cream (Chocolate)": {
-  "file": "ice-cream-chocolate.jpg",
-  "pexels_id": 51439711,
-  "by": "www.Pixel.la Free Stock Photos",
-  "url": "https://commons.wikimedia.org/wiki/File:Food-ice-cream_(24244079871).jpg",
-  "license": "CC0",
-  "alt": "Food-ice-cream (24244079871).jpg"
+  "file": "ice-cream-chocolate-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Ice Cream (Chocolate)"
  },
  "Ice Cream (Strawberry)": {
-  "file": "ice-cream-strawberry.jpg",
-  "pexels_id": 51440556,
-  "by": "www.Pixel.la Free Stock Photos",
-  "url": "https://commons.wikimedia.org/wiki/File:Food-city-theme-summer-ice-cream_(24325585885).jpg",
-  "license": "CC0",
-  "alt": "Food-city-theme-summer-ice-cream (24325585885).jpg"
+  "file": "ice-cream-strawberry-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Ice Cream (Strawberry)"
  },
  "Brownie with Ice Cream": {
-  "file": "brownie-with-ice-cream.jpg",
-  "pexels_id": 24281640,
-  "by": "Ewan Munro from London, UK",
-  "url": "https://commons.wikimedia.org/wiki/File:Chocolate_brownie_with_a_scoop_of_icecream_from_Gowlett,_Peckham,_London.jpg",
-  "license": "CC BY-SA 2.0",
-  "alt": "Chocolate brownie with a scoop of icecream from Gowlett, Peckham, London.jpg"
+  "file": "brownie-with-ice-cream-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Brownie with Ice Cream"
  },
  "Sizzling Brownie": {
-  "file": "sizzling-brownie.jpg",
-  "pexels_id": 40763124,
-  "by": "Nathaniel Andrews",
-  "url": "https://commons.wikimedia.org/wiki/File:Sizzling_Brownie.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Sizzling Brownie.jpg"
+  "file": "sizzling-brownie-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Sizzling Brownie"
  },
  "Chocolate Cake (Slice)": {
-  "file": "chocolate-cake-slice.jpg",
-  "pexels_id": 55382151,
-  "by": "Shari's Berries",
-  "url": "https://commons.wikimedia.org/wiki/File:Chocolate_angel_food_cake_with_various_toppings.jpg",
-  "license": "CC BY 2.0",
-  "alt": "Chocolate angel food cake with various toppings.jpg"
+  "file": "chocolate-cake-slice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chocolate Cake (Slice)"
  },
  "Black Forest Cake (Slice)": {
-  "file": "black-forest-cake-slice.jpg",
-  "pexels_id": 40764832,
-  "by": "Bhavyaa Singh",
-  "url": "https://commons.wikimedia.org/wiki/File:Black_Forest_Cake.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Black Forest Cake.jpg"
+  "file": "black-forest-cake-slice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Black Forest Cake (Slice)"
  },
  "Pineapple Cake (Slice)": {
-  "file": "pineapple-cake-slice.jpg",
-  "pexels_id": 5572254,
-  "by": "Hannes Grobe (talk)",
-  "url": "https://commons.wikimedia.org/wiki/File:Pineapple-cake2_hg.jpg",
-  "license": "CC BY 3.0",
-  "alt": "Pineapple-cake2 hg.jpg"
+  "file": "pineapple-cake-slice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Pineapple Cake (Slice)"
  },
  "Red Velvet Cake (Slice)": {
-  "file": "red-velvet-cake-slice.jpg",
-  "pexels_id": 5990967,
-  "by": "Kohakhu",
-  "url": "https://commons.wikimedia.org/wiki/File:Southern_Red_Velvet_Cake.jpg",
-  "license": "Public domain",
-  "alt": "Southern Red Velvet Cake.jpg"
+  "file": "red-velvet-cake-slice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Red Velvet Cake (Slice)"
  },
  "Cheesecake (Slice)": {
-  "file": "cheesecake-slice.jpg",
-  "pexels_id": 4129595,
-  "by": "Brian from Bountiful, Utah, USA",
-  "url": "https://commons.wikimedia.org/wiki/File:Chocolate_cheesecake.jpg",
-  "license": "CC BY 2.0",
-  "alt": "Chocolate cheesecake.jpg"
+  "file": "cheesecake-slice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Cheesecake (Slice)"
  },
  "Fruit Salad with Ice Cream": {
-  "file": "fruit-salad-with-ice-cream.jpg",
-  "pexels_id": 40975762,
-  "by": "Reshmi R S",
-  "url": "https://commons.wikimedia.org/wiki/File:Fruit_salad_with_icecream.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Fruit salad with icecream.jpg"
+  "file": "fruit-salad-with-ice-cream-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Fruit Salad with Ice Cream"
  },
  "Gulab Jamun with Ice Cream": {
-  "file": "gulab-jamun-with-ice-cream.jpg",
-  "pexels_id": 40833279,
-  "by": "Yousufwerewolf",
-  "url": "https://commons.wikimedia.org/wiki/File:Gulab_jamun_with_Vanilla_Ice_cream.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Gulab jamun with Vanilla Ice cream.jpg"
+  "file": "gulab-jamun-with-ice-cream-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Gulab Jamun with Ice Cream"
  },
  "Chocolate Lava Cake": {
-  "file": "chocolate-lava-cake.jpg",
-  "pexels_id": 101188500,
-  "by": "Sharon Chen from Austin, United States",
-  "url": "https://commons.wikimedia.org/wiki/File:Chocolate_Lava_Cake-2_(29044642816).jpg",
-  "license": "CC BY 2.0",
-  "alt": "Chocolate Lava Cake-2 (29044642816).jpg"
+  "file": "chocolate-lava-cake-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chocolate Lava Cake"
  },
  "Plain Cake (Slice)": {
   "file": "plain-cake-slice-ai.jpg",
@@ -1583,12 +1409,9 @@
   "alt": "AI-generated editorial food photo for Chicken Puff"
  },
  "Rusk (Pack)": {
-  "file": "rusk-pack.jpg",
-  "pexels_id": 40423248,
-  "by": "Thamizhpparithi Maari",
-  "url": "https://commons.wikimedia.org/wiki/File:Rusk.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Rusk.jpg"
+  "file": "rusk-pack-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Rusk (Pack)"
  },
  "Bread (Loaf)": {
   "file": "bread-loaf-ai.jpg",
@@ -1731,12 +1554,9 @@
   "alt": "AI-generated editorial food photo for Fish Curry"
  },
  "Kothu Parotta (Egg)": {
-  "file": "kothu-parotta-egg.jpg",
-  "pexels_id": 37139348,
-  "by": "KARTY JazZ",
-  "url": "https://commons.wikimedia.org/wiki/File:Veg_Kothu_Parotta_served_in_Tamil_Nadu.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Veg Kothu Parotta served in Tamil Nadu.JPG"
+  "file": "kothu-parotta-egg-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Kothu Parotta (Egg)"
  },
  "Chapati": {
   "file": "chapati-ai.jpg",
@@ -1749,20 +1569,14 @@
   "alt": "AI-generated editorial food photo for Sprouts Salad"
  },
  "Ice Cream (Vanilla)": {
-  "file": "ice-cream-vanilla.jpg",
-  "pexels_id": 17519312,
-  "by": "ynnil",
-  "url": "https://commons.wikimedia.org/wiki/File:Cookies_n_cream_ice_cream_cake!.jpg",
-  "license": "CC BY-SA 2.0",
-  "alt": "Cookies n cream ice cream cake!.jpg"
+  "file": "ice-cream-vanilla-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Ice Cream (Vanilla)"
  },
  "Ice Cream (Butterscotch)": {
-  "file": "ice-cream-butterscotch.jpg",
-  "pexels_id": 61666221,
-  "by": "Evan Kirby evankirby2",
-  "url": "https://commons.wikimedia.org/wiki/File:Melting_Ice_Cream_(Unsplash).jpg",
-  "license": "CC0",
-  "alt": "Melting Ice Cream (Unsplash).jpg"
+  "file": "ice-cream-butterscotch-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Ice Cream (Butterscotch)"
  },
  "Sundae": {
   "file": "sundae-ai.jpg",
@@ -2063,5 +1877,55 @@
   "file": "veg-maggi-ai.jpg",
   "source": "OpenAI ImageGen",
   "alt": "AI-generated editorial food photo for Veg Maggi"
+ },
+ "Veg Puff": {
+  "file": "veg-puff-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Puff"
+ },
+ "Pepper Chicken Masala": {
+  "file": "pepper-chicken-masala-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Pepper Chicken Masala"
+ },
+ "Chicken Salna": {
+  "file": "chicken-salna-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chicken Salna"
+ },
+ "Mix Veg Curry": {
+  "file": "mix-veg-curry-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Mix Veg Curry"
+ },
+ "Sambar Main Course (Veg)": {
+  "file": "sambar-main-course-veg-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Sambar Main Course (Veg)"
+ },
+ "Veg Kurma": {
+  "file": "veg-kurma-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Kurma"
+ },
+ "Veg Steamed Momos (6 pcs)": {
+  "file": "veg-steamed-momos-6-pcs-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Steamed Momos (6 pcs)"
+ },
+ "Paneer Steamed Momos (6 pcs)": {
+  "file": "paneer-steamed-momos-6-pcs-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Paneer Steamed Momos (6 pcs)"
+ },
+ "Veg Fried Momos (6 pcs)": {
+  "file": "veg-fried-momos-6-pcs-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Fried Momos (6 pcs)"
+ },
+ "Cheese Corn Momos (6 pcs)": {
+  "file": "cheese-corn-momos-6-pcs-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Cheese Corn Momos (6 pcs)"
  }
 }

@@ -629,3 +629,75 @@ Veg Maggi: AI-generated editorial food photo, no external attribution required
 Veg Manchurian (Dry): AI-generated editorial food photo, no external attribution required
 Veg Manchurian (Gravy): AI-generated editorial food photo, no external attribution required
 Veg Schezwan Fried Rice: AI-generated editorial food photo, no external attribution required
+Rusk (Pack): AI-generated editorial food photo, no external attribution required
+Veg Puff: AI-generated editorial food photo, no external attribution required
+Gulab Jamun (2 pcs): AI-generated editorial food photo, no external attribution required
+Rasgulla (2 pcs): AI-generated editorial food photo, no external attribution required
+Gajar Halwa: AI-generated editorial food photo, no external attribution required
+Kesari: AI-generated editorial food photo, no external attribution required
+Payasam: AI-generated editorial food photo, no external attribution required
+Kheer: AI-generated editorial food photo, no external attribution required
+Jalebi: AI-generated editorial food photo, no external attribution required
+Moong Dal Halwa: AI-generated editorial food photo, no external attribution required
+Ice Cream (Vanilla): AI-generated editorial food photo, no external attribution required
+Ice Cream (Chocolate): AI-generated editorial food photo, no external attribution required
+Ice Cream (Strawberry): AI-generated editorial food photo, no external attribution required
+Ice Cream (Butterscotch): AI-generated editorial food photo, no external attribution required
+Brownie with Ice Cream: AI-generated editorial food photo, no external attribution required
+Chocolate Cake (Slice): AI-generated editorial food photo, no external attribution required
+Black Forest Cake (Slice): AI-generated editorial food photo, no external attribution required
+Pineapple Cake (Slice): AI-generated editorial food photo, no external attribution required
+Cheesecake (Slice): AI-generated editorial food photo, no external attribution required
+Fruit Salad with Ice Cream: AI-generated editorial food photo, no external attribution required
+Gulab Jamun with Ice Cream: AI-generated editorial food photo, no external attribution required
+Chocolate Lava Cake: AI-generated editorial food photo, no external attribution required
+Rasmalai (2 pcs): AI-generated editorial food photo, no external attribution required
+Sizzling Brownie: AI-generated editorial food photo, no external attribution required
+Red Velvet Cake (Slice): AI-generated editorial food photo, no external attribution required
+Chicken Tikka Masala: AI-generated editorial food photo, no external attribution required
+Kadai Chicken: AI-generated editorial food photo, no external attribution required
+Chicken Chettinad: AI-generated editorial food photo, no external attribution required
+Pepper Chicken Masala: AI-generated editorial food photo, no external attribution required
+Chicken Do Pyaza: AI-generated editorial food photo, no external attribution required
+Chicken Salna: AI-generated editorial food photo, no external attribution required
+Mutton Curry: AI-generated editorial food photo, no external attribution required
+Mutton Rogan Josh: AI-generated editorial food photo, no external attribution required
+Fish Masala: AI-generated editorial food photo, no external attribution required
+Prawn Masala: AI-generated editorial food photo, no external attribution required
+Egg Bhurji: AI-generated editorial food photo, no external attribution required
+Kothu Parotta (Egg): AI-generated editorial food photo, no external attribution required
+Kothu Parotta (Chicken): AI-generated editorial food photo, no external attribution required
+Paneer Butter Masala: AI-generated editorial food photo, no external attribution required
+Kadai Paneer: AI-generated editorial food photo, no external attribution required
+Palak Paneer: AI-generated editorial food photo, no external attribution required
+Paneer Tikka Masala: AI-generated editorial food photo, no external attribution required
+Matar Paneer: AI-generated editorial food photo, no external attribution required
+Dal Tadka: AI-generated editorial food photo, no external attribution required
+Dal Makhani: AI-generated editorial food photo, no external attribution required
+Chana Masala: AI-generated editorial food photo, no external attribution required
+Aloo Jeera: AI-generated editorial food photo, no external attribution required
+Bhindi Masala: AI-generated editorial food photo, no external attribution required
+Baingan Bharta: AI-generated editorial food photo, no external attribution required
+Mix Veg Curry: AI-generated editorial food photo, no external attribution required
+Malai Kofta: AI-generated editorial food photo, no external attribution required
+Mushroom Masala: AI-generated editorial food photo, no external attribution required
+Sambar Main Course (Veg): AI-generated editorial food photo, no external attribution required
+Egg Curry: AI-generated editorial food photo, no external attribution required
+Egg Masala: AI-generated editorial food photo, no external attribution required
+Dal Fry: AI-generated editorial food photo, no external attribution required
+Shahi Paneer: AI-generated editorial food photo, no external attribution required
+Veg Kolhapuri: AI-generated editorial food photo, no external attribution required
+Veg Kurma: AI-generated editorial food photo, no external attribution required
+Veg Steamed Momos (6 pcs): AI-generated editorial food photo, no external attribution required
+Paneer Steamed Momos (6 pcs): AI-generated editorial food photo, no external attribution required
+Veg Fried Momos (6 pcs): AI-generated editorial food photo, no external attribution required
+Chicken Fried Momos (6 pcs): AI-generated editorial food photo, no external attribution required
+Cheese Corn Momos (6 pcs): AI-generated editorial food photo, no external attribution required
+Veg Roll: AI-generated editorial food photo, no external attribution required
+Paneer Roll: AI-generated editorial food photo, no external attribution required
+Egg Roll: AI-generated editorial food photo, no external attribution required
+Chicken Roll: AI-generated editorial food photo, no external attribution required
+Falafel Wrap: AI-generated editorial food photo, no external attribution required
+Veg Tacos: AI-generated editorial food photo, no external attribution required
+Chicken Tacos: AI-generated editorial food photo, no external attribution required
+Veg Burrito: AI-generated editorial food photo, no external attribution required
