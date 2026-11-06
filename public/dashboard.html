@@ -130,7 +130,7 @@
           <div class="row"><div><label for="blMobile">Mobile <span class="muted">(optional)</span></label><input id="blMobile" type="tel" inputmode="tel" maxlength="16"></div>
           <div><label for="blName">Name <span class="muted">(optional)</span></label><input id="blName" maxlength="60"></div></div>
           <label>Received by</label>
-          <div class="st-methods" id="blMethods"><button type="button" data-m="cash">CASH</button><button type="button" class="ghost" data-m="upi">UPI</button><button type="button" class="ghost" data-m="card">CARD</button></div>
+          <div class="st-methods" id="blMethods"><button type="button" data-m="cash">CASH</button><button type="button" class="ghost" data-m="pos">POS</button></div>
           <div class="err" id="blErr" role="alert"></div>
           <div class="card-foot"><button type="button" class="ghost" id="blClear">Clear</button><button type="button" id="blGo">Create bill &amp; print</button></div>
         </div>
@@ -516,7 +516,7 @@ async function blLoadHistory() {
   const from = $('#blFrom').value, to = $('#blTo').value;
   try {
     const r = await api(`/api/v1/billing/bills?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`); bl.info = r.restaurant; blBills = r.bills;
-    const m = r.summary.by_method, split = ['cash', 'upi', 'card', 'online'].filter((k) => m[k]).map((k) => `${k.toUpperCase()} ${rupees(m[k])}`).join(' · ') || '—';
+    const m = r.summary.by_method, split = ['cash', 'pos', 'upi', 'card', 'online'].filter((k) => m[k]).map((k) => `${k.toUpperCase()} ${rupees(m[k])}`).join(' · ') || '—';
     $('#blStats').innerHTML = [['Bills', r.summary.count, 'hl'], ['Sales', rupees(r.summary.total)], ['Tips', rupees(r.summary.tips)], ['By payment', `<small>${split}</small>`]].map(([l, v, c]) => `<div class="stat ${c || ''}"><span>${l}</span><b>${v}</b></div>`).join('');
     $('#blList').innerHTML = r.bills.length ? `<div class="table-wrap"><table><thead><tr><th>Bill</th><th>Date</th><th>Customer</th><th>Items</th><th>Paid by</th><th>Total</th><th></th></tr></thead><tbody>${r.bills.map((b) => `<tr><td><b>${esc(b.number)}</b><br><span class="pill">${b.source === 'counter' ? 'Counter' : b.table ? 'Table ' + esc(b.table) : 'Order'}</span></td><td>${esc(new Date(b.paid_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }))}</td><td>${esc(b.customer?.name || '')}${b.customer?.mobile ? `<br><span class="muted small">${esc(b.customer.mobile)}</span>` : ''}</td><td class="small">${b.items.map((i) => `${i.qty}× ${esc(i.name)}`).join(', ')}</td><td>${esc((b.method || 'online').toUpperCase())}</td><td><b>${rupees(b.total)}</b></td><td><button class="sm ghost" data-bp="${b.id}">Print</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">No bills in these dates.</p>';
   } catch (er) { toast(er.message); }

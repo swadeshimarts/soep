@@ -259,8 +259,8 @@ test('payment: tip, pay at the counter, manager records it', async () => {
   await new Promise(r => setTimeout(r, 100));
   assert.equal(ktc.events.some(e => e.ev === 'attention'), false, 'the kitchen must not get payment alerts');
   assert.equal((await call('POST', `/api/v1/staff/orders/${id}/paid`, { token: m, json: { method: 'bitcoin' } })).status, 400);
-  const paid = await call('POST', `/api/v1/staff/orders/${id}/paid`, { token: m, json: { method: 'upi', tip: 80 } });
-  assert.equal(paid.status, 200); assert.equal(paid.body.order.status, 'paid'); assert.equal(paid.body.order.total, 1161); assert.equal(paid.body.order.payment.method, 'upi');
+  const paid = await call('POST', `/api/v1/staff/orders/${id}/paid`, { token: m, json: { method: 'pos', tip: 80 } });
+  assert.equal(paid.status, 200); assert.equal(paid.body.order.status, 'paid'); assert.equal(paid.body.order.total, 1161); assert.equal(paid.body.order.payment.method, 'pos');
   // paid is final: nothing moves, nothing is paid twice, the tip is locked
   assert.equal((await call('POST', `/api/v1/staff/orders/${id}/paid`, { token: m, json: { method: 'cash' } })).status, 409);
   assert.equal((await call('PATCH', `/api/v1/public/orders/${id}/tip`, { ...H, json: { tip: 1 } })).status, 409);
@@ -429,16 +429,17 @@ test('billing: counter bills for walk-ins and the bill history', async () => {
   const bad = await call('POST', '/api/v1/billing/bills', { token: o, json: { method: 'gold', items: [{ item_id: S.a.cola.id, qty: 1 }] } });
   assert.equal(bad.status, 400);
   assert.equal((await call('POST', '/api/v1/billing/bills', { token: o, json: { method: 'cash', items: [] } })).status, 400);
-  const make = (extra = {}) => call('POST', '/api/v1/billing/bills', { token: o, json: { method: 'upi', items: [{ item_id: S.a.cola.id, qty: 3 }], ...extra } });
+  const make = (extra = {}) => call('POST', '/api/v1/billing/bills', { token: o, json: { method: 'pos', items: [{ item_id: S.a.cola.id, qty: 3 }], ...extra } });
   const b = await make({ idem_key: 'bill-1', name: 'Ravi', mobile: '9811100022' });
   assert.equal(b.status, 201); assert.equal(b.body.bill.source, 'counter'); assert.match(b.body.bill.number, /^#\d+$/);
-  assert.equal(b.body.bill.total, 181.5); assert.equal(b.body.bill.method, 'upi');
+  assert.equal(b.body.bill.total, 181.5); assert.equal(b.body.bill.method, 'pos');
+  assert.equal((await make({ method: 'upi' })).status, 400, 'only cash and POS are accepted'); assert.equal((await make({ method: 'card' })).status, 400);
   assert.equal((await make({ idem_key: 'bill-1' })).body.bill.id, b.body.bill.id, 'a double tap does not make a second bill');
   const h = await call('GET', '/api/v1/billing/bills', { token: o });
   assert.equal(h.status, 200);
   assert.ok(h.body.bills.some(x => x.id === b.body.bill.id));
   assert.equal(h.body.summary.count, h.body.bills.length);
-  assert.ok(h.body.summary.by_method.upi >= 181.5);
+  assert.ok(h.body.summary.by_method.pos >= 181.5);
   assert.equal((await call('GET', '/api/v1/billing/bills?from=2020-02-01&to=2019-01-01', { token: o })).status, 400);
   assert.equal((await call('GET', '/api/v1/billing/bills', { token: S.a.staff.kitchen })).status, 403);
 });

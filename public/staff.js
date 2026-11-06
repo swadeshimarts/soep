@@ -128,7 +128,7 @@ async function payDialog(o) {
     <label>Tip (₹)</label><input id="pyTip" type="number" min="0" step="1" inputmode="numeric" value="${o.tip || 0}">
     <p class="st-total big"><span>Total to collect</span><b id="pyTotal">${rupees(o.total)}</b></p>
     ${o.payment?.requested === 'counter' ? '<p class="note">The customer asked to pay at the counter.</p>' : ''}
-    <label>Received by</label><div class="st-methods" id="pyMethods">${['cash', 'upi', 'card'].map((x, i) => `<button type="button" class="${i ? 'ghost' : ''}" data-m="${x}">${x.toUpperCase()}</button>`).join('')}</div>
+    <label>Received by</label><div class="st-methods" id="pyMethods">${['cash', 'pos'].map((x, i) => `<button type="button" class="${i ? 'ghost' : ''}" data-m="${x}">${x.toUpperCase()}</button>`).join('')}</div>
     <div class="err" id="pyErr" role="alert"></div>
     <div class="card-foot"><button class="ghost" type="button" data-close>Close</button><button id="pyGo" type="button">Mark as paid</button></div>` });
   const upd = () => { $('#pyTotal', m).textContent = rupees(o.subtotal + Math.max(0, Number($('#pyTip', m).value) || 0)); };
