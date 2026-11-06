@@ -534,10 +534,13 @@ $('#blSubs').addEventListener('click', (e) => {
 // On a computer the billing screen fills the window exactly (no page scrolling): both cards get the same height, only their lists scroll inside.
 function blFit() {
   const g = document.querySelector('.bl-grid'); if (!g || g.offsetParent === null) return;
-  g.style.height = innerWidth > 860 ? Math.max(460, innerHeight - g.getBoundingClientRect().top - 20) + 'px' : '';
+  if (innerWidth <= 860) { g.style.height = ''; return; }
+  g.style.height = Math.max(460, innerHeight - g.getBoundingClientRect().top - 20) + 'px';
+  const over = document.documentElement.scrollHeight - innerHeight; // whatever still makes the page scroll (page padding below the cards) is taken off
+  if (over > 0) g.style.height = Math.max(460, g.offsetHeight - over) + 'px';
 }
 addEventListener('resize', blFit);
-function openBilling() { blRenderItems(); blRenderBill(); blFit(); }
+function openBilling() { blRenderItems(); blRenderBill(); blFit(); requestAnimationFrame(blFit); }
 
 let showTab;
 (async () => {
