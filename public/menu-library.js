@@ -12,7 +12,7 @@ window.MenuLibrary = (() => {
       <div class="subtabs" style="margin-bottom:12px"><button type="button" data-t="items" class="on">Dishes</button><button type="button" data-t="cats">Categories</button></div>
       <div data-p="items">
         <div class="filters lib-filters"><input type="search" data-q placeholder="Search dishes from all restaurants…" aria-label="Search dishes"><select data-rest aria-label="Restaurant"><option value="">All restaurants</option></select></div>
-        <div class="lib-chips" data-chips></div>
+        <div class="lib-chipbar"><button type="button" class="lib-arr" data-sl="-1" aria-label="Scroll categories left">‹</button><div class="lib-chips" data-chips></div><button type="button" class="lib-arr" data-sl="1" aria-label="Scroll categories right">›</button></div>
         <label class="check lib-all"><input type="checkbox" data-all> <span data-alllbl>Select all</span></label>
         <div class="lib-list" data-list>${skelRows(5)}</div>
         <div class="actions" style="justify-content:center;margin-top:10px"><button type="button" class="ghost sm hidden" data-more>Load more</button></div>
@@ -42,10 +42,23 @@ window.MenuLibrary = (() => {
         const k = c.name.toLowerCase(), e = byName.get(k) || { name: c.name, n: 0 };
         e.n += c.items; byName.set(k, e); rests.set(c.restaurant_id, c.restaurant);
       }
-      q('[data-chips]').innerHTML = `<button type="button" class="lib-chip ${filter.category ? '' : 'on'}" data-c="">All</button>` +
+      const chips = q('[data-chips]'), keep = chips.scrollLeft; // a redraw must not send the row back to the start
+      chips.innerHTML = `<button type="button" class="lib-chip ${filter.category ? '' : 'on'}" data-c="">All</button>` +
         [...byName.values()].map((e) => `<button type="button" class="lib-chip ${filter.category.toLowerCase() === e.name.toLowerCase() ? 'on' : ''}" data-c="${esc(e.name)}">${esc(e.name)} <span class="muted">${e.n}</span></button>`).join('');
+      chips.scrollLeft = keep;
       q('[data-rest]').innerHTML = '<option value="">All restaurants</option>' + [...rests].sort((a, b) => a[1].localeCompare(b[1])).map(([id, n]) => `<option value="${id}" ${String(id) === filter.restaurant_id ? 'selected' : ''}>${esc(n)}</option>`).join('');
     }
+
+    // the chip row scrolls sideways with the arrows, the mouse wheel, a mouse drag, or touch
+    (() => {
+      const row = q('[data-chips]'); let down = null, moved = false;
+      m.querySelectorAll('[data-sl]').forEach((b) => b.addEventListener('click', () => row.scrollBy({ left: Number(b.dataset.sl) * Math.max(row.clientWidth * 0.7, 120), behavior: 'smooth' })));
+      row.addEventListener('wheel', (e) => { if (row.scrollWidth > row.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); row.scrollLeft += e.deltaY; } }, { passive: false });
+      row.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { down = { x: e.clientX, left: row.scrollLeft }; moved = false; } });
+      window.addEventListener('pointermove', (e) => { if (!down) return; const dx = e.clientX - down.x; if (Math.abs(dx) > 5) moved = true; if (moved) row.scrollLeft = down.left - dx; });
+      window.addEventListener('pointerup', () => { down = null; });
+      row.addEventListener('click', (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+    })();
 
     // ---- dishes ----
     function drawDishes() {
