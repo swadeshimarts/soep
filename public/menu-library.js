@@ -128,13 +128,32 @@ window.MenuLibrary = (() => {
     });
     q('[data-add]').addEventListener('click', async () => {
       q('[data-err]').textContent = ''; q('[data-add]').disabled = true;
+      // Added in small batches so the percentage can move: the categories first, then the dishes 20 at a time.
+      const prog = document.createElement('div'); prog.innerHTML = '<div class="g3d-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="small g3d-msg" aria-live="polite">Preparing…</div>';
+      q('[data-err]').insertAdjacentElement('beforebegin', prog);
+      const fill = prog.querySelector('i'), msg = prog.querySelector('.g3d-msg'), pbar = prog.firstElementChild;
+      let done = 0;
       try {
-        const withItems = q('[data-with]').checked;
-        const r = await api(`${base}/library/import`, 'POST', { items: [...dishes.keys()], categories: [...categories.keys()].map((category_id) => ({ category_id, with_items: withItems })) });
+        const withItems = q('[data-with]').checked, cats = [...categories.values()];
+        const ids = new Set(dishes.keys());
+        if (withItems) for (const c of cats) { // the dishes of each chosen category
+          for (let off = 0, total = 1; off < total; off += 100) {
+            const r = await api(`${base}/library/items?${new URLSearchParams({ category: c.name, restaurant_id: c.restaurant_id, limit: 100, offset: off })}`);
+            total = r.total; r.items.forEach((d) => ids.add(d.id));
+            if (!r.items.length) break;
+          }
+        }
+        const list = [...ids], work = cats.length + list.length;
+        let added = 0, newCats = 0, skipped = 0;
+        const show = () => { const pct = work ? Math.round((done / work) * 100) : 100; fill.style.width = pct + '%'; pbar.setAttribute('aria-valuenow', pct); msg.textContent = `Adding to your menu… ${pct}%  (${done} of ${work})`; };
+        show();
+        const tally = (r) => { added += r.added_items; newCats += r.added_categories; skipped += r.skipped_items; };
+        if (cats.length) { tally(await api(`${base}/library/import`, 'POST', { items: [], categories: cats.map((c) => ({ category_id: c.category_id, with_items: false })) })); done += cats.length; show(); }
+        for (let k = 0; k < list.length; k += 20) { const part = list.slice(k, k + 20); tally(await api(`${base}/library/import`, 'POST', { items: part, categories: [] })); done += part.length; show(); }
         closeModal();
-        toast([`Added ${plural(r.added_items, 'dish', 'dishes')}`, r.added_categories && `${plural(r.added_categories, 'new category', 'new categories')}`, r.skipped_items && `${r.skipped_items} skipped (already in this menu)`].filter(Boolean).join(', '));
+        toast([`Added ${plural(added, 'dish', 'dishes')}`, newCats && `${plural(newCats, 'new category', 'new categories')}`, skipped && `${skipped} skipped (already in this menu)`].filter(Boolean).join(', '));
         await onDone?.();
-      } catch (er) { q('[data-err]').textContent = er.message; q('[data-add]').disabled = false; }
+      } catch (er) { prog.remove(); q('[data-err]').textContent = er.message + (done ? ' Some items were already added.' : ''); q('[data-add]').disabled = false; if (done) onDone?.(); }
     });
 
     counter();
