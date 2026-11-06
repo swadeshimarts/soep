@@ -91,7 +91,7 @@ window.MenuManager = (() => {
       const list = q('[data-catlist]', m);
       const draw = () => {
         list.innerHTML = categories.length ? `<table><thead><tr><th>Category</th><th>Items</th><th></th></tr></thead><tbody>${categories.map((c) => `<tr><td><b>${esc(c.name)}</b></td><td>${c.items}</td>
-          <td><div class="actions"><button class="sm ghost" data-catren="${c.id}">Rename</button><button class="sm danger" data-catdel="${c.id}">Delete</button></div></td></tr>`).join('')}</tbody></table>`
+          <td><div class="actions"><button class="sm ghost" data-catview="${c.id}">View</button><button class="sm ghost" data-catren="${c.id}">Rename</button><button class="sm danger" data-catdel="${c.id}">Delete</button></div></td></tr>`).join('')}</tbody></table>`
           : '<p class="empty">No categories yet. Add the first one above.</p>';
       };
       draw();
@@ -101,9 +101,10 @@ window.MenuManager = (() => {
         catch (er) { q('[data-err]', m).textContent = er.message; }
       });
       list.addEventListener('click', async (e) => {
-        const ren = e.target.closest('[data-catren]'), del = e.target.closest('[data-catdel]');
+        const ren = e.target.closest('[data-catren]'), del = e.target.closest('[data-catdel]'), view = e.target.closest('[data-catview]');
         try {
-          if (ren) {
+          if (view) categoryDishesModal(categories.find((x) => x.id == view.dataset.catview), items, categoriesModal);
+          else if (ren) {
             const c = categories.find((x) => x.id == ren.dataset.catren);
             const r = openModal({ title: 'Rename category', html: `<form data-renform><label style="margin-top:0">Name</label><input name="name" value="${esc(c.name)}" maxlength="40" required><div class="err" data-err role="alert"></div><div class="card-foot"><button type="button" class="ghost" data-close>Cancel</button><button>Save</button></div></form>` });
             q('[data-renform]', r).addEventListener('submit', async (ev) => {

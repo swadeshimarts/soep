@@ -151,6 +151,16 @@ function watch3d(base, items, reload) {
   const busy = items.filter((i) => i.model_status === 'processing'); if (!busy.length) return;
   w3dTimer = setTimeout(async () => { await Promise.all(busy.map((i) => rawApi(`${base}/items/${i.id}/model/job`).catch(() => {}))); reload(); }, 5000);
 }
+// "View" on the categories list: a popup with the dishes of one category. `back` (optional) reopens the screen it was opened from.
+function categoryDishesModal(cat, items, back) {
+  const rows = items.filter((i) => String(i.category_id) === String(cat.id));
+  const m = openModal({ title: cat.name, sub: `${rows.length} item${rows.length === 1 ? '' : 's'} in this category`, wide: true, html: `
+    <div class="cv-list">${rows.length ? rows.map((i) => `<div class="cv-row${i.available ? '' : ' off'}"><div class="cv-img">${i.image ? `<img src="${esc(i.image)}" alt="" loading="lazy">` : esc((i.name || '?').trim().charAt(0).toUpperCase())}</div>
+      <div class="cv-main"><b>${esc(i.name)}</b>${i.description ? `<div class="small muted">${esc(i.description)}</div>` : ''}</div>
+      <div class="cv-side"><b>${rupees(i.price)}</b>${i.available ? '' : '<div><span class="pill warn">Hidden</span></div>'}</div></div>`).join('') : '<p class="empty">No dishes in this category yet.</p>'}</div>
+    <div class="card-foot">${back ? '<button type="button" class="ghost" data-back>← Back to categories</button>' : ''}<button type="button" data-close>Close</button></div>`, });
+  m.querySelector('[data-back]')?.addEventListener('click', back);
+}
 // "Select all" + "Delete selected" for a dish list. `visible()` returns the ids of the dishes now shown (after search / category filter);
 // call the returned sync() after every redraw of the list. Each dish card carries <input type="checkbox" data-pick="ID">.
 function bulkSelect(listEl, { base, visible, reload }) {

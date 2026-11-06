@@ -579,3 +579,8 @@ button.bl-item .bl-nm { padding: 10px 12px 12px; }
 .bulk { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--line, rgba(127,127,127,.25)); border-radius: 12px; } .bulk.hidden { display: none; } .bulk .check { margin: 0; font-weight: 600; } .bulk [data-bdel].hidden { display: none; } .bulk [data-bdel] { margin-left: auto; }
 .items .item { position: relative; } .item .pick { position: absolute; top: 8px; left: 8px; z-index: 2; margin: 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: rgba(255,255,255,.92); box-shadow: 0 1px 6px rgba(0,0,0,.25); cursor: pointer; }
 .item .pick input { width: 18px; height: 18px; margin: 0; cursor: pointer; accent-color: var(--tc, #ff1844); } .item.picked { outline: 2px solid var(--tc, #ff1844); outline-offset: -2px; }
+
+/* Category "View" popup */
+.cv-list { display: grid; gap: 8px; max-height: 60vh; overflow: auto; } .cv-row { display: flex; align-items: center; gap: 12px; padding: 8px; border: 1px solid var(--line, rgba(127,127,127,.25)); border-radius: 12px; } .cv-row.off { opacity: .6; }
+.cv-img { width: 52px; height: 52px; flex: none; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: rgba(127,127,127,.15); font-weight: 800; } .cv-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cv-main { flex: 1; min-width: 0; } .cv-main .small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cv-side { text-align: right; flex: none; }
