@@ -124,15 +124,16 @@
           <div class="bl-items" id="blItems"></div>
         </div>
         <div class="card bl-bill">
-          <h3>Bill</h3>
+          <div class="bl-head"><h3>Bill</h3><button type="button" class="ghost sm" id="blClear">Clear</button></div>
           <div id="blLines" class="bl-lines"></div>
-          <div class="o-sum"><span>Total</span><b id="blTotal">₹0</b></div>
-          <div class="row"><div><label for="blMobile">Mobile <span class="muted">(optional)</span></label><input id="blMobile" type="tel" inputmode="tel" maxlength="16"></div>
-          <div><label for="blName">Name <span class="muted">(optional)</span></label><input id="blName" maxlength="60"></div></div>
-          <label>Received by</label>
-          <div class="st-methods" id="blMethods"><button type="button" data-m="cash">CASH</button><button type="button" class="ghost" data-m="pos">POS</button></div>
-          <div class="err" id="blErr" role="alert"></div>
-          <div class="card-foot"><button type="button" class="ghost" id="blClear">Clear</button><button type="button" id="blGo">Create bill &amp; print</button></div>
+          <div class="bl-cust">
+            <div class="row"><div><label for="blMobile">Mobile <span class="muted">(optional)</span></label><input id="blMobile" type="tel" inputmode="tel" maxlength="16"></div>
+            <div><label for="blName">Name <span class="muted">(optional)</span></label><input id="blName" maxlength="60"></div></div>
+            <label>Received by</label>
+            <div class="st-methods" id="blMethods"><button type="button" data-m="cash">CASH</button><button type="button" class="ghost" data-m="pos">POS</button></div>
+            <div class="err" id="blErr" role="alert"></div>
+          </div>
+          <div class="bl-foot"><div class="bl-total"><span>Total</span><b id="blTotal">₹0</b></div><button type="button" id="blGo">Generate bill</button></div>
         </div>
       </div>
     </div>
@@ -478,13 +479,13 @@ function blRenderItems() {
 $('#blCats').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; blCat = b.dataset.cat; $('#blSearch').value = ''; blRenderItems(); });
 function blRenderBill() {
   const lines = [...bl.cart].map(([id, n]) => ({ i: items.find((x) => x.id === id), n })).filter((l) => l.i);
-  $('#blLines').innerHTML = lines.length ? lines.map((l) => `<div class="bl-line"><span class="bl-ln"><b>${esc(l.i.name)}</b><small>${rupees(l.i.price)} each</small></span><div class="m-step"><button type="button" data-bq="-1" data-id="${l.i.id}" aria-label="One less">−</button><b>${l.n}</b><button type="button" data-bq="1" data-id="${l.i.id}" aria-label="One more">+</button></div><b class="bl-amt">${rupees(l.n * l.i.price)}</b></div>`).join('') : '<p class="small muted">Pick dishes on the left to start the bill.</p>';
+  $('#blLines').innerHTML = lines.length ? lines.map((l) => `<div class="bl-line"><span class="bl-ln"><b>${esc(l.i.name)}</b><small>${rupees(l.i.price)} each</small></span><div class="m-step"><button type="button" data-bq="-1" data-id="${l.i.id}" aria-label="One less">−</button><b>${l.n}</b><button type="button" data-bq="1" data-id="${l.i.id}" aria-label="One more">+</button></div><b class="bl-amt">${rupees(l.n * l.i.price)}</b><button type="button" class="bl-rm" data-rm="${l.i.id}" aria-label="Remove ${esc(l.i.name)}" title="Remove">✕</button></div>`).join('') : '<p class="small muted">Pick dishes on the left to start the bill.</p>';
   $('#blTotal').textContent = rupees(blTotal());
 }
 function blSet(id, n) { n = Math.max(0, Math.min(50, n)); if (n) bl.cart.set(id, n); else bl.cart.delete(id); bl.key = null; blRenderItems(); blRenderBill(); }
 // the product grid only selects (tap again to unselect); quantities are changed in the bill
 $('#blItems').addEventListener('click', (e) => { const b = e.target.closest('[data-pick]'); if (b) { const id = Number(b.dataset.pick); blSet(id, bl.cart.has(id) ? 0 : 1); } });
-$('#blLines').addEventListener('click', (e) => { const b = e.target.closest('[data-bq]'); if (b) { const id = Number(b.dataset.id); blSet(id, (bl.cart.get(id) || 0) + Number(b.dataset.bq)); } });
+$('#blLines').addEventListener('click', (e) => { const r = e.target.closest('[data-rm]'); if (r) { blSet(Number(r.dataset.rm), 0); return; } const b = e.target.closest('[data-bq]'); if (b) { const id = Number(b.dataset.id); blSet(id, (bl.cart.get(id) || 0) + Number(b.dataset.bq)); } });
 $('#blSearch').addEventListener('input', blRenderItems);
 $('#blMethods').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (!b) return; bl.method = b.dataset.m; $('#blMethods').querySelectorAll('[data-m]').forEach((x) => x.classList.toggle('ghost', x !== b)); });
 function blClear() { bl.cart.clear(); bl.key = null; $('#blName').value = ''; $('#blMobile').value = ''; $('#blErr').textContent = ''; blRenderItems(); blRenderBill(); }
@@ -528,9 +529,15 @@ $('#blSubs').addEventListener('click', (e) => {
   const b = e.target.closest('[data-bl]'); if (!b) return;
   $('#blSubs').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
   document.querySelectorAll('[data-blp]').forEach((p) => p.classList.toggle('hidden', p.dataset.blp !== b.dataset.bl));
-  if (b.dataset.bl === 'history') { if (!$('#blFrom').value) { $('#blFrom').value = $('#blTo').value = ymd(new Date()); } blLoadHistory(); } else blRenderItems();
+  if (b.dataset.bl === 'history') { if (!$('#blFrom').value) { $('#blFrom').value = $('#blTo').value = ymd(new Date()); } blLoadHistory(); } else { blRenderItems(); blFit(); }
 });
-function openBilling() { blRenderItems(); blRenderBill(); }
+// On a computer the billing screen fills the window exactly (no page scrolling): both cards get the same height, only their lists scroll inside.
+function blFit() {
+  const g = document.querySelector('.bl-grid'); if (!g || g.offsetParent === null) return;
+  g.style.height = innerWidth > 860 ? Math.max(460, innerHeight - g.getBoundingClientRect().top - 20) + 'px' : '';
+}
+addEventListener('resize', blFit);
+function openBilling() { blRenderItems(); blRenderBill(); blFit(); }
 
 let showTab;
 (async () => {
