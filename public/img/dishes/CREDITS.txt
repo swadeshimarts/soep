@@ -451,3 +451,75 @@ Soda: AI-generated editorial food photo, no external attribution required
 Tandoori Chicken (Half): AI-generated editorial food photo, no external attribution required
 Tandoori Chicken (Full): AI-generated editorial food photo, no external attribution required
 Prawn Fry: AI-generated editorial food photo, no external attribution required
+Chicken Manchurian (Gravy): AI-generated editorial food photo, no external attribution required
+Chicken Lollipop (6 pcs): AI-generated editorial food photo, no external attribution required
+Chilli Gobi: AI-generated editorial food photo, no external attribution required
+Chicken Triple Rice: AI-generated editorial food photo, no external attribution required
+Hot Garlic Chicken: AI-generated editorial food photo, no external attribution required
+Honey Chilli Potato: AI-generated editorial food photo, no external attribution required
+Paneer Chilli (Gravy): AI-generated editorial food photo, no external attribution required
+Chicken Biryani: AI-generated editorial food photo, no external attribution required
+Chicken 65 Biryani: AI-generated editorial food photo, no external attribution required
+Chicken Dum Biryani: AI-generated editorial food photo, no external attribution required
+Chicken Fried Rice: AI-generated editorial food photo, no external attribution required
+Curd Rice: AI-generated editorial food photo, no external attribution required
+Egg Biryani: AI-generated editorial food photo, no external attribution required
+Egg Fried Rice: AI-generated editorial food photo, no external attribution required
+Fish Biryani: AI-generated editorial food photo, no external attribution required
+Hyderabadi Chicken Biryani: AI-generated editorial food photo, no external attribution required
+Jeera Rice: AI-generated editorial food photo, no external attribution required
+Kashmiri Pulao: AI-generated editorial food photo, no external attribution required
+Lemon Rice: AI-generated editorial food photo, no external attribution required
+Mutton Biryani: AI-generated editorial food photo, no external attribution required
+Paneer Biryani: AI-generated editorial food photo, no external attribution required
+Plain Biryani Rice: AI-generated editorial food photo, no external attribution required
+Bhel Puri: AI-generated editorial food photo, no external attribution required
+Aloo Tikki Chaat: AI-generated editorial food photo, no external attribution required
+Banana Chips: AI-generated editorial food photo, no external attribution required
+Cheese Fries: AI-generated editorial food photo, no external attribution required
+Cheese Maggi: AI-generated editorial food photo, no external attribution required
+Corn Chaat: AI-generated editorial food photo, no external attribution required
+Dahi Puri: AI-generated editorial food photo, no external attribution required
+French Fries: AI-generated editorial food photo, no external attribution required
+Maggi Noodles: AI-generated editorial food photo, no external attribution required
+Masala Pav: AI-generated editorial food photo, no external attribution required
+Pani Puri (6 pcs): AI-generated editorial food photo, no external attribution required
+Papdi Chaat: AI-generated editorial food photo, no external attribution required
+Peri Peri Fries: AI-generated editorial food photo, no external attribution required
+Aloo Kulcha: AI-generated editorial food photo, no external attribution required
+Bhatura: AI-generated editorial food photo, no external attribution required
+Butter Roti: AI-generated editorial food photo, no external attribution required
+Butter Naan: AI-generated editorial food photo, no external attribution required
+Chapati: AI-generated editorial food photo, no external attribution required
+Cheese Naan: AI-generated editorial food photo, no external attribution required
+Garlic Naan: AI-generated editorial food photo, no external attribution required
+Kulcha: AI-generated editorial food photo, no external attribution required
+Lachha Paratha: AI-generated editorial food photo, no external attribution required
+Plain Naan: AI-generated editorial food photo, no external attribution required
+Butter Biscuit (Pack): AI-generated editorial food photo, no external attribution required
+Bread (Loaf): AI-generated editorial food photo, no external attribution required
+Chicken Puff: AI-generated editorial food photo, no external attribution required
+Chocolate Cupcake: AI-generated editorial food photo, no external attribution required
+Cream Bun: AI-generated editorial food photo, no external attribution required
+Croissant: AI-generated editorial food photo, no external attribution required
+Egg Puff: AI-generated editorial food photo, no external attribution required
+Jam Bun: AI-generated editorial food photo, no external attribution required
+Muffin: AI-generated editorial food photo, no external attribution required
+Plain Cake (Slice): AI-generated editorial food photo, no external attribution required
+Caesar Salad: AI-generated editorial food photo, no external attribution required
+Boondi Raita: AI-generated editorial food photo, no external attribution required
+Chicken Salad: AI-generated editorial food photo, no external attribution required
+Green Salad: AI-generated editorial food photo, no external attribution required
+Greek Salad: AI-generated editorial food photo, no external attribution required
+Kachumber Salad: AI-generated editorial food photo, no external attribution required
+Onion Raita: AI-generated editorial food photo, no external attribution required
+Papad (Roasted): AI-generated editorial food photo, no external attribution required
+Papad (Fried): AI-generated editorial food photo, no external attribution required
+Biryani Combo: AI-generated editorial food photo, no external attribution required
+Burger Combo: AI-generated editorial food photo, no external attribution required
+Curd Rice Combo: AI-generated editorial food photo, no external attribution required
+Fish Meals: AI-generated editorial food photo, no external attribution required
+Mini Meals: AI-generated editorial food photo, no external attribution required
+Non-Veg Meals (Chicken): AI-generated editorial food photo, no external attribution required
+North Indian Thali: AI-generated editorial food photo, no external attribution required
+Pizza Combo: AI-generated editorial food photo, no external attribution required
