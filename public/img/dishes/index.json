@@ -60,12 +60,9 @@
   "alt": "AI-generated editorial beverage photo for Horlicks"
  },
  "Orange Juice": {
-  "file": "orange-juice.jpg",
-  "pexels_id": 33775628,
-  "by": "Tokumeigakarinoaoshima",
-  "url": "https://commons.wikimedia.org/wiki/File:Mosdo_French_cruller_with_orange_juice.JPG",
-  "license": "CC0",
-  "alt": "Mosdo French cruller with orange juice.JPG"
+  "file": "orange-juice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Orange Juice"
  },
  "Watermelon Juice": {
   "file": "watermelon-juice.jpg",
@@ -76,44 +73,29 @@
   "alt": "Tow Glass of Watermelon Juice.jpg"
  },
  "Pineapple Juice": {
-  "file": "pineapple-juice.jpg",
-  "pexels_id": 37056101,
-  "by": "Hanay",
-  "url": "https://commons.wikimedia.org/wiki/File:Preparing_pineapple_juice_in_Abidjan_in_C%C3%B4te_d%27Ivoire_(1).jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Preparing pineapple juice in Abidjan in Côte d'Ivoire (1).jpg"
+  "file": "pineapple-juice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Pineapple Juice"
  },
  "Pomegranate Juice": {
-  "file": "pomegranate-juice.jpg",
-  "pexels_id": 9360102,
-  "by": "Flickr user Jessica May H, using a Canon EOS 350D Digital camera",
-  "url": "https://commons.wikimedia.org/wiki/File:Makingpomegranatejuice.jpg",
-  "license": "CC BY 2.0",
-  "alt": "Makingpomegranatejuice.jpg"
+  "file": "pomegranate-juice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Pomegranate Juice"
  },
  "Apple Juice": {
-  "file": "apple-juice.jpg",
-  "pexels_id": 404343,
-  "by": "Flunse (Patrick Geltinger)",
-  "url": "https://commons.wikimedia.org/wiki/File:Apple_juice_with_3apples.jpg",
-  "license": "CC BY-SA 3.0",
-  "alt": "Apple juice with 3apples.jpg"
+  "file": "apple-juice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Apple Juice"
  },
  "Mango Juice": {
-  "file": "mango-juice.jpg",
-  "pexels_id": 39750474,
-  "by": "Thamizhpparithi Maari",
-  "url": "https://commons.wikimedia.org/wiki/File:Aesthetic_Mango_Juice.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Aesthetic Mango Juice.JPG"
+  "file": "mango-juice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Mango Juice"
  },
  "Carrot Juice": {
-  "file": "carrot-juice.jpg",
-  "pexels_id": 12266902,
-  "by": "Salix",
-  "url": "https://commons.wikimedia.org/wiki/File:GlassOfJuice_and_carrots.JPG",
-  "license": "CC BY 3.0",
-  "alt": "GlassOfJuice and carrots.JPG"
+  "file": "carrot-juice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Carrot Juice"
  },
  "Sugarcane Juice": {
   "file": "sugarcane-juice.jpg",
@@ -124,20 +106,14 @@
   "alt": "Sugarcane juice vendors, Dhaka.jpg"
  },
  "Banana Milkshake": {
-  "file": "banana-milkshake.jpg",
-  "pexels_id": 116893904,
-  "by": "Dr Salvus",
-  "url": "https://commons.wikimedia.org/wiki/File:McDonald%27s_banana_milkshake.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "McDonald's banana milkshake.jpg"
+  "file": "banana-milkshake-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Banana Milkshake"
  },
  "Chocolate Milkshake": {
-  "file": "chocolate-milkshake.jpg",
-  "pexels_id": 18147254,
-  "by": "Charles Willgren from Fort Collins, Colorado, United States",
-  "url": "https://commons.wikimedia.org/wiki/File:Chocolate_malt_milkshake_-_viscous.jpg",
-  "license": "CC BY 2.0",
-  "alt": "Chocolate malt milkshake - viscous.jpg"
+  "file": "chocolate-milkshake-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Chocolate Milkshake"
  },
  "Strawberry Milkshake": {
   "file": "strawberry-milkshake.jpg",
@@ -148,12 +124,9 @@
   "alt": "Strawberry Milkshake - Acme Cafe in Vancouver.jpg"
  },
  "Mango Milkshake": {
-  "file": "mango-milkshake.jpg",
-  "pexels_id": 40397746,
-  "by": "HungryKya",
-  "url": "https://commons.wikimedia.org/wiki/File:IndianMangoMilkshake.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "IndianMangoMilkshake.jpg"
+  "file": "mango-milkshake-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Mango Milkshake"
  },
  "Vanilla Milkshake": {
   "file": "vanilla-milkshake.jpg",
@@ -164,28 +137,19 @@
   "alt": "Vanilla milkshake at Lunchbox Laboratories.jpg"
  },
  "Lassi (Sweet)": {
-  "file": "lassi-sweet.jpg",
-  "pexels_id": 17027794,
-  "by": "Patrick Barry from san francisco, ca, usa",
-  "url": "https://commons.wikimedia.org/wiki/File:Lassi_in_Varanasi.jpg",
-  "license": "CC BY-SA 2.0",
-  "alt": "Lassi in Varanasi.jpg"
+  "file": "lassi-sweet-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Lassi (Sweet)"
  },
  "Mango Lassi": {
-  "file": "mango-lassi.jpg",
-  "pexels_id": 76350900,
-  "by": "juggadery",
-  "url": "https://commons.wikimedia.org/wiki/File:Thali_and_mango_lassi_(30930939888).jpg",
-  "license": "CC BY 2.0",
-  "alt": "Thali and mango lassi (30930939888).jpg"
+  "file": "mango-lassi-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Mango Lassi"
  },
  "Buttermilk": {
-  "file": "buttermilk.jpg",
-  "pexels_id": 4866966,
-  "by": "Ukko-wc",
-  "url": "https://commons.wikimedia.org/wiki/File:Buttermilk-(right)-and-Milk-(left).jpg",
-  "license": "CC BY-SA 3.0",
-  "alt": "Buttermilk-(right)-and-Milk-(left).jpg"
+  "file": "buttermilk-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Buttermilk"
  },
  "Rose Milk": {
   "file": "rose-milk.jpg",
@@ -196,20 +160,14 @@
   "alt": "Rose Milk - Sri Arasan Sweets, Trichy - TamilNadu - PXL1447.jpg"
  },
  "Jigarthanda": {
-  "file": "jigarthanda.jpg",
-  "pexels_id": 40915525,
-  "by": "LuckyRani2990",
-  "url": "https://commons.wikimedia.org/wiki/File:Jigarthanda_dessert.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Jigarthanda dessert.jpg"
+  "file": "jigarthanda-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Jigarthanda"
  },
  "Falooda": {
-  "file": "falooda.jpg",
-  "pexels_id": 40916894,
-  "by": "Aashita Kawatra",
-  "url": "https://commons.wikimedia.org/wiki/File:Falooda_kulfi_from_India.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Falooda kulfi from India.jpg"
+  "file": "falooda-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Falooda"
  },
  "Idli (2 pcs)": {
   "file": "idli-2-pcs.jpg",
@@ -2235,20 +2193,14 @@
   "alt": "AI-generated editorial beverage photo for Boost"
  },
  "Fresh Lime Juice": {
-  "file": "fresh-lime-juice.jpg",
-  "pexels_id": 12700568,
-  "by": "Rkolarsky",
-  "url": "https://commons.wikimedia.org/wiki/File:Classic_margarita_with_Cointreau,_good_tequila_and_fresh_lime_juice.jpg",
-  "license": "CC BY-SA 3.0",
-  "alt": "Classic margarita with Cointreau, good tequila and fresh lime juice.jpg"
+  "file": "fresh-lime-juice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Fresh Lime Juice"
  },
  "Grape Juice": {
-  "file": "grape-juice.jpg",
-  "pexels_id": 26890477,
-  "by": "cyclonebill from Copenhagen, Denmark",
-  "url": "https://commons.wikimedia.org/wiki/File:Juice_af_%C3%A6bler,_r%C3%B8dbede,_guler%C3%B8dder,_grape_og_ingef%C3%A6r_(5022924772).jpg",
-  "license": "CC BY-SA 2.0",
-  "alt": "Juice af æbler, rødbede, gulerødder, grape og ingefær (5022924772).jpg"
+  "file": "grape-juice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Grape Juice"
  },
  "Soft Drink (300 ml)": {
   "file": "soft-drink-300-ml.jpg",
@@ -2595,5 +2547,30 @@
   "file": "elaichi-tea-ai.jpg",
   "source": "OpenAI ImageGen",
   "alt": "AI-generated editorial beverage photo for Elaichi Tea"
+ },
+ "Fresh Lime Soda": {
+  "file": "fresh-lime-soda-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Fresh Lime Soda"
+ },
+ "Mosambi Juice": {
+  "file": "mosambi-juice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Mosambi Juice"
+ },
+ "Muskmelon Juice": {
+  "file": "muskmelon-juice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Muskmelon Juice"
+ },
+ "Mixed Fruit Juice": {
+  "file": "mixed-fruit-juice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Mixed Fruit Juice"
+ },
+ "Oreo Milkshake": {
+  "file": "oreo-milkshake-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial beverage photo for Oreo Milkshake"
  }
 }

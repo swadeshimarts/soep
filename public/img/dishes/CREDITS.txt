@@ -377,3 +377,24 @@ Horlicks: AI-generated editorial food photo, no external attribution required
 Irani Chai: AI-generated editorial food photo, no external attribution required
 Masala Chai: AI-generated editorial food photo, no external attribution required
 Lemon Tea: AI-generated editorial food photo, no external attribution required
+Apple Juice: AI-generated editorial food photo, no external attribution required
+Banana Milkshake: AI-generated editorial food photo, no external attribution required
+Buttermilk: AI-generated editorial food photo, no external attribution required
+Carrot Juice: AI-generated editorial food photo, no external attribution required
+Chocolate Milkshake: AI-generated editorial food photo, no external attribution required
+Fresh Lime Soda: AI-generated editorial food photo, no external attribution required
+Fresh Lime Juice: AI-generated editorial food photo, no external attribution required
+Falooda: AI-generated editorial food photo, no external attribution required
+Grape Juice: AI-generated editorial food photo, no external attribution required
+Jigarthanda: AI-generated editorial food photo, no external attribution required
+Mango Juice: AI-generated editorial food photo, no external attribution required
+Mango Milkshake: AI-generated editorial food photo, no external attribution required
+Lassi (Sweet): AI-generated editorial food photo, no external attribution required
+Mango Lassi: AI-generated editorial food photo, no external attribution required
+Mosambi Juice: AI-generated editorial food photo, no external attribution required
+Muskmelon Juice: AI-generated editorial food photo, no external attribution required
+Mixed Fruit Juice: AI-generated editorial food photo, no external attribution required
+Orange Juice: AI-generated editorial food photo, no external attribution required
+Oreo Milkshake: AI-generated editorial food photo, no external attribution required
+Pineapple Juice: AI-generated editorial food photo, no external attribution required
+Pomegranate Juice: AI-generated editorial food photo, no external attribution required
