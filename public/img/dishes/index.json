@@ -553,28 +553,19 @@
   "alt": "AI-generated editorial food photo for Egg Pakora"
  },
  "Tomato Soup": {
-  "file": "tomato-soup.jpg",
-  "pexels_id": 20547510,
-  "by": "MOs810",
-  "url": "https://commons.wikimedia.org/wiki/File:Typical_polish_tomato_soup_from_Poznan.jpg",
-  "license": "CC BY-SA 3.0",
-  "alt": "Typical polish tomato soup from Poznan.jpg"
+  "file": "tomato-soup-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Tomato Soup"
  },
  "Veg Hot & Sour Soup": {
-  "file": "veg-hot-sour-soup.jpg",
-  "pexels_id": 40693591,
-  "by": "Raamsanjay",
-  "url": "https://commons.wikimedia.org/wiki/File:Hot_%26_sour_veg_soup.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Hot & sour veg soup.jpg"
+  "file": "veg-hot-sour-soup-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Hot & Sour Soup"
  },
  "Veg Manchow Soup": {
-  "file": "veg-manchow-soup.jpg",
-  "pexels_id": 56546235,
-  "by": "Sumit Surai",
-  "url": "https://commons.wikimedia.org/wiki/File:Veg_Manchow_Soup.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Veg Manchow Soup.jpg"
+  "file": "veg-manchow-soup-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Manchow Soup"
  },
  "Chicken Sweet Corn Soup": {
   "file": "chicken-sweet-corn-soup-ai.jpg",
@@ -792,12 +783,9 @@
   "alt": "Very Tasty Chicken Pasta in white sauce.jpg"
  },
  "Macaroni & Cheese": {
-  "file": "macaroni-cheese.jpg",
-  "pexels_id": 2185256,
-  "by": "Rick Audet from San Francisco, California, United States",
-  "url": "https://commons.wikimedia.org/wiki/File:Flickr_Rick_349850413--Macaroni_and_Cheese_Closeup.jpg",
-  "license": "CC BY 2.0",
-  "alt": "Flickr Rick 349850413--Macaroni and Cheese Closeup.jpg"
+  "file": "macaroni-cheese-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Macaroni & Cheese"
  },
  "Spaghetti Aglio e Olio": {
   "file": "spaghetti-aglio-e-olio.jpg",
@@ -808,12 +796,9 @@
   "alt": "Spaghetti aglio e olio.png"
  },
  "Baked Pasta": {
-  "file": "baked-pasta.jpg",
-  "pexels_id": 84241409,
-  "by": "Geoffreyrabbit",
-  "url": "https://commons.wikimedia.org/wiki/File:Baked_white_cream_sauces_with_seafood_pasta.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Baked white cream sauces with seafood pasta.jpg"
+  "file": "baked-pasta-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Baked Pasta"
  },
  "Veg Hakka Noodles": {
   "file": "veg-hakka-noodles.jpg",
@@ -848,12 +833,9 @@
   "alt": "Vegetable Chow Mein in Vancouver, BC (5611849162).jpg"
  },
  "Chicken Chow Mein": {
-  "file": "chicken-chow-mein.jpg",
-  "pexels_id": 101737807,
-  "by": "Agamani Saha",
-  "url": "https://commons.wikimedia.org/wiki/File:Chowmein_and_Chicken_Fry.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Chowmein and Chicken Fry.jpg"
+  "file": "chicken-chow-mein-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Chicken Chow Mein"
  },
  "Chicken Steamed Momos (6 pcs)": {
   "file": "chicken-steamed-momos-6-pcs.jpg",
@@ -936,12 +918,9 @@
   "alt": "Vegan Burrito at Steamrollers (4135509566).jpg"
  },
  "Veg Biryani": {
-  "file": "veg-biryani.jpg",
-  "pexels_id": 40700798,
-  "by": "Harshmander Rastogi",
-  "url": "https://commons.wikimedia.org/wiki/File:Hyderabadi_Veg_Biryani.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Hyderabadi Veg Biryani.jpg"
+  "file": "veg-biryani-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Biryani"
  },
  "Egg Biryani": {
   "file": "egg-biryani-ai.jpg",
@@ -987,12 +966,9 @@
   "alt": "AI-generated editorial food photo for Hyderabadi Chicken Biryani"
  },
  "Veg Fried Rice": {
-  "file": "veg-fried-rice.jpg",
-  "pexels_id": 39972561,
-  "by": "Bhaskaranaidu",
-  "url": "https://commons.wikimedia.org/wiki/File:Veg._fried_rice._HYD..JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Veg. fried rice. HYD..JPG"
+  "file": "veg-fried-rice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Fried Rice"
  },
  "Egg Fried Rice": {
   "file": "egg-fried-rice-ai.jpg",
@@ -1018,12 +994,9 @@
   "alt": "AI-generated editorial food photo for Jeera Rice"
  },
  "Steamed Rice": {
-  "file": "steamed-rice.jpg",
-  "pexels_id": 15599710,
-  "by": "Anna Frodesiak",
-  "url": "https://commons.wikimedia.org/wiki/File:Steamed_rice_in_bowl_01.jpg",
-  "license": "CC0",
-  "alt": "Steamed rice in bowl 01.jpg"
+  "file": "steamed-rice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Steamed Rice"
  },
  "Curd Rice": {
   "file": "curd-rice-ai.jpg",
@@ -1036,36 +1009,24 @@
   "alt": "AI-generated editorial food photo for Lemon Rice"
  },
  "Tamarind Rice": {
-  "file": "tamarind-rice.jpg",
-  "pexels_id": 39848442,
-  "by": "Thamizhpparithi Maari",
-  "url": "https://commons.wikimedia.org/wiki/File:A_plate_of_tamarind_Rice.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "A plate of tamarind Rice.jpg"
+  "file": "tamarind-rice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Tamarind Rice"
  },
  "Tomato Rice": {
-  "file": "tomato-rice.jpg",
-  "pexels_id": 40679564,
-  "by": "Nikunj Gupta",
-  "url": "https://commons.wikimedia.org/wiki/File:Tomato_Rice.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Tomato Rice.jpg"
+  "file": "tomato-rice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Tomato Rice"
  },
  "Sambar Rice": {
-  "file": "sambar-rice.jpg",
-  "pexels_id": 39722533,
-  "by": "Thamizhpparithi Maari",
-  "url": "https://commons.wikimedia.org/wiki/File:An_Aesthtic_Rice_with_Dal_sambar.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "An Aesthtic Rice with Dal sambar.jpg"
+  "file": "sambar-rice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Sambar Rice"
  },
  "Veg Pulao": {
-  "file": "veg-pulao.jpg",
-  "pexels_id": 40029930,
-  "by": "Nandhinikandhasamy",
-  "url": "https://commons.wikimedia.org/wiki/File:Veg_Pulao_with_onion_Raitha_01.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Veg Pulao with onion Raitha 01.jpg"
+  "file": "veg-pulao-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Veg Pulao"
  },
  "Kashmiri Pulao": {
   "file": "kashmiri-pulao-ai.jpg",
@@ -2285,5 +2246,10 @@
   "file": "non-veg-meals-chicken-ai.jpg",
   "source": "OpenAI ImageGen",
   "alt": "AI-generated editorial food photo for Non-Veg Meals (Chicken)"
+ },
+ "Sweet Corn Veg Soup": {
+  "file": "sweet-corn-veg-soup-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Sweet Corn Veg Soup"
  }
 }

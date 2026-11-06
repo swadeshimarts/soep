@@ -523,3 +523,17 @@ Mini Meals: AI-generated editorial food photo, no external attribution required
 Non-Veg Meals (Chicken): AI-generated editorial food photo, no external attribution required
 North Indian Thali: AI-generated editorial food photo, no external attribution required
 Pizza Combo: AI-generated editorial food photo, no external attribution required
+Tomato Soup: AI-generated editorial food photo, no external attribution required
+Sweet Corn Veg Soup: AI-generated editorial food photo, no external attribution required
+Veg Hot & Sour Soup: AI-generated editorial food photo, no external attribution required
+Veg Manchow Soup: AI-generated editorial food photo, no external attribution required
+Baked Pasta: AI-generated editorial food photo, no external attribution required
+Chicken Chow Mein: AI-generated editorial food photo, no external attribution required
+Macaroni & Cheese: AI-generated editorial food photo, no external attribution required
+Steamed Rice: AI-generated editorial food photo, no external attribution required
+Tamarind Rice: AI-generated editorial food photo, no external attribution required
+Sambar Rice: AI-generated editorial food photo, no external attribution required
+Veg Biryani: AI-generated editorial food photo, no external attribution required
+Veg Fried Rice: AI-generated editorial food photo, no external attribution required
+Tomato Rice: AI-generated editorial food photo, no external attribution required
+Veg Pulao: AI-generated editorial food photo, no external attribution required
