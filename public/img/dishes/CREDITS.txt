@@ -437,3 +437,17 @@ Chicken Hot & Sour Soup: AI-generated editorial food photo, no external attribut
 Chicken Clear Soup: AI-generated editorial food photo, no external attribution required
 Chicken Sweet Corn Soup: AI-generated editorial food photo, no external attribution required
 Mutton Soup: AI-generated editorial food photo, no external attribution required
+Watermelon Juice: AI-generated editorial food photo, no external attribution required
+Sugarcane Juice: AI-generated editorial food photo, no external attribution required
+Strawberry Milkshake: AI-generated editorial food photo, no external attribution required
+Vanilla Milkshake: AI-generated editorial food photo, no external attribution required
+Rose Milk: AI-generated editorial food photo, no external attribution required
+Sambar Idli: AI-generated editorial food photo, no external attribution required
+Upma: AI-generated editorial food photo, no external attribution required
+Poori Masala: AI-generated editorial food photo, no external attribution required
+Soft Drink (300 ml): AI-generated editorial food photo, no external attribution required
+Soft Drink (600 ml): AI-generated editorial food photo, no external attribution required
+Soda: AI-generated editorial food photo, no external attribution required
+Tandoori Chicken (Half): AI-generated editorial food photo, no external attribution required
+Tandoori Chicken (Full): AI-generated editorial food photo, no external attribution required
+Prawn Fry: AI-generated editorial food photo, no external attribution required

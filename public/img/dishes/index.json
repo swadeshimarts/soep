@@ -65,12 +65,9 @@
   "alt": "AI-generated editorial beverage photo for Orange Juice"
  },
  "Watermelon Juice": {
-  "file": "watermelon-juice.jpg",
-  "pexels_id": 40698663,
-  "by": "Hiteshnchavda",
-  "url": "https://commons.wikimedia.org/wiki/File:Tow_Glass_of_Watermelon_Juice.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Tow Glass of Watermelon Juice.jpg"
+  "file": "watermelon-juice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Watermelon Juice"
  },
  "Pineapple Juice": {
   "file": "pineapple-juice-ai.jpg",
@@ -98,12 +95,9 @@
   "alt": "AI-generated editorial beverage photo for Carrot Juice"
  },
  "Sugarcane Juice": {
-  "file": "sugarcane-juice.jpg",
-  "pexels_id": 3476135,
-  "by": "Steve Evans from India and USA",
-  "url": "https://commons.wikimedia.org/wiki/File:Sugarcane_juice_vendors,_Dhaka.jpg",
-  "license": "CC BY 2.0",
-  "alt": "Sugarcane juice vendors, Dhaka.jpg"
+  "file": "sugarcane-juice-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Sugarcane Juice"
  },
  "Banana Milkshake": {
   "file": "banana-milkshake-ai.jpg",
@@ -116,12 +110,9 @@
   "alt": "AI-generated editorial beverage photo for Chocolate Milkshake"
  },
  "Strawberry Milkshake": {
-  "file": "strawberry-milkshake.jpg",
-  "pexels_id": 18148060,
-  "by": "Vancouver Bites! from Vancouver, Canada",
-  "url": "https://commons.wikimedia.org/wiki/File:Strawberry_Milkshake_-_Acme_Cafe_in_Vancouver.jpg",
-  "license": "CC BY-SA 2.0",
-  "alt": "Strawberry Milkshake - Acme Cafe in Vancouver.jpg"
+  "file": "strawberry-milkshake-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Strawberry Milkshake"
  },
  "Mango Milkshake": {
   "file": "mango-milkshake-ai.jpg",
@@ -129,12 +120,9 @@
   "alt": "AI-generated editorial beverage photo for Mango Milkshake"
  },
  "Vanilla Milkshake": {
-  "file": "vanilla-milkshake.jpg",
-  "pexels_id": 18146717,
-  "by": "jencu from bay area, usa",
-  "url": "https://commons.wikimedia.org/wiki/File:Vanilla_milkshake_at_Lunchbox_Laboratories.jpg",
-  "license": "CC BY 2.0",
-  "alt": "Vanilla milkshake at Lunchbox Laboratories.jpg"
+  "file": "vanilla-milkshake-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Vanilla Milkshake"
  },
  "Lassi (Sweet)": {
   "file": "lassi-sweet-ai.jpg",
@@ -152,12 +140,9 @@
   "alt": "AI-generated editorial beverage photo for Buttermilk"
  },
  "Rose Milk": {
-  "file": "rose-milk.jpg",
-  "pexels_id": 102372324,
-  "by": "Harikrishnan N",
-  "url": "https://commons.wikimedia.org/wiki/File:Rose_Milk_-_Sri_Arasan_Sweets,_Trichy_-_TamilNadu_-_PXL1447.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Rose Milk - Sri Arasan Sweets, Trichy - TamilNadu - PXL1447.jpg"
+  "file": "rose-milk-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Rose Milk"
  },
  "Jigarthanda": {
   "file": "jigarthanda-ai.jpg",
@@ -185,12 +170,9 @@
   "alt": "AI-generated editorial food photo for Medu Vada (2 pcs)"
  },
  "Sambar Idli": {
-  "file": "sambar-idli.jpg",
-  "pexels_id": 24793752,
-  "by": "Gpics at English Wikipedia",
-  "url": "https://commons.wikimedia.org/wiki/File:Idli_with_Sambar.jpg",
-  "license": "CC BY-SA 3.0",
-  "alt": "Idli with Sambar.jpg"
+  "file": "sambar-idli-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Sambar Idli"
  },
  "Pongal": {
   "file": "pongal-ai.jpg",
@@ -198,20 +180,14 @@
   "alt": "AI-generated editorial food photo for Pongal"
  },
  "Upma": {
-  "file": "upma.jpg",
-  "pexels_id": 40029072,
-  "by": "Nandhinikandhasamy",
-  "url": "https://commons.wikimedia.org/wiki/File:Idly_upma_01.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Idly upma 01.jpg"
+  "file": "upma-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Upma"
  },
  "Poori Masala": {
-  "file": "poori-masala.jpg",
-  "pexels_id": 40932149,
-  "by": "Nundhaa",
-  "url": "https://commons.wikimedia.org/wiki/File:Poori_with_Potato_Masala.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Poori with Potato Masala.JPG"
+  "file": "poori-masala-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Poori Masala"
  },
  "Appam with Stew": {
   "file": "appam-with-stew-ai.jpg",
@@ -527,20 +503,14 @@
   "alt": "AI-generated editorial food photo for Chicken Tikka"
  },
  "Tandoori Chicken (Half)": {
-  "file": "tandoori-chicken-half.jpg",
-  "pexels_id": 40728576,
-  "by": "Pradeepraajkumar1981",
-  "url": "https://commons.wikimedia.org/wiki/File:Tandoori_Chicken_cooked_in_Melbourne.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Tandoori Chicken cooked in Melbourne.JPG"
+  "file": "tandoori-chicken-half-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Tandoori Chicken (Half)"
  },
  "Tandoori Chicken (Full)": {
-  "file": "tandoori-chicken-full.jpg",
-  "pexels_id": 40806103,
-  "by": "Sam0608",
-  "url": "https://commons.wikimedia.org/wiki/File:Chicken_Tandoori_and_Chicken_Tikka.JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Chicken Tandoori and Chicken Tikka.JPG"
+  "file": "tandoori-chicken-full-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Tandoori Chicken (Full)"
  },
  "Chicken Seekh Kabab": {
   "file": "chicken-seekh-kabab-ai.jpg",
@@ -563,12 +533,9 @@
   "alt": "AI-generated editorial food photo for Fish Finger"
  },
  "Prawn Fry": {
-  "file": "prawn-fry.jpg",
-  "pexels_id": 40692844,
-  "by": "Sbchavan",
-  "url": "https://commons.wikimedia.org/wiki/File:Kolambi_fry_(prawn).JPG",
-  "license": "CC BY-SA 4.0",
-  "alt": "Kolambi fry (prawn).JPG"
+  "file": "prawn-fry-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Prawn Fry"
  },
  "Chilli Prawns": {
   "file": "chilli-prawns-ai.jpg",
@@ -2122,28 +2089,19 @@
   "alt": "AI-generated editorial beverage photo for Grape Juice"
  },
  "Soft Drink (300 ml)": {
-  "file": "soft-drink-300-ml.jpg",
-  "pexels_id": 83652893,
-  "by": "Hongka Wiailzu",
-  "url": "https://commons.wikimedia.org/wiki/File:SZ_%E6%B7%B1%E5%9C%B3_Shenzhen_%E5%8D%97%E5%B1%B1%E5%8D%80_Nanshan_%E8%9B%87%E5%8F%A3_Shekou_%E6%B2%83%E7%88%BE%E7%91%AA_WalMart_food_supermarket_food_product_November_2019_IX2_Soft_drink_bottle.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "SZ 深圳 Shenzhen 南山區 Nanshan 蛇口 Shekou 沃爾瑪 WalMart food supermarket food product November 2019 IX2 Soft drink bottle.jpg"
+  "file": "soft-drink-300-ml-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Soft Drink (300 ml)"
  },
  "Soft Drink (600 ml)": {
-  "file": "soft-drink-600-ml.jpg",
-  "pexels_id": 83570416,
-  "by": "Geoffreyrabbit",
-  "url": "https://commons.wikimedia.org/wiki/File:Peaches_soda_with_soft_drink.jpg",
-  "license": "CC BY-SA 4.0",
-  "alt": "Peaches soda with soft drink.jpg"
+  "file": "soft-drink-600-ml-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Soft Drink (600 ml)"
  },
  "Soda": {
-  "file": "soda.jpg",
-  "pexels_id": 149360872,
-  "by": "SZolramui Hwa Griom",
-  "url": "https://commons.wikimedia.org/wiki/File:HK_food_%E6%A2%B3%E6%89%93%E9%A4%85%E4%B9%BE_Soda_biscuits_crackers_June_2024_R12S_03.jpg",
-  "license": "CC0",
-  "alt": "HK food 梳打餅乾 Soda biscuits crackers June 2024 R12S 03.jpg"
+  "file": "soda-ai.jpg",
+  "source": "OpenAI ImageGen",
+  "alt": "AI-generated editorial food photo for Soda"
  },
  "Packaged Water (1 L)": {
   "file": "packaged-water-1-l-ai.jpg",
