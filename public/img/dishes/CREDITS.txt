@@ -398,3 +398,42 @@ Orange Juice: AI-generated editorial food photo, no external attribution require
 Oreo Milkshake: AI-generated editorial food photo, no external attribution required
 Pineapple Juice: AI-generated editorial food photo, no external attribution required
 Pomegranate Juice: AI-generated editorial food photo, no external attribution required
+Cold Drink Float: AI-generated editorial food photo, no external attribution required
+Energy Drink: AI-generated editorial food photo, no external attribution required
+Packaged Water (1 L): AI-generated editorial food photo, no external attribution required
+Appam with Stew: AI-generated editorial food photo, no external attribution required
+Aloo Paratha: AI-generated editorial food photo, no external attribution required
+Bread Omelette: AI-generated editorial food photo, no external attribution required
+Bread Toast with Jam: AI-generated editorial food photo, no external attribution required
+Bun Butter Jam: AI-generated editorial food photo, no external attribution required
+Boiled Eggs (2): AI-generated editorial food photo, no external attribution required
+Chole Bhature: AI-generated editorial food photo, no external attribution required
+Corn Flakes with Milk: AI-generated editorial food photo, no external attribution required
+Idli (2 pcs): AI-generated editorial food photo, no external attribution required
+Idli (4 pcs): AI-generated editorial food photo, no external attribution required
+Kal Dosa: AI-generated editorial food photo, no external attribution required
+Masala Omelette: AI-generated editorial food photo, no external attribution required
+Medu Vada (2 pcs): AI-generated editorial food photo, no external attribution required
+Pongal: AI-generated editorial food photo, no external attribution required
+Poha: AI-generated editorial food photo, no external attribution required
+Chicken 65: AI-generated editorial food photo, no external attribution required
+Chicken Lollipop: AI-generated editorial food photo, no external attribution required
+Chicken Manchurian: AI-generated editorial food photo, no external attribution required
+Chicken Pakora: AI-generated editorial food photo, no external attribution required
+Chicken Fry: AI-generated editorial food photo, no external attribution required
+Chilli Chicken: AI-generated editorial food photo, no external attribution required
+Chicken Tikka: AI-generated editorial food photo, no external attribution required
+Chicken Seekh Kabab: AI-generated editorial food photo, no external attribution required
+Chicken Wings (6 pcs): AI-generated editorial food photo, no external attribution required
+Chilli Prawns: AI-generated editorial food photo, no external attribution required
+Egg Pakora: AI-generated editorial food photo, no external attribution required
+Fish Fry: AI-generated editorial food photo, no external attribution required
+Fish Finger: AI-generated editorial food photo, no external attribution required
+Hariyali Chicken Tikka: AI-generated editorial food photo, no external attribution required
+Malai Tikka: AI-generated editorial food photo, no external attribution required
+Mutton Seekh Kabab: AI-generated editorial food photo, no external attribution required
+Pepper Chicken: AI-generated editorial food photo, no external attribution required
+Chicken Hot & Sour Soup: AI-generated editorial food photo, no external attribution required
+Chicken Clear Soup: AI-generated editorial food photo, no external attribution required
+Chicken Sweet Corn Soup: AI-generated editorial food photo, no external attribution required
+Mutton Soup: AI-generated editorial food photo, no external attribution required
