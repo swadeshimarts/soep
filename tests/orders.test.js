@@ -476,6 +476,10 @@ test('starter menu library: seeded once, hidden from customers, offered in Add m
   const first = await seedCatalog();
   assert.equal(first.added, total);
   assert.equal((await seedCatalog()).added, 0, 'seeding again adds nothing');
+  const staleCategory = await db.cols.categories.findOne({ restaurant_id: S.a.rest.id });
+  await db.cols.items.insertOne({ _id: 990001, restaurant_id: S.a.rest.id, category_id: staleCategory._id, name: 'Dragon Chicken', description: '', price: 220, image: 'lib-d-dragon-chicken.jpg', available: true });
+  await seedCatalog();
+  assert.equal((await db.cols.items.findOne({ _id: 990001 })).image, 'lib-d-dragon-chicken-ai.jpg', 'existing Food Lens-managed photos refresh after a library replacement');
   const sys = await db.cols.restaurants.findOne({ slug: 'food-lens-library' });
   assert.equal(await db.cols.items.countDocuments({ restaurant_id: sys._id, image: null }), 0, 'every starter dish has a picture');
   const admin = await login(process.env.ADMIN_EMAIL || 'admin@test.com', process.env.ADMIN_PASSWORD || 'AdminPass123');
