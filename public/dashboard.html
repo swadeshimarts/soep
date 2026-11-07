@@ -120,7 +120,7 @@
         <div class="card">
           <h3>Pick items</h3>
           <input id="blSearch" type="search" placeholder="Search dishes…" autocomplete="off">
-          <div class="bl-cats" id="blCats" role="tablist"></div>
+          <div class="bl-catbar"><button type="button" class="lib-arr" id="blPrev" aria-label="Scroll categories left">‹</button><div class="bl-cats" id="blCats" role="tablist"></div><button type="button" class="lib-arr" id="blNext" aria-label="Scroll categories right">›</button></div>
           <div class="bl-items" id="blItems"></div>
         </div>
         <div class="card bl-bill">
@@ -465,10 +465,13 @@ const bl = { cart: new Map(), method: 'cash', key: null, info: null };
 const blItems = () => items.filter((i) => i.available);
 const blTotal = () => [...bl.cart].reduce((t, [id, q]) => t + q * (items.find((i) => i.id === id)?.price || 0), 0);
 let blCat = 'all';
+const blCatArrows = sideScroll($('#blCats'), $('#blPrev'), $('#blNext'));
 function blRenderCats() {
   const used = categories.filter((c) => blItems().some((i) => i.category_id === c.id));
   if (blCat !== 'all' && !used.some((c) => String(c.id) === String(blCat))) blCat = 'all';
+  const keep = $('#blCats').scrollLeft; // a redraw must not send the row back to the start
   $('#blCats').innerHTML = [{ id: 'all', name: 'All' }, ...used].map((c) => `<button type="button" role="tab" class="${String(c.id) === String(blCat) ? 'on' : ''}" data-cat="${c.id}">${esc(c.name)}</button>`).join('');
+  $('#blCats').scrollLeft = keep; blCatArrows();
 }
 function blRenderItems() {
   const q = $('#blSearch').value.trim().toLowerCase();

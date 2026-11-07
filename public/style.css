@@ -663,3 +663,8 @@ button.bl-item .bl-nm { padding: 10px 12px 12px; }
 /* billing: the Pick items card is narrower, the Bill card gets the larger share */
 .bl-grid { grid-template-columns: minmax(0, .8fr) minmax(360px, 1fr); }
 @media (max-width: 860px) { .bl-grid { grid-template-columns: 1fr; } }
+
+/* billing category tabs: arrows at both ends */
+.bl-catbar { display: flex; align-items: center; gap: 6px; } .bl-catbar .bl-cats { flex: 1; min-width: 0; cursor: grab; user-select: none; overscroll-behavior-x: contain; padding-bottom: 4px; }
+.bl-catbar .lib-arr { margin: 8px 0 0; } .bl-catbar .lib-arr.hidden { display: none; } .bl-catbar .lib-arr:disabled { opacity: .35; cursor: default; }
+@media (pointer: coarse) { .bl-catbar .lib-arr { display: none; } }

@@ -161,6 +161,19 @@ function categoryDishesModal(cat, items, back) {
     <div class="card-foot">${back ? '<button type="button" class="ghost" data-back>← Back to categories</button>' : ''}<button type="button" data-close>Close</button></div>`, });
   m.querySelector('[data-back]')?.addEventListener('click', back);
 }
+// Arrow buttons (and mouse wheel / drag) for a row that scrolls sideways. Arrows grey out at the ends and hide when everything fits.
+function sideScroll(row, prev, next) {
+  const upd = () => { const max = row.scrollWidth - row.clientWidth; prev.disabled = row.scrollLeft <= 2; next.disabled = row.scrollLeft >= max - 2; [prev, next].forEach((b) => b.classList.toggle('hidden', max <= 2)); };
+  [prev, next].forEach((b, k) => b.addEventListener('click', () => row.scrollBy({ left: (k ? 1 : -1) * Math.max(row.clientWidth * 0.7, 120), behavior: 'smooth' })));
+  row.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd);
+  row.addEventListener('wheel', (e) => { if (row.scrollWidth > row.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); row.scrollLeft += e.deltaY; } }, { passive: false });
+  let down = null, moved = false;
+  row.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { down = { x: e.clientX, left: row.scrollLeft }; moved = false; } });
+  addEventListener('pointermove', (e) => { if (!down) return; const dx = e.clientX - down.x; if (Math.abs(dx) > 5) moved = true; if (moved) row.scrollLeft = down.left - dx; });
+  addEventListener('pointerup', () => { down = null; });
+  row.addEventListener('click', (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  return upd;
+}
 // "Select all" + "Delete selected" for a dish list. `visible()` returns the ids of the dishes now shown (after search / category filter);
 // call the returned sync() after every redraw of the list. Each dish card carries <input type="checkbox" data-pick="ID">.
 function bulkSelect(listEl, { base, visible, reload }) {
