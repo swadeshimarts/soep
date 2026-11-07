@@ -94,6 +94,9 @@ module.exports = function ordersRoutes(auth) {
     res.json({ ...(await orders.listBills(rid(req), req.query.from, req.query.to)), restaurant: { name: r.name, address: r.address || '', phone: r.contact_phone || '', city: r.city || '' } });
   });
   router.post('/billing/bills', OWNER, async (req, res) => res.status(201).json({ bill: orders.billOut(await orders.createBill(req.user, req.body)) }));
+  router.get('/billing/holds', OWNER, noStore, async (req, res) => res.json({ holds: await orders.listHolds(rid(req)) }));
+  router.post('/billing/holds', OWNER, async (req, res) => res.status(201).json(await orders.createHold(rid(req), req.body)));
+  router.delete('/billing/holds/:id', OWNER, async (req, res) => { await orders.deleteHold(rid(req), req.params.id); res.status(204).end(); });
   // "Spice Garden" -> "Spice-Garden": the restaurant's own name in every downloaded file
   const fileBase = r => String(r.name || r.slug).normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '') || r.slug;
   router.get('/ordering/table-qr.png', OWNER, async (req, res) => {

@@ -124,7 +124,7 @@
           <div class="bl-items" id="blItems"></div>
         </div>
         <div class="card bl-bill">
-          <div class="bl-head"><h3>Bill</h3><button type="button" class="ghost sm" id="blClear">Clear</button></div>
+          <div class="bl-head"><h3>Bill</h3><div class="actions" style="gap:6px"><button type="button" class="ghost sm" id="blHeld">Held (0)</button><button type="button" class="ghost sm" id="blHold">Hold</button><button type="button" class="ghost sm" id="blClear">Clear</button></div></div>
           <div id="blLines" class="bl-lines"></div>
           <div class="bl-cust">
             <div class="row"><div><label for="blMobile">Mobile <span class="muted">(optional)</span></label><input id="blMobile" type="tel" inputmode="tel" maxlength="16"></div>
@@ -461,7 +461,7 @@ $('#rzpForm').addEventListener('submit', async (e) => {
 });
 
 /* ---------- billing ---------- */
-const bl = { cart: new Map(), method: 'cash', key: null, info: null };
+const bl = { cart: new Map(), method: 'cash', key: null, info: null, holdId: null, holds: [] };
 const blItems = () => items.filter((i) => i.available);
 const blTotal = () => [...bl.cart].reduce((t, [id, q]) => t + q * (items.find((i) => i.id === id)?.price || 0), 0);
 let blCat = 'all';
@@ -493,8 +493,45 @@ function blSet(id, n) { n = Math.max(0, Math.min(50, n)); if (n) bl.cart.set(id,
 $('#blItems').addEventListener('click', (e) => { const b = e.target.closest('[data-pick]'); if (b) { const id = Number(b.dataset.pick); blSet(id, bl.cart.has(id) ? 0 : 1); } });
 $('#blLines').addEventListener('click', (e) => { const r = e.target.closest('[data-rm]'); if (r) { blSet(Number(r.dataset.rm), 0); return; } const b = e.target.closest('[data-bq]'); if (b) { const id = Number(b.dataset.id); blSet(id, (bl.cart.get(id) || 0) + Number(b.dataset.bq)); } });
 $('#blSearch').addEventListener('input', blRenderItems);
-$('#blMethods').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (!b) return; bl.method = b.dataset.m; $('#blMethods').querySelectorAll('[data-m]').forEach((x) => x.classList.toggle('ghost', x !== b)); });
-function blClear() { bl.cart.clear(); bl.key = null; $('#blName').value = ''; $('#blMobile').value = ''; $('#blErr').textContent = ''; blRenderItems(); blRenderBill(); }
+function blSetMethod(m) { bl.method = m; $('#blMethods').querySelectorAll('[data-m]').forEach((x) => x.classList.toggle('ghost', x.dataset.m !== m)); }
+$('#blMethods').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (b) blSetMethod(b.dataset.m); });
+
+// ---------- hold / resume a bill ----------
+const blHoldBody = () => ({ items: [...bl.cart].map(([item_id, qty]) => ({ item_id, qty })), name: $('#blName').value, mobile: $('#blMobile').value, method: bl.method });
+async function blLoadHolds() { try { bl.holds = (await api('/api/v1/billing/holds')).holds; } catch { bl.holds = []; } $('#blHeld').textContent = `Held (${bl.holds.length})`; }
+$('#blHold').addEventListener('click', async () => {
+  if (!bl.cart.size) { toast('Add dishes first, then hold the bill'); return; }
+  try {
+    await api('/api/v1/billing/holds', 'POST', blHoldBody());
+    if (bl.holdId) await api(`/api/v1/billing/holds/${bl.holdId}`, 'DELETE').catch(() => {}); // re-held: replaces the earlier copy
+    blClear(); await blLoadHolds(); toast('Bill put on hold. Find it under Held.');
+  } catch (er) { toast(er.message); }
+});
+const blHoldTotal = (h) => h.items.reduce((t, l) => t + l.qty * (items.find((i) => i.id === l.item_id)?.price || 0), 0);
+function blHeldModal() {
+  const m = openModal({ title: 'Held bills', sub: 'Bills set aside for later. Resume one to continue it.', html: `<div id="blHeldList"></div><div class="card-foot"><button type="button" data-close>Close</button></div>` });
+  const draw = () => {
+    $('#blHeldList', m).innerHTML = bl.holds.length ? bl.holds.map((h) => `<div class="sd-req"><span><b>${esc(h.name || h.mobile || 'Bill')}</b> · ${h.items.reduce((n, l) => n + l.qty, 0)} items · ${rupees(blHoldTotal(h))}<br><small class="muted">${esc(new Date(h.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }))}</small></span>
+      <span class="actions" style="gap:6px"><button class="sm" data-res="${h.id}">Resume</button><button class="sm ghost danger" data-del="${h.id}">Delete</button></span></div>`).join('') : '<p class="empty">No bills on hold.</p>';
+  };
+  draw();
+  m.addEventListener('click', async (e) => {
+    const res = e.target.closest('[data-res]'), del = e.target.closest('[data-del]');
+    try {
+      if (del) { await api(`/api/v1/billing/holds/${del.dataset.del}`, 'DELETE'); await blLoadHolds(); draw(); }
+      else if (res) {
+        const h = bl.holds.find((x) => x.id == res.dataset.res); if (!h) return;
+        if (bl.cart.size) { await api('/api/v1/billing/holds', 'POST', blHoldBody()); if (bl.holdId) await api(`/api/v1/billing/holds/${bl.holdId}`, 'DELETE').catch(() => {}); toast('Your current bill was put on hold'); }
+        bl.cart.clear(); h.items.forEach((l) => { if (blItems().some((i) => i.id === l.item_id)) bl.cart.set(l.item_id, l.qty); });
+        $('#blName').value = h.name || ''; $('#blMobile').value = h.mobile || ''; blSetMethod(h.method || 'cash');
+        bl.holdId = h.id; bl.key = null; closeModal(); await blLoadHolds(); blRenderItems(); blRenderBill();
+        if (bl.cart.size < h.items.length) toast('Some dishes are no longer on the menu and were left out');
+      }
+    } catch (er) { toast(er.message); }
+  });
+}
+$('#blHeld').addEventListener('click', blHeldModal);
+function blClear() { bl.cart.clear(); bl.key = null; bl.holdId = null; $('#blName').value = ''; $('#blMobile').value = ''; $('#blErr').textContent = ''; blRenderItems(); blRenderBill(); }
 $('#blClear').addEventListener('click', blClear);
 $('#blGo').addEventListener('click', async (e) => {
   const btn = e.currentTarget, err = $('#blErr'); err.textContent = '';
@@ -502,7 +539,8 @@ $('#blGo').addEventListener('click', async (e) => {
   btn.disabled = true; bl.key ||= crypto.randomUUID?.() || String(Date.now()) + Math.random();
   try {
     const r = await api('/api/v1/billing/bills', 'POST', { method: bl.method, name: $('#blName').value, mobile: $('#blMobile').value, idem_key: bl.key, items: [...bl.cart].map(([item_id, qty]) => ({ item_id, qty })) });
-    toast(`Bill ${r.bill.number} created`); printBill(r.bill); blClear();
+    if (bl.holdId) { api(`/api/v1/billing/holds/${bl.holdId}`, 'DELETE').catch(() => {}); } // a resumed bill is finished: it leaves the held list
+    toast(`Bill ${r.bill.number} created`); printBill(r.bill); blClear(); blLoadHolds();
   } catch (er) { err.textContent = er.message; } finally { btn.disabled = false; }
 });
 function printBill(b) {
@@ -546,7 +584,7 @@ function blFit() {
   if (over > 0) g.style.height = Math.max(460, g.offsetHeight - over) + 'px';
 }
 addEventListener('resize', blFit);
-function openBilling() { blRenderItems(); blRenderBill(); blFit(); requestAnimationFrame(blFit); }
+function openBilling() { blRenderItems(); blRenderBill(); blLoadHolds(); blFit(); requestAnimationFrame(blFit); }
 
 let showTab;
 (async () => {

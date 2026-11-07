@@ -631,3 +631,19 @@ test('QR standee requests: designs, validation, Razorpay payment, admin moves it
   const qr = await call('GET', `/api/v1/admin/standee-orders/${id}/qr.png`, { token: admin }); assert.equal(qr.status, 200);
   delete process.env.RAZORPAY_KEY_ID; delete process.env.RAZORPAY_KEY_SECRET; payments.setCreateOrder(async () => { throw new Error('no network in tests'); });
 });
+
+test('held counter bills: hold, list, resume data, delete; only own dishes; capped', async () => {
+  const o = S.a.owner;
+  const hold = (json) => call('POST', '/api/v1/billing/holds', { token: o, json });
+  assert.equal((await hold({ items: [] })).status, 400, 'nothing to hold');
+  assert.equal((await hold({ items: [{ item_id: S.b.pizza.id, qty: 1 }] })).status, 400, 'another restaurant\'s dish is refused');
+  const made = await hold({ items: [{ item_id: S.a.pizza.id, qty: 2 }, { item_id: S.a.cola.id, qty: 1 }], name: 'Table 4', mobile: '9000000001', method: 'pos' });
+  assert.equal(made.status, 201); assert.equal(made.body.items.length, 2); assert.equal(made.body.method, 'pos');
+  const list = (await call('GET', '/api/v1/billing/holds', { token: o })).body.holds;
+  assert.ok(list.some(h => h.id === made.body.id && h.name === 'Table 4'));
+  assert.equal((await call('DELETE', `/api/v1/billing/holds/${made.body.id}`, { token: o })).status, 204);
+  assert.ok(!(await call('GET', '/api/v1/billing/holds', { token: o })).body.holds.some(h => h.id === made.body.id));
+  for (let i = 0; i < 20; i++) assert.equal((await hold({ items: [{ item_id: S.a.cola.id, qty: 1 }] })).status, 201);
+  assert.equal((await hold({ items: [{ item_id: S.a.cola.id, qty: 1 }] })).status, 409, 'at most 20 held bills');
+  for (const h of (await call('GET', '/api/v1/billing/holds', { token: o })).body.holds) await call('DELETE', `/api/v1/billing/holds/${h.id}`, { token: o });
+});
