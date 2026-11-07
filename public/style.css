@@ -660,3 +660,6 @@ button.bl-item .bl-nm { padding: 10px 12px 12px; }
 @media (max-width: 780px) { .sd-wrap { grid-template-columns: 1fr; } .sd-left .sd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .sd-left .sd-card { padding: 7px 5px; } .sd-left .sd-top { font-size: 8px; gap: 2px; } .sd-left .sd-top b { font-size: 9.5px; } .sd-left .sd-logo { width: 22px; height: 22px; border-radius: 6px; }
 .sd-left .sd-scan { font-size: 8.5px; } .sd-left .sd-scan span { font-size: 6.5px; } .sd-left .sd-qr { width: 70%; padding: 3px; border-radius: 6px; } .sd-left .sd-foot { font-size: 6px; }
+/* billing: the Pick items card is narrower, the Bill card gets the larger share */
+.bl-grid { grid-template-columns: minmax(0, .8fr) minmax(360px, 1fr); }
+@media (max-width: 860px) { .bl-grid { grid-template-columns: 1fr; } }
