@@ -843,3 +843,18 @@ test('setup control: platform switches and per-restaurant overrides really turn 
   const lim = (await defaults({}, { model3d_daily: 7 })).body.limits.find(l => l.key === 'model3d_daily'); assert.equal(lim.value, 7); assert.equal(lim.custom, true);
   await defaults({}, { model3d_daily: 30 });
 });
+
+test('cities: the admin controls the list; onboarding and editing accept only listed cities', async () => {
+  const admin = await login('admin@test.com', 'AdminPass123'), o = S.a.owner;
+  const cities = (await call('GET', '/api/v1/admin/cities', { token: admin })).body.cities; assert.ok(cities.includes('Chennai'), 'a starter list is there');
+  assert.equal((await call('GET', '/api/v1/admin/cities', { token: o })).status, 403, 'only the admin');
+  const mk = (city, mobile) => call('POST', '/api/v1/admin/restaurants', { token: admin, json: { name: 'City Test ' + mobile, mobile, password: 'secret12', city } });
+  const bad = await mk('Atlantis', '9400000001'); assert.equal(bad.status, 400); assert.match(bad.body.error, /choose the city from the list/);
+  const ok = await mk('chennai', '9400000002'); assert.equal(ok.status, 201); assert.equal(ok.body.city, 'Chennai', 'stored as the list spells it');
+  assert.equal((await mk('', '9400000003')).status, 201, 'a city is optional');
+  const saved = (await call('PUT', '/api/v1/admin/cities', { token: admin, json: { cities: ['Madurai', ' Atlantis ', 'madurai', ''] } })).body.cities; assert.deepEqual(saved, ['Atlantis', 'Madurai'], 'trimmed, no duplicates, sorted');
+  assert.equal((await mk('Atlantis', '9400000004')).status, 201, 'a city the admin added can be used');
+  assert.equal((await mk('Chennai', '9400000005')).status, 400, 'a city taken off the list cannot be chosen');
+  const keep = await call('PATCH', `/api/v1/admin/restaurants/${ok.body.id}`, { token: admin, json: { price_paid: 500 } }); assert.equal(keep.status, 200); assert.equal(keep.body.city, 'Chennai', 'its old city stays until it is changed');
+  await call('PUT', '/api/v1/admin/cities', { token: admin, json: { cities } });
+});

@@ -193,6 +193,9 @@ admin.post('/restaurants/:id/reveal-password', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ password: await svc.revealOwnerPassword(id(req)) });
 });
+// ---- the cities offered when onboarding a restaurant ----
+admin.get('/cities', async (req, res) => res.json({ cities: await require('../lib/cities').list() }));
+admin.put('/cities', async (req, res) => res.json({ cities: await require('../lib/cities').save(req.body.cities) }));
 // ---- setup control: which features each restaurant has ----
 admin.get('/setup', async (req, res) => res.json(await features.adminView()));
 admin.put('/setup', async (req, res) => res.json(await features.setDefaults(req.body)));
