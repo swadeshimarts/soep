@@ -689,3 +689,49 @@ test('restaurant details: legal, hours, contact, Wi-Fi saved and shown on the gu
   assert.equal((await call('POST', '/api/v1/billing/bills', { token: o, json: { method: 'cash', items: [{ item_id: S.a.cola.id, qty: 1 }] } })).body.bill.total, 60.5, 'with no charges set, totals are unchanged');
   assert.equal((await call('GET', `/api/v1/public/orders/${ord.id}`, { headers: { 'x-order-token': placed.body.token } })).body.order.total, 66.71, 'an order keeps the rates it was placed with');
 });
+
+test('Pine Labs POS machine: set up, send a bill to the machine, refresh until approved, bill recorded with machine details; cancel; orders too', async () => {
+  const pine = require('../lib/pinelabs'), o = S.a.owner;
+  // not set up: refused
+  assert.equal((await call('POST', '/api/v1/billing/pos', { token: o, json: { items: [{ item_id: S.a.cola.id, qty: 1 }] } })).status, 409);
+  assert.equal((await call('PUT', '/api/v1/pinelabs/settings', { token: o, json: { merchant_id: 'abc', store_id: '1', security_token: 't' } })).status, 400, 'ids are numbers');
+  assert.equal((await call('PUT', '/api/v1/pinelabs/settings', { token: o, json: { merchant_id: '1234', store_id: '77' } })).status, 400, 'token required the first time');
+  const saved = (await call('PUT', '/api/v1/pinelabs/settings', { token: o, json: { merchant_id: '1234', store_id: '77', client_id: '9', security_token: 'tok-secret', env: 'uat' } })).body;
+  assert.equal(saved.configured, true); assert.equal(saved.has_token, true); assert.ok(!JSON.stringify(saved).includes('tok-secret'), 'the token is never sent back');
+  assert.equal((await call('GET', '/api/v1/staff/me', { token: o })).body.pos_machine, true);
+
+  let uploads = [], approveAfter = 2, statusCalls = 0, cancelled = [];
+  pine.setFetch(async (url, opts) => {
+    const body = JSON.parse(opts.body), json = j => ({ ok: true, status: 200, json: async () => j });
+    assert.equal(body.MerchantID, 1234); assert.equal(body.SecurityToken, 'tok-secret');
+    if (url === 'https://www.plutuscloudserviceuat.in:8201/API/CloudBasedIntegration/V1/UploadBilledTransaction') { uploads.push(body); return json({ ResponseCode: 0, ResponseMessage: 'APPROVED', PlutusTransactionReferenceID: 5000 + uploads.length }); }
+    if (url.endsWith('/GetCloudBasedTxnStatus')) { statusCalls++; return json(statusCalls < approveAfter ? { ResponseCode: 1001, ResponseMessage: 'TXN UPLOADED' } : { ResponseCode: 0, ResponseMessage: 'TXN APPROVED', PlutusTransactionReferenceID: body.PlutusTransactionReferenceID, TransactionData: [{ Tag: 'RRN', Value: '123456789012' }, { Tag: 'ApprovalCode', Value: 'A1B2C3' }, { Tag: 'PaymentMode', Value: 'Card' }, { Tag: 'Card Type', Value: 'VISA' }, { Tag: 'Card Number', Value: '411111XXXXXX1234' }, { Tag: 'TID', Value: '55001' }] }); }
+    if (url.endsWith('/CancelTransaction')) { cancelled.push(body); return json({ ResponseCode: 0, ResponseMessage: 'CANCELLED' }); }
+    throw new Error('unexpected ' + url);
+  });
+  // counter bill: 3 x 60.50 = 181.50
+  const started = await call('POST', '/api/v1/billing/pos', { token: o, json: { items: [{ item_id: S.a.cola.id, qty: 3 }], name: 'Ravi', mobile: '9000000011' } });
+  assert.equal(started.status, 201); assert.equal(started.body.status, 'sent'); assert.equal(started.body.amount, 181.5);
+  assert.equal(uploads[0].Amount, 18150); assert.equal(uploads[0].AllowedPaymentMode, '0', 'the machine offers every mode it has'); assert.equal(uploads[0].StoreId, 77); assert.equal(uploads[0].ClientId, 9);
+  const id = started.body.id;
+  assert.equal((await call('GET', `/api/v1/billing/pos/${id}`, { token: o })).body.status, 'sent', 'still waiting on the machine');
+  const done = (await call('GET', `/api/v1/billing/pos/${id}`, { token: o })).body;
+  assert.equal(done.status, 'approved'); assert.equal(done.bill.total, 181.5); assert.equal(done.bill.method, 'pos');
+  assert.equal(done.bill.pos.rrn, '123456789012'); assert.equal(done.bill.pos.card_last4, '1234'); assert.equal(done.bill.pos.card_type, 'VISA');
+  const again = (await call('GET', `/api/v1/billing/pos/${id}`, { token: o })).body; assert.equal(again.bill.number, done.bill.number, 'refreshing again does not make a second bill');
+  // cancel before it is paid
+  statusCalls = -5; const second = (await call('POST', '/api/v1/billing/pos', { token: o, json: { items: [{ item_id: S.a.cola.id, qty: 1 }] } })).body;
+  const c = await call('POST', `/api/v1/billing/pos/${second.id}/cancel`, { token: o }); assert.equal(c.body.status, 'cancelled'); assert.equal(cancelled[0].Amount, 6050); assert.equal(cancelled[0].StoreID, 77);
+  // an order at the table, paid on the machine with a tip
+  const mgr = S.a.staff.manager, placed = await call('POST', `/api/v1/public/menu/${S.a.slug}/orders`, { json: { items: [{ item_id: S.a.pizza.id, qty: 1 }], name: 'Table Two', mobile: '9000000022', table: '2', idem_key: 'pos-order-1' } });
+  const oid = placed.body.order.id; await call('POST', `/api/v1/staff/orders/${oid}/confirm`, { token: mgr, json: {} }); await call('POST', `/api/v1/staff/orders/${oid}/ready`, { token: S.a.staff.kitchen, json: {} }); await call('POST', `/api/v1/staff/orders/${oid}/served`, { token: S.a.staff.waiter, json: {} });
+  const ps = await call('POST', `/api/v1/staff/orders/${oid}/pos`, { token: mgr, json: { tip: 20 } }); assert.equal(ps.status, 201); assert.equal(ps.body.amount, 340);
+  statusCalls = 5; approveAfter = 1;
+  const pd = (await call('GET', `/api/v1/staff/pos/${ps.body.id}`, { token: mgr })).body; assert.equal(pd.status, 'approved');
+  const paid = (await call('GET', '/api/v1/staff/orders', { token: mgr })).body.orders.find(x => x.id === oid);
+  assert.equal(paid.payment.status, 'paid'); assert.equal(paid.payment.method, 'pos'); assert.equal(paid.tip, 20); assert.equal(paid.total, 340);
+  assert.equal((await call('POST', `/api/v1/staff/orders/${oid}/pos`, { token: mgr, json: {} })).status, 409, 'an already paid order cannot be sent again');
+  assert.equal((await call('PUT', '/api/v1/pinelabs/settings', { token: S.a.staff.kitchen, json: { merchant_id: '1', store_id: '1', security_token: 'x' } })).status, 403, 'only the owner sets it up');
+  await call('PUT', '/api/v1/pinelabs/settings', { token: o, json: { remove: true } });
+  pine.setFetch((...a) => fetch(...a));
+});

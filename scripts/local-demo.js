@@ -19,5 +19,15 @@ const PORT = 3055; process.env.BASE_URL = `http://localhost:${PORT}`; process.en
     const c = await j('POST', '/api/v1/categories', { name: cat }, owner);
     for (const [k, n] of dishes.entries()) await j('POST', '/api/v1/items', { name: n, price: 60 + 40 * k, category_id: c.id, available: k !== 2 }, owner);
   }
-  console.log(`\nFood Lens demo is running: ${base}\n  restaurant dashboard: ${base}/login  (mobile 9100000000)\n  admin console:        ${base}/login  (admin@test.com)\n  passwords are in scripts/local-demo.js\nPress Ctrl+C to stop.`);
+  // A pretend Pine Labs machine, so the "Send to POS machine" screens can be tried without a real terminal: it approves the second time it is checked.
+  const checks = new Map();
+  require('../lib/pinelabs').setFetch(async (url, opts) => {
+    const b = JSON.parse(opts.body), json = j => ({ ok: true, status: 200, json: async () => j });
+    if (url.endsWith('/UploadBilledTransaction')) return json({ ResponseCode: 0, ResponseMessage: 'APPROVED', PlutusTransactionReferenceID: 7000 + checks.size + 1 });
+    if (url.endsWith('/GetCloudBasedTxnStatus')) { const n = (checks.get(b.PlutusTransactionReferenceID) || 0) + 1; checks.set(b.PlutusTransactionReferenceID, n);
+      return json(n < 2 ? { ResponseCode: 1001, ResponseMessage: 'TXN UPLOADED' } : { ResponseCode: 0, ResponseMessage: 'TXN APPROVED', TransactionData: [{ Tag: 'RRN', Value: '408012345678' }, { Tag: 'ApprovalCode', Value: 'A7K2Q9' }, { Tag: 'PaymentMode', Value: 'Card' }, { Tag: 'Card Type', Value: 'VISA' }, { Tag: 'Card Number', Value: '411111XXXXXX4321' }, { Tag: 'TID', Value: '55001' }] }); }
+    return json({ ResponseCode: 0, ResponseMessage: 'CANCELLED' });
+  });
+  await j('PUT', '/api/v1/pinelabs/settings', { merchant_id: '1234', store_id: '77', security_token: 'demo-token', env: 'uat' }, owner);
+  console.log(`\nFood Lens demo is running: ${base}\n  restaurant dashboard: ${base}/login  (mobile 9100000000)\n  admin console:        ${base}/login  (admin@test.com)\n  passwords are in scripts/local-demo.js\nThe Pine Labs POS machine is pretended here (it approves on the second check).\nPress Ctrl+C to stop.`);
 })();

@@ -68,7 +68,7 @@ module.exports = function ordersRoutes(auth) {
     res.json({
       user: { id: req.user.id, name: req.user.name || '', role: req.user.role },
       restaurant: { name: r.name, slug: r.slug, ordering_enabled: !!r.ordering_enabled, theme_color: r.theme_color },
-      can_manage: MANAGE.includes(req.user.role),
+      can_manage: MANAGE.includes(req.user.role), pos_machine: !!(r.pine_mid && r.pine_token_enc && r.pine_store_id),
     });
   });
   router.get('/staff/orders', STAFF, noStore, async (req, res) => res.json({ orders: await orders.listFor(rid(req), viewRole(req)), now: Date.now() }));
@@ -94,6 +94,16 @@ module.exports = function ordersRoutes(auth) {
     res.json({ ...(await orders.listBills(rid(req), req.query.from, req.query.to)), restaurant: { name: r.name, address: r.address || '', phone: r.contact_phone || '', city: r.city || '' } });
   });
   router.post('/billing/bills', OWNER, async (req, res) => res.status(201).json({ bill: orders.billOut(await orders.createBill(req.user, req.body)) }));
+  // ---- Pine Labs POS machine: settings, then send / refresh / cancel a payment on the machine ----
+  const pine = require('../lib/pinelabs');
+  router.get('/pinelabs/settings', OWNER, noStore, async (req, res) => res.json(await pine.getSettings(rid(req))));
+  router.put('/pinelabs/settings', OWNER, async (req, res) => res.json(await pine.saveSettings(rid(req), req.body)));
+  router.post('/billing/pos', OWNER, noStore, async (req, res) => res.status(201).json(await pine.start(req.user, 'bill', req.body)));
+  router.get('/billing/pos/:id', OWNER, noStore, async (req, res) => res.json(await pine.refresh(req.user, req.params.id)));
+  router.post('/billing/pos/:id/cancel', OWNER, noStore, async (req, res) => res.json(await pine.cancel(req.user, req.params.id)));
+  router.post('/staff/orders/:id/pos', STAFF, need(...MANAGE), noStore, async (req, res) => res.status(201).json(await pine.start(req.user, 'order', { order_id: req.params.id, tip: req.body.tip })));
+  router.get('/staff/pos/:id', STAFF, need(...MANAGE), noStore, async (req, res) => res.json(await pine.refresh(req.user, req.params.id)));
+  router.post('/staff/pos/:id/cancel', STAFF, need(...MANAGE), noStore, async (req, res) => res.json(await pine.cancel(req.user, req.params.id)));
   router.get('/billing/holds', OWNER, noStore, async (req, res) => res.json({ holds: await orders.listHolds(rid(req)) }));
   router.post('/billing/holds', OWNER, async (req, res) => res.status(201).json(await orders.createHold(rid(req), req.body)));
   router.delete('/billing/holds/:id', OWNER, async (req, res) => { await orders.deleteHold(rid(req), req.params.id); res.status(204).end(); });

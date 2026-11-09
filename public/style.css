@@ -778,3 +778,8 @@ button.bl-item .bl-nm { padding: 10px 12px 12px; }
 .cv-list.as-grid .cv-img { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 0; font-size: 1.8rem; }
 .cv-list.as-grid .cv-main { padding: 8px 10px 0; } .cv-list.as-grid .cv-main .small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .cv-list.as-grid .cv-side { text-align: left; padding: 4px 10px 10px; display: flex; justify-content: space-between; align-items: center; }
+
+/* paying on the POS machine: waiting popup */
+.pos-wait { text-align: center; padding: 6px 0 10px; } .pos-pulse { font-size: 3rem; line-height: 1; animation: posPulse 1.6s ease-in-out infinite; } .pos-amt { font-size: 2.2rem; font-weight: 800; margin: 6px 0; } .pos-wait p { margin: 4px 0 10px; color: var(--muted); } .pos-st { font-weight: 600; font-size: 14px; padding: 8px 12px; border-radius: 12px; background: var(--brand-50, #fff0f3); display: inline-block; }
+@keyframes posPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .pos-pulse { animation: none; } }

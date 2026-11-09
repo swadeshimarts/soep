@@ -185,6 +185,35 @@ function sideScroll(row, prev, next) {
   row.addEventListener('click', (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
   return upd;
 }
+// Pay on a Pine Labs POS machine: sends the amount to the machine, then shows a waiting popup that checks every few seconds
+// (the Refresh button checks right away). Resolves with the final result ({ status: 'approved', ... }) or null when it did not go through.
+// startUrl / body start it; pollBase + id is checked; pollBase + id + '/cancel' stops it. The machine shows its own card / QR prompt.
+async function posPayment({ startUrl, body, pollUrl, cancelUrl }) {
+  const p = await api(startUrl, 'POST', body); // throws with the reason if the machine did not accept it
+  return new Promise((resolve) => {
+    const m = openModal({ title: 'Pay on the POS machine', sub: 'The amount is on the machine now.', html: `
+      <div class="pos-wait"><div class="pos-pulse" aria-hidden="true">💳</div><div class="pos-amt">${rupees(p.amount)}</div>
+        <p>Ask the customer to pay on the machine: tap or insert the card, or scan the QR it shows.</p>
+        <div class="pos-st" data-st aria-live="polite">Waiting for the machine…</div></div>
+      <div class="card-foot"><button type="button" class="ghost danger" data-cancel>Cancel payment</button><button type="button" data-refresh>Refresh</button></div>` });
+    let done = false, timer;
+    const finish = (r) => { if (done) return; done = true; clearTimeout(timer); closeModal(); resolve(r); };
+    const check = async () => {
+      if (done) return;
+      if (!document.body.contains(m)) { done = true; api(cancelUrl(p.id), 'POST').catch(() => {}); resolve(null); return; } // window closed: stop it on the machine
+      try {
+        const r = await api(pollUrl(p.id));
+        if (r.status === 'approved') { toast('Payment received'); return finish(r); }
+        if (r.status === 'paid_unrecorded') { m.querySelector('[data-st]').textContent = 'Paid on the machine, but it could not be saved. ' + r.message; return; }
+        if (r.status !== 'sent') { toast(r.message || 'The payment did not go through'); return finish(null); }
+      } catch (e) { m.querySelector('[data-st]').textContent = e.message; }
+      timer = setTimeout(check, 3000);
+    };
+    m.querySelector('[data-refresh]').onclick = () => { clearTimeout(timer); m.querySelector('[data-st]').textContent = 'Checking…'; check(); };
+    m.querySelector('[data-cancel]').onclick = async () => { clearTimeout(timer); try { const r = await api(cancelUrl(p.id), 'POST'); if (r.status === 'approved') { toast('It was already paid on the machine'); return finish(r); } toast('Payment cancelled'); finish(null); } catch (e) { m.querySelector('[data-st]').textContent = e.message; timer = setTimeout(check, 3000); } };
+    timer = setTimeout(check, 3000);
+  });
+}
 // "Select all" + "Delete selected" for a dish list. `visible()` returns the ids of the dishes now shown (after search / category filter);
 // call the returned sync() after every redraw of the list. Each dish card carries <input type="checkbox" data-pick="ID">.
 function bulkSelect(listEl, { base, visible, reload, isHidden = () => false }) {

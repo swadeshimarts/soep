@@ -133,8 +133,14 @@ async function payDialog(o) {
     <div class="card-foot"><button class="ghost" type="button" data-close>Close</button><button id="pyGo" type="button">Mark as paid</button></div>` });
   const upd = () => { $('#pyTotal', m).textContent = rupees(o.subtotal + (o.service || 0) + (o.gst || 0) + Math.max(0, Number($('#pyTip', m).value) || 0)); };
   $('#pyTip', m).addEventListener('input', upd);
-  $('#pyMethods', m).addEventListener('click', (ev) => { const b = ev.target.closest('[data-m]'); if (!b) return; method = b.dataset.m; m.querySelectorAll('[data-m]').forEach((x) => x.classList.toggle('ghost', x !== b)); });
-  $('#pyGo', m).addEventListener('click', async () => { if (await run($('#pyGo', m), `/api/v1/staff/orders/${o.id}/paid`, { method, tip: Number($('#pyTip', m).value) || 0 })) { closeModal(); toast('Payment recorded'); } else $('#pyErr', m).textContent = 'Could not record the payment. The order may have changed.'; });
+  const goLabel = () => { $('#pyGo', m).textContent = method === 'pos' && me.pos_machine ? 'Send to POS machine' : 'Mark as paid'; };
+  $('#pyMethods', m).addEventListener('click', (ev) => { const b = ev.target.closest('[data-m]'); if (!b) return; method = b.dataset.m; m.querySelectorAll('[data-m]').forEach((x) => x.classList.toggle('ghost', x !== b)); goLabel(); });
+  $('#pyGo', m).addEventListener('click', async () => {
+    if (method === 'pos' && me.pos_machine) { // the amount (with the tip) goes to the Pine Labs machine; the order is marked paid when it approves
+      try { const r = await posPayment({ startUrl: `/api/v1/staff/orders/${o.id}/pos`, body: { tip: Number($('#pyTip', m).value) || 0 }, pollUrl: (id) => `/api/v1/staff/pos/${id}`, cancelUrl: (id) => `/api/v1/staff/pos/${id}/cancel` }); if (r) toast('Payment recorded'); } catch (er) { $('#pyErr', m).textContent = er.message; }
+      return;
+    }
+    if (await run($('#pyGo', m), `/api/v1/staff/orders/${o.id}/paid`, { method, tip: Number($('#pyTip', m).value) || 0 })) { closeModal(); toast('Payment recorded'); } else $('#pyErr', m).textContent = 'Could not record the payment. The order may have changed.'; });
 }
 
 async function editDialog(o) {

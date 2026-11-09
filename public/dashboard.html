@@ -95,6 +95,18 @@
     </div>
 
     <div class="card sub-off" data-sub="pay">
+      <h3>POS machine (Pine Labs)</h3>
+      <p class="small muted">Optional. Connect your Pine Labs machine so the amount goes straight to it when you choose POS. The customer pays on the machine (card, QR or whatever it offers) and the bill is marked paid by itself. Pine Labs gives you these details when they enable cloud billing on your machine.</p>
+      <div id="pineState" style="margin:8px 0"></div>
+      <form id="pineForm" autocomplete="off">
+        <div class="row"><div><label>Merchant ID</label><input name="merchant_id" inputmode="numeric" maxlength="12"></div><div><label>Store ID</label><input name="store_id" inputmode="numeric" maxlength="12"></div></div>
+        <div class="row"><div><label>Client ID <span class="muted small">· machine, if you have several</span></label><input name="client_id" inputmode="numeric" maxlength="12"></div><div><label>Security token</label><input name="security_token" type="password" placeholder="Leave empty to keep the saved one" autocomplete="new-password"></div></div>
+        <label>Mode</label><select name="env"><option value="uat">Test (Pine Labs test machine)</option><option value="prod">Live</option></select>
+        <div class="err" id="pineErr" role="alert"></div>
+        <div class="card-foot"><button type="button" class="ghost danger" id="pineRemove">Disconnect</button><button id="pineSave">Save POS settings</button></div>
+      </form>
+    </div>
+    <div class="card sub-off" data-sub="pay">
       <h3>Online payments (Razorpay)</h3>
       <p class="small muted">Optional. Add your own Razorpay keys so guests can pay UPI or card in the page; the money goes straight to your account. Without keys, guests pay at the counter and the manager marks the bill paid.</p>
       <div id="rzpState" style="margin:8px 0"></div>
@@ -438,10 +450,22 @@ viewToggle($('#itemView'), 'dm_view_items', (m) => $('#itemList').classList.togg
 // ---------- orders & staff ----------
 let ord = null;
 const ROLE_TXT = { manager: 'Restaurant manager', kitchen: 'Kitchen in-charge', waiter: 'Table supplier' };
+let posCfg = { configured: false };
+async function loadPine() {
+  try { posCfg = await api('/api/v1/pinelabs/settings'); } catch { posCfg = { configured: false }; }
+  const f = $('#pineForm').elements; f.merchant_id.value = posCfg.merchant_id || ''; f.store_id.value = posCfg.store_id || ''; f.client_id.value = posCfg.client_id || ''; f.env.value = posCfg.env || 'uat'; f.security_token.value = '';
+  $('#pineState').innerHTML = posCfg.configured ? `<span class="pill ok">POS machine connected (${posCfg.env === 'prod' ? 'live' : 'test'})</span>` : '<span class="pill warn">Not connected: POS is recorded by hand</span>';
+  blMethodLabel();
+}
+$('#pineForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('#pineErr').textContent = '';
+  try { await api('/api/v1/pinelabs/settings', 'PUT', Object.fromEntries(new FormData(e.target))); toast('POS settings saved'); await loadPine(); } catch (er) { $('#pineErr').textContent = er.message; }
+});
+$('#pineRemove').addEventListener('click', async () => { if (!(await confirmDialog({ title: 'Disconnect the POS machine?', message: 'POS payments go back to being recorded by hand.', confirmText: 'Disconnect', danger: true }))) return; try { await api('/api/v1/pinelabs/settings', 'PUT', { remove: true }); toast('Disconnected'); await loadPine(); } catch (er) { toast(er.message); } });
 async function loadOrdering() {
   const [st, tm] = await Promise.all([api('/api/v1/ordering/settings'), api('/api/v1/team')]);
   ord = st; $('#ordOn').checked = st.ordering_enabled; $('#ordPay').value = st.pay_mode || ''; $('#ordType').value = st.order_type || ''; ordLock(); $('#ordTables').value = st.table_count || '';
-  renderTables(st); renderStaff(tm.staff);
+  renderTables(st); renderStaff(tm.staff); loadPine();
   $('#rzpHook').value = st.webhook_url; $('#rzpForm').elements.razorpay_key_id.value = st.razorpay_key_id || '';
   $('#rzpState').innerHTML = st.can_pay_online ? '<span class="pill ok">Online payment is on for your guests</span>' : '<span class="pill warn">Not set up: guests pay at the counter</span>';
 }
@@ -554,11 +578,12 @@ function blSet(id, n) { n = Math.max(0, Math.min(50, n)); if (n) bl.cart.set(id,
 $('#blItems').addEventListener('click', (e) => { const b = e.target.closest('[data-pick]'); if (b) { const id = Number(b.dataset.pick); blSet(id, bl.cart.has(id) ? 0 : 1); } });
 $('#blLines').addEventListener('click', (e) => { const r = e.target.closest('[data-rm]'); if (r) { blSet(Number(r.dataset.rm), 0); return; } const b = e.target.closest('[data-bq]'); if (b) { const id = Number(b.dataset.id); blSet(id, (bl.cart.get(id) || 0) + Number(b.dataset.bq)); } });
 $('#blSearch').addEventListener('input', blRenderItems);
-function blSetMethod(m) { bl.method = m; $('#blMethods').querySelectorAll('[data-m]').forEach((x) => x.classList.toggle('ghost', x.dataset.m !== m)); }
+function blSetMethod(m) { bl.method = m; blMethodLabel(); $('#blMethods').querySelectorAll('[data-m]').forEach((x) => x.classList.toggle('ghost', x.dataset.m !== m)); }
 $('#blMethods').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (b) blSetMethod(b.dataset.m); });
 
 // ---------- hold / resume a bill ----------
 const blHoldBody = () => ({ items: [...bl.cart].map(([item_id, qty]) => ({ item_id, qty })), name: $('#blName').value, mobile: $('#blMobile').value, method: bl.method });
+const blMethodLabel = () => { const b = $('#blGo'); if (b) b.textContent = bl.method === 'pos' && posCfg.configured ? 'Send to POS machine' : 'Generate bill'; };
 async function blLoadHolds() { try { bl.holds = (await api('/api/v1/billing/holds')).holds; } catch { bl.holds = []; } $('#blHeld').textContent = `Held (${bl.holds.length})`; }
 $('#blHold').addEventListener('click', async () => {
   if (!bl.cart.size) { toast('Add dishes first, then hold the bill'); return; }
@@ -599,7 +624,12 @@ $('#blGo').addEventListener('click', async (e) => {
   if (!bl.cart.size) { err.textContent = 'Add at least one dish.'; return; }
   btn.disabled = true; bl.key ||= crypto.randomUUID?.() || String(Date.now()) + Math.random();
   try {
-    const r = await api('/api/v1/billing/bills', 'POST', { method: bl.method, name: $('#blName').value, mobile: $('#blMobile').value, idem_key: bl.key, items: [...bl.cart].map(([item_id, qty]) => ({ item_id, qty })) });
+    const lines = [...bl.cart].map(([item_id, qty]) => ({ item_id, qty }));
+    let r;
+    if (bl.method === 'pos' && posCfg.configured) { // POS machine: the amount goes to the machine; the bill is made when it approves
+      const paid = await posPayment({ startUrl: '/api/v1/billing/pos', body: { items: lines, name: $('#blName').value, mobile: $('#blMobile').value }, pollUrl: (id) => `/api/v1/billing/pos/${id}`, cancelUrl: (id) => `/api/v1/billing/pos/${id}/cancel` });
+      if (!paid) return; r = { bill: paid.bill };
+    } else r = await api('/api/v1/billing/bills', 'POST', { method: bl.method, name: $('#blName').value, mobile: $('#blMobile').value, idem_key: bl.key, items: lines });
     if (bl.holdId) { api(`/api/v1/billing/holds/${bl.holdId}`, 'DELETE').catch(() => {}); } // a resumed bill is finished: it leaves the held list
     toast(`Bill ${r.bill.number} created`); printBill(r.bill); blClear(); blLoadHolds();
   } catch (er) { err.textContent = er.message; } finally { btn.disabled = false; }
@@ -611,7 +641,7 @@ function printBill(b) {
     <h1>${esc(r.name)}</h1>${r.address ? `<p>${esc(r.address)}</p>` : ''}${r.phone ? `<p>${esc(r.phone)}</p>` : ''}<hr>
     <p>Bill ${esc(b.number)} · ${esc(when)}</p>${b.customer?.name && b.customer.name !== 'Walk-in' ? `<p>${esc(b.customer.name)}${b.customer.mobile ? ' · ' + esc(b.customer.mobile) : ''}</p>` : ''}${b.table ? `<p>Table ${esc(b.table)}</p>` : ''}<hr>
     <table>${b.items.map((i) => `<tr><td>${i.qty} × ${esc(i.name)}</td><td>${rupees(i.qty * i.price)}</td></tr>`).join('')}${b.service || b.gst ? `<tr><td>Subtotal</td><td>${rupees(b.subtotal)}</td></tr>` : ''}${b.service ? `<tr><td>Service charge (${b.service_percent}%)</td><td>${rupees(b.service)}</td></tr>` : ''}${b.gst ? `<tr><td>GST (${b.gst_percent}%)</td><td>${rupees(b.gst)}</td></tr>` : ''}${b.tip ? `<tr><td>Tip</td><td>${rupees(b.tip)}</td></tr>` : ''}<tr class="t"><td>Total</td><td>${rupees(b.total)}</td></tr></table><hr>
-    <p>Paid by ${esc((b.method || 'online').toUpperCase())}</p>${profile.gst_number ? `<p>GSTIN ${esc(profile.gst_number)}</p>` : ''}${profile.fssai_number ? `<p>FSSAI ${esc(profile.fssai_number)}</p>` : ''}<p>${esc(profile.bill_footer || 'Thank you, visit again!')}</p>`;
+    <p>Paid by ${esc((b.method || 'online').toUpperCase())}</p>${b.pos ? `<p>${esc([b.pos.card_type, b.pos.card_last4 && '****' + b.pos.card_last4, b.pos.rrn && 'RRN ' + b.pos.rrn, b.pos.approval && 'Appr ' + b.pos.approval].filter(Boolean).join(' · '))}</p>` : ''}${profile.gst_number ? `<p>GSTIN ${esc(profile.gst_number)}</p>` : ''}${profile.fssai_number ? `<p>FSSAI ${esc(profile.fssai_number)}</p>` : ''}<p>${esc(profile.bill_footer || 'Thank you, visit again!')}</p>`;
   const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
   f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
   setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch {} setTimeout(() => f.remove(), 2000); }, 250);
@@ -645,7 +675,7 @@ function blFit() {
   if (over > 0) g.style.height = Math.max(460, g.offsetHeight - over) + 'px';
 }
 addEventListener('resize', blFit);
-function openBilling() { blRenderItems(); blRenderBill(); blLoadHolds(); blFit(); requestAnimationFrame(blFit); }
+function openBilling() { loadPine(); blRenderItems(); blRenderBill(); blLoadHolds(); blFit(); requestAnimationFrame(blFit); }
 
 let showTab;
 (async () => {
