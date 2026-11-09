@@ -55,7 +55,7 @@
         <h3 style="margin-top:24px">Get your QR code</h3>
         <label class="check" style="margin-top:0"><input type="checkbox" id="qrLogo" checked> Show my logo in the center of the QR code</label>
         <p class="small muted" id="qrLogoNote" style="margin:4px 0 14px"></p>
-        <div class="actions"><a class="btn" id="dlQr" href="#">Download QR (PNG)</a><button class="ghost" id="dlPoster">Download table poster</button><button class="ghost" id="reqStandee">Print request: QR standees</button></div>
+        <div class="actions"><a class="btn" id="dlQr" href="#">Download QR (PNG)</a><button class="ghost" id="dlPoster">Customize &amp; download poster</button><button class="ghost" id="reqStandee">Print request: QR standees</button></div>
         <div class="note">Print the poster and place it on tables. When you change your menu, the QR code stays the same.</div>
         <p class="small muted" id="lanNote"></p>
       </div>
@@ -198,6 +198,7 @@
 <script src="/app.js"></script>
 <script src="/menu-library.js"></script>
 <script src="/standee.js"></script>
+<script src="/poster.js"></script>
 <script>
 let profile, categories = [], items = [], ai3d = false, logoData = null, logoRemoved = false;
 const thumbHtml = (img, name) => img ? `<img src="${esc(img)}" alt="" loading="lazy">` : esc((name || '?').trim().charAt(0).toUpperCase());
@@ -342,15 +343,7 @@ $('#dlQr').addEventListener('click', async (e) => {
 });
 $('#copyUrl').addEventListener('click', () => copyText(profile.menu_url));
 $('#reqStandee').addEventListener('click', () => window.Standee ? Standee.open({ profile }) : toast('Please refresh the page and try again'));
-$('#dlPoster').addEventListener('click', async () => {
-  const W = 1200, H = 1600, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-  g.fillStyle = profile.theme_color; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(90, 330, W - 180, 1000, 48); g.fill();
-  g.drawImage(await makeQr(900), 150, 400, 900, 900);
-  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '800 84px Inter, system-ui, sans-serif'; g.fillText(profile.name.length > 22 ? profile.name.slice(0, 21) + '…' : profile.name, W / 2, 200);
-  g.font = '500 42px Inter, system-ui, sans-serif'; g.globalAlpha = .9; g.fillText('Scan to view our menu', W / 2, 270); g.globalAlpha = 1;
-  g.font = '500 30px Inter, system-ui, sans-serif'; g.fillText(profile.menu_url.replace(/^https?:\/\//, ''), W / 2, 1440);
-  const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = `${profile.slug}-table-poster.png`; a.click();
-});
+$('#dlPoster').addEventListener('click', () => window.Poster ? Poster.open({ profile, makeQr, loadImg }).catch((er) => toast(er.message)) : toast('Please refresh the page and try again'));
 
 // ---------- details ----------
 function fillProfile() {

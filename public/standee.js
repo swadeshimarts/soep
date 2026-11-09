@@ -23,8 +23,14 @@ window.Standee = (() => {
       <div class="sd-wrap">
         <div class="sd-left">
           <div class="sd-grid" data-designs>${designs.map((d) => `<label class="sd-opt"><input type="radio" name="sd" value="${d.id}" ${d.id === design ? 'checked' : ''}>${preview(d.id, profile)}<span class="sd-name"><b>${esc(d.name)}</b><span>${rupees(d.price)} each</span></span></label>`).join('')}</div>
+          <div class="sd-scene" data-scene data-d="${design}" aria-label="Preview: the standee on a table">
+            <div class="sd-wall"></div><div class="sd-table"></div>
+            <div class="sd-plate"></div><div class="sd-cup"><i></i></div><div class="sd-glass"></div>
+            <div class="sd-stand"><div class="sd-standcard" data-standcard></div><div class="sd-base"></div></div>
+            <span class="sd-tag">On your table</span>
+          </div>
           <p class="small muted sd-desc" data-desc></p>
-          <div data-mine></div>
+          <details class="sd-mine"><summary data-minesum>Your standee requests</summary><div data-mine></div></details>
         </div>
         <form class="sd-right" data-form autocomplete="on">
           <div class="sd-row"><div><label style="margin-top:0">How many?</label><div class="m-step sd-qty"><button type="button" data-qq="-1" aria-label="One less">−</button><b data-qty>${qty}</b><button type="button" data-qq="1" aria-label="One more">+</button></div></div><div class="sd-total"><span class="muted">Total</span><b data-total></b></div></div>
@@ -40,8 +46,9 @@ window.Standee = (() => {
     m.querySelector('.modal-box').style.maxWidth = '1000px';
     const q = (s) => m.querySelector(s);
     const price = () => designs.find((d) => d.id === design).price;
-    const draw = () => { q('[data-desc]').textContent = designs.find((d) => d.id === design).desc; q('[data-qty]').textContent = qty; q('[data-total]').textContent = rupees(price() * qty); q('[data-pay]').textContent = `Pay ${rupees(price() * qty)}`; };
-    const mine = () => { q('[data-mine]').innerHTML = orders.length ? `<h4 style="margin:8px 0 4px">Your standee requests</h4><div class="sd-reqs">${orders.map((o) => { const [t, c] = STATUS[o.status] || [o.status, '']; return `<div class="sd-req"><span><b>${esc(o.design_name)}</b> × ${o.qty} · ${rupees(o.amount)}<br><small class="muted">${esc(o.created_at.slice(0, 10))}</small></span><span class="pill ${c}">${esc(t)}</span></div>`; }).join('')}</div>` : ''; };
+    const scene = () => { q('[data-scene]').dataset.d = design; q('[data-standcard]').innerHTML = preview(design, profile); };
+    const draw = () => { scene(); q('[data-desc]').textContent = designs.find((d) => d.id === design).desc; q('[data-qty]').textContent = qty; q('[data-total]').textContent = rupees(price() * qty); q('[data-pay]').textContent = `Pay ${rupees(price() * qty)}`; };
+    const mine = () => { q('[data-minesum]').textContent = `Your standee requests (${orders.length})`; q('.sd-mine').classList.toggle('hidden', !orders.length); q('[data-mine]').innerHTML = orders.length ? `<div class="sd-reqs">${orders.map((o) => { const [t, c] = STATUS[o.status] || [o.status, '']; return `<div class="sd-req"><span><b>${esc(o.design_name)}</b> × ${o.qty} · ${rupees(o.amount)}<br><small class="muted">${esc(o.created_at.slice(0, 10))}</small></span><span class="pill ${c}">${esc(t)}</span></div>`; }).join('')}</div>` : ''; };
     draw(); mine();
     q('[data-designs]').addEventListener('change', (e) => { design = e.target.value; m.querySelectorAll('.sd-opt').forEach((l) => l.classList.toggle('on', l.querySelector('input').checked)); draw(); });
     m.querySelectorAll('.sd-opt').forEach((l) => l.classList.toggle('on', l.querySelector('input').checked));
