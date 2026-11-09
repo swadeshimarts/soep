@@ -124,14 +124,14 @@ function rejectDialog(o) {
 async function payDialog(o) {
   let method = 'cash';
   const m = openModal({ title: `Payment · ${o.number}`, sub: `${where(o)} · ${o.customer?.name || ''}`, html: `
-    <div class="st-bill">${o.items.map((i) => `<div><span>${i.qty}× ${esc(i.name)}</span><b>${rupees(i.price * i.qty)}</b></div>`).join('')}<div class="sum"><span>Subtotal</span><b>${rupees(o.subtotal)}</b></div></div>
+    <div class="st-bill">${o.items.map((i) => `<div><span>${i.qty}× ${esc(i.name)}</span><b>${rupees(i.price * i.qty)}</b></div>`).join('')}<div class="sum"><span>Subtotal</span><b>${rupees(o.subtotal)}</b></div>${o.service ? `<div><span>Service charge (${o.service_percent}%)</span><b>${rupees(o.service)}</b></div>` : ''}${o.gst ? `<div><span>GST (${o.gst_percent}%)</span><b>${rupees(o.gst)}</b></div>` : ''}</div>
     <label>Tip (₹)</label><input id="pyTip" type="number" min="0" step="1" inputmode="numeric" value="${o.tip || 0}">
     <p class="st-total big"><span>Total to collect</span><b id="pyTotal">${rupees(o.total)}</b></p>
     ${o.payment?.requested === 'counter' ? '<p class="note">The customer asked to pay at the counter.</p>' : ''}
     <label>Received by</label><div class="st-methods" id="pyMethods">${['cash', 'pos'].map((x, i) => `<button type="button" class="${i ? 'ghost' : ''}" data-m="${x}">${x.toUpperCase()}</button>`).join('')}</div>
     <div class="err" id="pyErr" role="alert"></div>
     <div class="card-foot"><button class="ghost" type="button" data-close>Close</button><button id="pyGo" type="button">Mark as paid</button></div>` });
-  const upd = () => { $('#pyTotal', m).textContent = rupees(o.subtotal + Math.max(0, Number($('#pyTip', m).value) || 0)); };
+  const upd = () => { $('#pyTotal', m).textContent = rupees(o.subtotal + (o.service || 0) + (o.gst || 0) + Math.max(0, Number($('#pyTip', m).value) || 0)); };
   $('#pyTip', m).addEventListener('input', upd);
   $('#pyMethods', m).addEventListener('click', (ev) => { const b = ev.target.closest('[data-m]'); if (!b) return; method = b.dataset.m; m.querySelectorAll('[data-m]').forEach((x) => x.classList.toggle('ghost', x !== b)); });
   $('#pyGo', m).addEventListener('click', async () => { if (await run($('#pyGo', m), `/api/v1/staff/orders/${o.id}/paid`, { method, tip: Number($('#pyTip', m).value) || 0 })) { closeModal(); toast('Payment recorded'); } else $('#pyErr', m).textContent = 'Could not record the payment. The order may have changed.'; });
@@ -151,7 +151,7 @@ async function editDialog(o) {
     $('#edLines', m).innerHTML = lines.length ? lines.map((l, i) => `<div class="st-line"><div class="nm">${esc(l.name)}<small>${rupees(l.price)}</small></div>
       <div class="qty"><button type="button" class="ghost sm" data-d="-1" data-i="${i}" aria-label="Less">−</button><b>${l.qty}</b><button type="button" class="ghost sm" data-d="1" data-i="${i}" aria-label="More">+</button></div>
       <input class="line-note" data-n="${i}" maxlength="140" placeholder="Note" value="${esc(l.note)}"><button type="button" class="danger sm" data-rm="${i}" aria-label="Remove">✕</button></div>`).join('') : '<p class="muted">No items. Add one below, or reject the order instead.</p>';
-    $('#edTotal', m).textContent = rupees(lines.reduce((s, l) => s + l.price * l.qty, 0) + (cur.tip || 0));
+    { const sub = Math.round(lines.reduce((s, l) => s + l.price * l.qty, 0) * 100), sv = Math.round(sub * Math.round((cur.service_percent || 0) * 100) / 10000), gs = Math.round((sub + sv) * Math.round((cur.gst_percent || 0) * 100) / 10000); $('#edTotal', m).textContent = rupees((sub + sv + gs) / 100 + (cur.tip || 0)); } // same rounding as the server
   };
   paint();
   m.addEventListener('click', (ev) => {

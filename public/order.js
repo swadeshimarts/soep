@@ -9,6 +9,13 @@ const Ordering = (() => {
   const lineList = () => [...cart].map(([id, l]) => ({ id, ...l, item: byId(id) })).filter((l) => l.item);
   const count = () => lineList().reduce((n, l) => n + l.qty, 0);
   const subtotal = () => lineList().reduce((s, l) => s + l.qty * l.item.price, 0);
+  // service charge and GST, worked out in paise exactly as the server does, so the amount shown is the amount charged
+  const charges = () => {
+    const sub = Math.round(subtotal() * 100), sp = Number(data.restaurant.service_percent) || 0, gp = Number(data.restaurant.gst_percent) || 0;
+    const service = Math.round(sub * Math.round(sp * 100) / 10000), gst = Math.round((sub + service) * Math.round(gp * 100) / 10000);
+    return { service: service / 100, gst: gst / 100, sp, gp, total: (sub + service + gst) / 100 };
+  };
+  const chargeRows = () => { const c = charges(); return `${c.service ? `<div class="o-fee"><span>Service charge (${c.sp}%)</span><b>${rupees(c.service)}</b></div>` : ''}${c.gst ? `<div class="o-fee"><span>GST (${c.gp}%)</span><b>${rupees(c.gst)}</b></div>` : ''}`; };
   const TERMINAL = ['paid', 'cancelled'];
 
   /* ---------- cart ---------- */
@@ -39,7 +46,7 @@ const Ordering = (() => {
     if (!el) { el = document.createElement('div'); el.id = 'oDock'; el.className = 'o-dock'; document.body.appendChild(el); el.addEventListener('click', (e) => { const b = e.target.closest('[data-dock]'); if (b) b.dataset.dock === 'cart' ? openCart() : openTrack(); }); }
     const n = count(), bits = [];
     if (active && !TERMINAL.includes(active.order.status)) bits.push(`<button type="button" class="o-bar track s-${active.order.status}" data-dock="track"><span class="dot"></span><span>Order ${esc(active.order.number)} · <b>${esc(active.order.status_label)}</b></span><i>Track →</i></button>`);
-    if (n) bits.push(`<button type="button" class="o-bar" data-dock="cart"><span>${n} item${n > 1 ? 's' : ''} in your order</span><b>${rupees(subtotal())}</b><i>View order →</i></button>`);
+    if (n) bits.push(`<button type="button" class="o-bar" data-dock="cart"><span>${n} item${n > 1 ? 's' : ''} in your order</span><b>${rupees(charges().total)}</b><i>View order →</i></button>`);
     el.innerHTML = bits.join(''); document.body.classList.toggle('has-dock', bits.length > 0);
   }
 
@@ -66,7 +73,7 @@ const Ordering = (() => {
   const where = (o) => (o.table ? `Table ${esc(o.table)}` : 'Pickup');
   const counter = () => data.restaurant.order_type === 'counter';
   const prepay = () => data.restaurant.pay_mode === 'now';
-  const submitLabel = () => (prepay() ? (data.restaurant.pay_online ? `Pay ${rupees(subtotal())} &amp; place order` : `Proceed · ${rupees(subtotal())}`) : `Proceed · ${rupees(subtotal())}`);
+  const submitLabel = () => (prepay() ? (data.restaurant.pay_online ? `Pay ${rupees(charges().total)} &amp; place order` : `Proceed · ${rupees(charges().total)}`) : `Proceed · ${rupees(charges().total)}`);
   const digits = (m) => String(m || '').replace(/\D/g, '').slice(-10);
   const nameFor = (m) => (digits(m).length === 10 ? (LS(K.names) || {})[digits(m)] || '' : '');
   const rememberName = (m, n) => { if (digits(m).length === 10) LS(K.names, { ...(LS(K.names) || {}), [digits(m)]: n }); };
@@ -91,7 +98,8 @@ const Ordering = (() => {
       <div class="o-lines">${ls.map((l) => `<div class="o-line"><div class="nm"><b>${esc(l.item.name)}</b><small>${rupees(l.item.price)} each</small></div>
         <div class="m-step"><button type="button" data-q="-1" data-id="${l.id}" aria-label="One less">−</button><b>${l.qty}</b><button type="button" data-q="1" data-id="${l.id}" aria-label="One more">+</button></div>
         <div class="amt">${rupees(l.qty * l.item.price)}</div></div>`).join('')}</div>
-      <div class="o-sum"><span>Total</span><b>${rupees(subtotal())}</b></div>
+      ${charges().service || charges().gst ? `<div class="o-fee"><span>Subtotal</span><b>${rupees(subtotal())}</b></div>${chargeRows()}` : ''}
+      <div class="o-sum"><span>Total</span><b>${rupees(charges().total)}</b></div>
       <p class="muted small">${prepay() ? (data.restaurant.pay_online ? 'You pay online when you place the order.' : 'Please pay at the counter when you place the order. The restaurant marks it paid.') : 'You pay after your meal, and can add a tip then.'}</p>
       <form id="oForm" novalidate><label>Mobile number</label><input name="mobile" required type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="10-digit mobile number" value="${esc(d.mobile)}">
       <label>Your name</label><input name="name" required maxlength="60" autocomplete="name" value="${esc(d.name)}">
@@ -173,7 +181,7 @@ const Ordering = (() => {
       ? `<div class="o-state bad"><h2>Order cancelled</h2><p>${esc(o.cancel_reason || 'The restaurant could not take this order.')}</p></div>`
       : `<div class="o-state s-${o.status}"><div class="big">${o.status === 'ready' ? '🍽️' : o.status === 'paid' ? '✓' : o.status === 'served' ? '😋' : o.status === 'confirmed' ? '👨‍🍳' : '⏳'}</div><h2>${o.status === 'ready' ? 'Your food is ready!' : esc(o.status_label)}</h2><p>${(counter() && o.status === 'ready' ? 'Your order is ready! Please collect it at the counter.' : NOTE[o.status]) || ''}</p></div>`;
     const lines = `<div class="o-bill">${o.items.map((i) => `<div><span>${i.qty} × ${esc(i.name)}${i.note ? `<small>${esc(i.note)}</small>` : ''}</span><b>${rupees(i.price * i.qty)}</b></div>`).join('')}
-      <div class="sum"><span>Bill amount</span><b>${rupees(o.subtotal)}</b></div>${o.tip ? `<div><span>Tip</span><b>${rupees(o.tip)}</b></div><div class="sum"><span>Total</span><b>${rupees(o.total)}</b></div>` : ''}</div>`;
+      <div class="sum"><span>${o.service || o.gst ? 'Subtotal' : 'Bill amount'}</span><b>${rupees(o.subtotal)}</b></div>${o.service ? `<div><span>Service charge (${o.service_percent}%)</span><b>${rupees(o.service)}</b></div>` : ''}${o.gst ? `<div><span>GST (${o.gst_percent}%)</span><b>${rupees(o.gst)}</b></div>` : ''}${o.tip ? `<div><span>Tip</span><b>${rupees(o.tip)}</b></div>` : ''}${o.tip || o.service || o.gst ? `<div class="sum"><span>Total</span><b>${rupees(o.total)}</b></div>` : ''}</div>`;
     const edited = o.edited && ['placed', 'confirmed', 'ready'].includes(o.status) ? '<p class="note">The restaurant updated your order. Please check the items below.</p>' : '';
     let extra = '';
     if (o.status === 'placed') extra = '<button class="o-btn ghost danger" type="button" id="oCancel">Cancel this order</button>';

@@ -64,6 +64,8 @@ router.get('/public/menu/:slug', async (req, res) => {
     restaurant: {
       name: r.name, slug: r.slug, tagline: r.tagline, theme_color: r.theme_color, city: r.city, address: r.address,
       phone: r.contact_phone, logo: r.logo ? `${BASE_PATH}/uploads/${r.logo}` : null,
+      email: r.public_email || '', whatsapp: r.whatsapp || '', maps_url: r.maps_url || '', instagram: r.instagram || '', website: r.website || '', wifi_name: r.wifi_name || '', wifi_password: r.wifi_password || '',
+      gst_number: r.gst_number || '', fssai_number: r.fssai_number || '', hours: r.hours || null, gst_percent: r.gst_percent || 0, service_percent: r.service_percent || 0,
       ordering: !!r.ordering_enabled, table_count: r.table_count || 0, pay_online: !!(r.rzp_key_id && r.rzp_secret_enc), pay_mode: r.pay_mode === 'now' ? 'now' : 'later', order_type: r.order_type === 'counter' ? 'counter' : 'table',
     },
     categories: m.sections.map(s => ({ id: s.id, name: s.name, items: s.items.map(svc.itemOut) })),

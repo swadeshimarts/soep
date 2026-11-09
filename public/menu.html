@@ -58,16 +58,43 @@ function openItem(id) {
   document.addEventListener('keydown', onKey); document.body.appendChild(el); document.body.style.overflow = 'hidden';
 }
 
+// ---- opening hours, contact links and Wi-Fi on the guest menu ----
+const DAYS = [['mon', 'Monday'], ['tue', 'Tuesday'], ['wed', 'Wednesday'], ['thu', 'Thursday'], ['fri', 'Friday'], ['sat', 'Saturday'], ['sun', 'Sunday']];
+const t12 = (hm) => { const [h, m] = hm.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
+const mins = (hm) => { const [h, m] = hm.split(':').map(Number); return h * 60 + m; };
+function openState(hours) { // { open, text } in the restaurant's time (India), including closing times after midnight
+  if (!hours) return null;
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+  const i = DAYS.findIndex(([k]) => k === p.weekday.toLowerCase().slice(0, 3)), now = Number(p.hour) * 60 + Number(p.minute), today = hours[DAYS[i][0]], yest = hours[DAYS[(i + 6) % 7][0]];
+  if (yest && !yest.closed && mins(yest.close) <= mins(yest.open) && now < mins(yest.close)) return { open: true, text: `Open now · until ${t12(yest.close)}` };
+  if (today && !today.closed) {
+    const o = mins(today.open), c = mins(today.close), overnight = c <= o;
+    if (overnight ? now >= o : now >= o && now < c) return { open: true, text: `Open now · until ${t12(today.close)}` };
+    if (now < o) return { open: false, text: `Closed · opens ${t12(today.open)}` };
+  }
+  for (let k = 1; k <= 7; k++) { const d = hours[DAYS[(i + k) % 7][0]]; if (d && !d.closed) return { open: false, text: `Closed · opens ${k === 1 ? 'tomorrow' : DAYS[(i + k) % 7][1]} ${t12(d.open)}` }; }
+  return { open: false, text: 'Closed' };
+}
+function infoBlock(r) {
+  const wa = r.whatsapp ? r.whatsapp.replace(/\D/g, '') : '', btn = (href, label, ext = true) => `<a class="m-act" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${label}</a>`;
+  const acts = [r.phone && btn(`tel:${r.phone}`, 'Call', false), wa && btn(`https://wa.me/${wa}`, 'WhatsApp'), r.maps_url && btn(r.maps_url, 'Directions'), r.instagram && btn(r.instagram, 'Instagram'), r.website && btn(r.website, 'Website'), r.email && btn(`mailto:${r.email}`, 'Email', false)].filter(Boolean).join('');
+  const hrs = r.hours ? `<details class="m-hours"><summary>Opening hours</summary>${DAYS.map(([k, n]) => `<div><span>${n}</span><b>${r.hours[k]?.closed ? 'Closed' : `${t12(r.hours[k].open)} – ${t12(r.hours[k].close)}`}</b></div>`).join('')}</details>` : '';
+  const wifi = r.wifi_name ? `<div class="m-wifi"><span>Wi-Fi</span><b>${esc(r.wifi_name)}</b>${r.wifi_password ? `<button type="button" data-copywifi="${esc(r.wifi_password)}">Password: ${esc(r.wifi_password)} · Copy</button>` : ''}</div>` : '';
+  const legal = [r.gst_number && `GSTIN ${esc(r.gst_number)}`, r.fssai_number && `FSSAI ${esc(r.fssai_number)}`].filter(Boolean).join(' · ');
+  return (acts || hrs || wifi || legal) ? `<section class="m-info">${acts ? `<div class="m-acts">${acts}</div>` : ''}${hrs}${wifi}${legal ? `<div class="m-legal">${legal}</div>` : ''}</section>` : '';
+}
 (async function init() {
   try { data = await api('/api/v1/public/menu/' + encodeURIComponent(slug)); }
   catch { $('#app').innerHTML = '<div style="text-align:center;padding:96px 20px"><h2>Menu not found</h2><p class="muted">This menu link is not available.</p></div>'; return; }
   const r = data.restaurant;
   document.title = `${r.name} · Menu`;
   $('#app').innerHTML = `
-    <header class="m-hero">${r.logo ? `<img src="${esc(r.logo)}" alt="">` : ''}<h1>${esc(r.name)}</h1>${r.tagline ? `<p>${esc(r.tagline)}</p>` : ''}${r.city ? `<div class="small">${esc(r.city)}</div>` : ''}</header>
+    <header class="m-hero">${r.logo ? `<img src="${esc(r.logo)}" alt="">` : ''}<h1>${esc(r.name)}</h1>${r.tagline ? `<p>${esc(r.tagline)}</p>` : ''}${r.city ? `<div class="small">${esc(r.city)}</div>` : ''}${(() => { const st = openState(r.hours); return st ? `<div class="m-open ${st.open ? 'on' : ''}">${esc(st.text)}</div>` : ''; })()}</header>
     <div class="m-bar"><div class="m-search"><input type="search" id="q" placeholder="Search dishes" aria-label="Search dishes" autocomplete="off"><div id="layout"></div></div><div class="m-chips" id="chips" role="tablist"></div></div>
     <main class="m-wrap" id="sections"></main>
+    ${infoBlock(r)}
     <footer class="m-foot">${r.address ? esc(r.address) + '<br>' : ''}${r.phone ? `<a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>` : ''}<a class="fx" href="https://falfox.com" target="_blank" rel="noopener">A <b>Falfox</b> Product</a></footer>`;
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-copywifi]'); if (b) { navigator.clipboard?.writeText(b.dataset.copywifi).then(() => { b.textContent = 'Copied ✓'; }).catch(() => {}); } });
   if (r.ordering) Ordering.init(data);
   render();
   viewToggle($('#layout'), 'dm_view_menu', (m) => $('#sections').classList.toggle('as-list', m === 'list')); // guests pick grid or list; remembered on their phone

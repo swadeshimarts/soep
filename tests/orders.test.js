@@ -668,3 +668,24 @@ test('bulk hide / show: many dishes at once, only this restaurant\'s', async () 
   assert.equal((await set([a, b], true)).body.updated, 2);
   assert.ok((await call('GET', '/api/v1/items', { token: o })).body.items.filter(i => [a, b].includes(i.id)).every(i => i.available === true));
 });
+
+test('restaurant details: legal, hours, contact, Wi-Fi saved and shown on the guest menu; GST and service charge reach bills and orders', async () => {
+  const o = S.a.owner, patch = (json) => call('PATCH', '/api/v1/restaurant', { token: o, json: { name: 'Order Cafe', ...json } });
+  assert.equal((await patch({ gst_number: 'bad' })).status, 400); assert.equal((await patch({ fssai_number: '123' })).status, 400);
+  assert.equal((await patch({ gst_percent: 90 })).status, 400); assert.equal((await patch({ website: 'javascript:alert(1)' })).status, 400, 'only https links');
+  assert.equal((await patch({ hours: { mon: { open: '25:00', close: '22:00' } } })).status, 400);
+  const hours = Object.fromEntries(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map(d => [d, d === 'sun' ? { closed: true } : { open: '09:00', close: '22:30' }]));
+  const ok = await patch({ gst_number: '33aaaaa0000a1z5', fssai_number: '12345678901234', bill_footer: 'Thank you!', public_email: 'hi@cafe.test', whatsapp: '+91 98765 43210', instagram: '@ordercafe', maps_url: 'https://maps.google.com/?q=x', website: 'https://cafe.test', wifi_name: 'CafeWifi', wifi_password: 'pass1234', gst_percent: 5, service_percent: 5, hours });
+  assert.equal(ok.status, 200, JSON.stringify(ok.body)); assert.equal(ok.body.gst_number, '33AAAAA0000A1Z5'); assert.equal(ok.body.instagram, 'https://instagram.com/ordercafe'); assert.equal(ok.body.whatsapp, '+919876543210');
+  const pub = (await call('GET', `/api/v1/public/menu/${S.a.slug}`)).body.restaurant;
+  assert.equal(pub.wifi_name, 'CafeWifi'); assert.equal(pub.hours.sun.closed, true); assert.equal(pub.hours.mon.close, '22:30'); assert.equal(pub.gst_percent, 5);
+  // 3 x 60.50 = 181.50; service 5% = 9.075 -> 9.08; GST 5% of 190.58 = 9.529 -> 9.53; total 200.11
+  const bill = (await call('POST', '/api/v1/billing/bills', { token: o, json: { method: 'cash', items: [{ item_id: S.a.cola.id, qty: 3 }] } })).body.bill;
+  assert.equal(bill.subtotal, 181.5); assert.equal(bill.service, 9.08); assert.equal(bill.gst, 9.53); assert.equal(bill.total, 200.11);
+  assert.equal(bill.service_percent, 5);
+  const placed = await call('POST', `/api/v1/public/menu/${S.a.slug}/orders`, { json: { items: [{ item_id: S.a.cola.id, qty: 1 }], name: 'Tax Test', mobile: '9876500001', table: '4', idem_key: 'tax-test-1' } });
+  const ord = placed.body.order; assert.equal(ord.subtotal, 60.5); assert.equal(ord.service, 3.03); assert.equal(ord.gst, 3.18); assert.equal(ord.total, 66.71);
+  await patch({ gst_percent: 0, service_percent: 0 });
+  assert.equal((await call('POST', '/api/v1/billing/bills', { token: o, json: { method: 'cash', items: [{ item_id: S.a.cola.id, qty: 1 }] } })).body.bill.total, 60.5, 'with no charges set, totals are unchanged');
+  assert.equal((await call('GET', `/api/v1/public/orders/${ord.id}`, { headers: { 'x-order-token': placed.body.token } })).body.order.total, 66.71, 'an order keeps the rates it was placed with');
+});

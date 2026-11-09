@@ -749,3 +749,24 @@ button.bl-item .bl-nm { padding: 10px 12px 12px; }
 .sd-sticker.sd-c-dark { background: #121212; color: #d4af37; } .sd-sticker.sd-c-dark .sd-qr { border: 2px solid #d4af37; }
 .sd-sticker.sd-c-acrylic { background: linear-gradient(160deg, #e9f2ff, #fff 60%, #dbe8ff); color: #14213d; border: 2px solid #cfe0ff; }
 .sd-sticker-round.sd-c-classic { border: 3px solid #fff; box-shadow: 0 0 0 2px var(--tc); } .sd-sticker-round.sd-c-dark { border: 3px solid #d4af37; box-shadow: none; }
+
+/* guest menu: open now, contact buttons, hours, Wi-Fi */
+.m-open { display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 999px; background: rgba(0,0,0,.08); font-size: 12.5px; font-weight: 700; } .m-open.on { background: #e6f7ec; color: #12823b; } .m-open:not(.on) { background: #f1f1f1; color: #666; }
+.m-info { max-width: 720px; margin: 8px auto 0; padding: 0 16px; display: grid; gap: 10px; }
+.m-acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; } .m-act { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: #151515; font-weight: 600; font-size: 13.5px; text-decoration: none; } .m-act:hover { border-color: var(--theme, #ff1844); color: var(--theme, #ff1844); }
+.m-hours { border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 10px 14px; font-size: 14px; } .m-hours summary { cursor: pointer; font-weight: 700; } .m-hours div { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-top: 1px solid #f0f0f0; } .m-hours div:first-of-type { margin-top: 8px; }
+.m-wifi { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; border: 1px dashed var(--line); border-radius: 14px; padding: 10px 14px; font-size: 14px; background: #fff; } .m-wifi span { color: var(--muted); font-weight: 600; } .m-wifi button { padding: 5px 12px; border-radius: 999px; background: var(--brand-50, #fff0f3); color: #e00f37; border: 0; box-shadow: none; font-size: 12.5px; font-weight: 700; }
+.m-legal { text-align: center; color: var(--muted); font-size: 12px; }
+
+/* restaurant details: opening hours editor */
+.hours-grid { display: grid; gap: 6px; } .hours-row { display: grid; grid-template-columns: 96px 130px 24px 130px auto; align-items: center; gap: 8px; } .hours-row b { font-size: 14px; } .hours-row span { text-align: center; color: var(--muted); } .hours-row input[type=time] { padding: 8px 10px; } .hours-row .check { margin: 0; }
+@media (max-width: 640px) { .hours-row { grid-template-columns: 1fr 1fr 16px 1fr; } .hours-row b { grid-column: 1 / -1; } .hours-row .check { grid-column: 1 / -1; } }
+.hours-grid.off { opacity: .45; pointer-events: none; }
+
+/* tax lines: guest cart, counter billing */
+.o-fee, .bl-fees > div { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: #555; padding: 3px 0; } .bl-fees { flex: none; margin-top: 6px; } .bl-fees:empty { display: none; }
+
+.bl-fees { font-size: 12px; color: #666; line-height: 1.35; text-align: right; margin-top: 6px; } .bl-grid .bl-lines { min-height: 64px; }
+/* short screens: tighter customer fields so the bill lines keep their room */
+.bl-cust label { margin: 4px 0 2px; font-size: 11.5px; } .bl-cust input { padding: 6px 10px; font-size: 14px; } .bl-cust .st-methods button { padding: 6px 10px; } .bl-grid .bl-lines { min-height: 92px; margin: 6px 0; }
+.bl-head h3 { font-size: 16px; }

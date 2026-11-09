@@ -133,6 +133,7 @@
             <div class="st-methods" id="blMethods"><button type="button" data-m="cash">CASH</button><button type="button" class="ghost" data-m="pos">POS</button></div>
             <div class="err" id="blErr" role="alert"></div>
           </div>
+          <div class="bl-fees" id="blFees"></div>
           <div class="bl-foot"><div class="bl-total"><span>Total</span><b id="blTotal">₹0</b></div><button type="button" id="blGo">Generate bill</button></div>
         </div>
       </div>
@@ -155,6 +156,9 @@
     <div class="subtabs">
       <button type="button" data-subtab="branding" class="on">Branding</button>
       <button type="button" data-subtab="business">Business information</button>
+      <button type="button" data-subtab="bills">Bills &amp; tax</button>
+      <button type="button" data-subtab="hours">Opening hours</button>
+      <button type="button" data-subtab="contact">Contact &amp; Wi-Fi</button>
       <button type="button" data-subtab="password">Change password</button>
     </div>
     <form id="pf">
@@ -179,6 +183,44 @@
           <div><label>Login email</label><input id="emailRO" disabled></div>
         </div>
         <p class="small muted">To change your login mobile or email, contact support.</p>
+        <div class="err pfErr" role="alert"></div><div class="card-foot"><button class="lg">Save details</button></div>
+      </div>
+      <div class="card hidden" data-subpanel="bills">
+        <h3>Bills &amp; tax</h3><p class="small muted">Printed on every counter bill, and the tax lines are added to bills and online orders automatically.</p>
+        <div class="row">
+          <div><label>GST number (GSTIN)</label><input name="gst_number" maxlength="15" placeholder="33AAAAA0000A1Z5" style="text-transform:uppercase"></div>
+          <div><label>FSSAI licence number</label><input name="fssai_number" maxlength="14" inputmode="numeric" placeholder="14 digits"></div>
+        </div>
+        <div class="row">
+          <div><label>GST <span class="muted small">· percent, added to bills &amp; orders</span></label><input name="gst_percent" type="number" min="0" max="40" step="0.01" placeholder="0"></div>
+          <div><label>Service charge <span class="muted small">· percent</span></label><input name="service_percent" type="number" min="0" max="40" step="0.01" placeholder="0"></div>
+        </div>
+        <div class="small muted" id="taxEg" style="margin:6px 0 2px"></div>
+        <label>Bill footer note</label><textarea name="bill_footer" maxlength="160" rows="2" placeholder="Thank you, visit again!"></textarea>
+        <div class="err pfErr" role="alert"></div><div class="card-foot"><button class="lg">Save details</button></div>
+      </div>
+      <div class="card hidden" data-subpanel="hours">
+        <h3>Opening hours</h3><p class="small muted">Guests see these on your menu, with an “Open now” or “Closed” tag. A closing time after midnight works (for example 6:00 pm to 2:00 am).</p>
+        <label class="check" style="margin:0 0 8px"><input type="checkbox" id="hoursOn"> Show opening hours on my menu</label>
+        <div id="hoursGrid" class="hours-grid"></div>
+        <div class="actions" style="margin-top:8px"><button type="button" class="ghost sm" id="hoursCopy">Copy Monday to all days</button></div>
+        <div class="err pfErr" role="alert"></div><div class="card-foot"><button class="lg">Save details</button></div>
+      </div>
+      <div class="card hidden" data-subpanel="contact">
+        <h3>Contact, links &amp; Wi-Fi</h3><p class="small muted">Shown as buttons at the bottom of your guest menu. Leave anything blank to hide it.</p>
+        <div class="row">
+          <div><label>Contact email</label><input name="public_email" type="email" maxlength="100" placeholder="hello@yourrestaurant.com"></div>
+          <div><label>WhatsApp number</label><input name="whatsapp" type="tel" maxlength="20" placeholder="+91 98765 43210"></div>
+        </div>
+        <div class="row">
+          <div><label>Google Maps link</label><input name="maps_url" type="url" maxlength="200" placeholder="https://maps.google.com/…"></div>
+          <div><label>Instagram <span class="muted small">· link or @username</span></label><input name="instagram" maxlength="200" placeholder="@yourrestaurant"></div>
+        </div>
+        <label>Website</label><input name="website" type="url" maxlength="200" placeholder="https://yourrestaurant.com">
+        <div class="row">
+          <div><label>Wi-Fi name</label><input name="wifi_name" maxlength="60"></div>
+          <div><label>Wi-Fi password</label><input name="wifi_password" maxlength="60"></div>
+        </div>
         <div class="err pfErr" role="alert"></div><div class="card-foot"><button class="lg">Save details</button></div>
       </div>
     </form>
@@ -349,7 +391,8 @@ $('#dlPoster').addEventListener('click', () => window.Poster ? Poster.open({ pro
 function fillProfile() {
   $('#brandName').textContent = profile.name.length > 18 ? profile.name.slice(0, 17) + '…' : profile.name;
   { const mark = document.querySelector('.brand .mark'); mark.classList.toggle('has-logo', !!profile.logo); if (profile.logo) mark.innerHTML = `<img src="${esc(profile.logo)}" alt="${esc(profile.name)} logo">`; else if (!mark.querySelector('svg')) mark.innerHTML = ico('menu'); } // the restaurant's own logo in the corner
-  const f = $('#pf').elements; for (const k of ['name', 'owner', 'contact_phone', 'city', 'address', 'tagline', 'theme_color']) f[k].value = profile[k] || '';
+  const f = $('#pf').elements; for (const k of ['name', 'owner', 'contact_phone', 'city', 'address', 'tagline', 'theme_color', 'gst_number', 'fssai_number', 'bill_footer', 'public_email', 'whatsapp', 'maps_url', 'instagram', 'website', 'wifi_name', 'wifi_password']) f[k].value = profile[k] || '';
+  f.gst_percent.value = profile.gst_percent || ''; f.service_percent.value = profile.service_percent || ''; drawHours(profile.hours); $('#hoursOn').checked = !!profile.hours; hoursSwitch(); taxExample();
   $('#mobileRO').value = profile.owner_mobile || ''; $('#emailRO').value = profile.owner_email || ''; logoData = null; logoRemoved = false; showLogo(profile.logo);
 }
 function showLogo(src) { const p = $('#logoPrev'); p.style.setProperty('--tc', profile.theme_color); p.innerHTML = src ? `<img src="${esc(src)}" alt="" style="object-fit:contain;background:#fff">` : esc(profile.name.charAt(0).toUpperCase()); }
@@ -358,10 +401,29 @@ $('#logoFile').addEventListener('change', async (e) => {
   try { logoData = await resizeImage(f, { max: 400, type: 'image/png' }); logoRemoved = false; showLogo(logoData); } catch (er) { toast(er.message); }
 });
 $('#logoRemove').addEventListener('click', () => { logoData = null; logoRemoved = true; $('#logoFile').value = ''; showLogo(null); });
+// ---- opening hours editor and the tax example ----
+const HDAYS = [['mon', 'Monday'], ['tue', 'Tuesday'], ['wed', 'Wednesday'], ['thu', 'Thursday'], ['fri', 'Friday'], ['sat', 'Saturday'], ['sun', 'Sunday']];
+function drawHours(h) {
+  $('#hoursGrid').innerHTML = HDAYS.map(([k, n]) => { const d = h?.[k] || { open: '09:00', close: '22:00', closed: false };
+    return `<div class="hours-row" data-day="${k}"><b>${n}</b><input type="time" data-o value="${esc(d.open || '09:00')}" ${d.closed ? 'disabled' : ''} aria-label="${n} opens"><span>to</span><input type="time" data-c value="${esc(d.close || '22:00')}" ${d.closed ? 'disabled' : ''} aria-label="${n} closes"><label class="check"><input type="checkbox" data-x ${d.closed ? 'checked' : ''}> Closed</label></div>`; }).join('');
+}
+function collectHours() {
+  if (!$('#hoursOn').checked) return null; // hours switched off: nothing is shown on the menu
+  const out = {}; document.querySelectorAll('#hoursGrid .hours-row').forEach((r) => { out[r.dataset.day] = { open: r.querySelector('[data-o]').value, close: r.querySelector('[data-c]').value, closed: r.querySelector('[data-x]').checked }; }); return out;
+}
+$('#hoursGrid').addEventListener('change', (e) => { const x = e.target.closest('[data-x]'); if (x) x.closest('.hours-row').querySelectorAll('input[type=time]').forEach((t) => { t.disabled = x.checked; }); });
+$('#hoursCopy').addEventListener('click', () => { const m = document.querySelector('[data-day="mon"]'), o = m.querySelector('[data-o]').value, c = m.querySelector('[data-c]').value, x = m.querySelector('[data-x]').checked; document.querySelectorAll('#hoursGrid .hours-row').forEach((r) => { r.querySelector('[data-o]').value = o; r.querySelector('[data-c]').value = c; r.querySelector('[data-x]').checked = x; r.querySelectorAll('input[type=time]').forEach((t) => { t.disabled = x; }); }); });
+const hoursSwitch = () => $('#hoursGrid').classList.toggle('off', !$('#hoursOn').checked); $('#hoursOn').addEventListener('change', hoursSwitch);
+function taxExample() { // shows what a ₹100 order becomes with the rates typed in
+  const f = $('#pf').elements, sv = Math.max(0, Number(f.service_percent.value) || 0), gs = Math.max(0, Number(f.gst_percent.value) || 0);
+  const service = Math.round(100 * sv) / 100, gst = Math.round((100 + service) * gs) / 100;
+  $('#taxEg').textContent = sv || gs ? `Example: a ₹100 order becomes ₹${(100 + service + gst).toFixed(2)} (service charge ₹${service.toFixed(2)}, GST ₹${gst.toFixed(2)} on ₹${(100 + service).toFixed(2)}).` : 'No tax or service charge is added right now.';
+}
+['gst_percent', 'service_percent'].forEach((n) => $('#pf').elements[n].addEventListener('input', taxExample));
 $('#pf').addEventListener('submit', async (e) => {
   e.preventDefault(); document.querySelectorAll('.pfErr').forEach((x) => (x.textContent = ''));
   try {
-    const body = { ...Object.fromEntries(new FormData(e.target)), logo: logoData || undefined, remove_logo: logoRemoved };
+    const body = { ...Object.fromEntries(new FormData(e.target)), hours: collectHours(), logo: logoData || undefined, remove_logo: logoRemoved };
     profile = await api('/api/v1/restaurant', 'PATCH', body); fillProfile(); toast('Details saved'); renderItems();
   } catch (er) { document.querySelectorAll('.pfErr').forEach((x) => (x.textContent = er.message)); }
 });
@@ -455,7 +517,13 @@ $('#rzpForm').addEventListener('submit', async (e) => {
 /* ---------- billing ---------- */
 const bl = { cart: new Map(), method: 'cash', key: null, info: null, holdId: null, holds: [] };
 const blItems = () => items.filter((i) => i.available);
-const blTotal = () => [...bl.cart].reduce((t, [id, q]) => t + q * (items.find((i) => i.id === id)?.price || 0), 0);
+const blSub = () => [...bl.cart].reduce((t, [id, q]) => t + q * (items.find((i) => i.id === id)?.price || 0), 0);
+function blCharges() { // service charge and GST in paise, as the server works them out
+  const sub = Math.round(blSub() * 100), sp = Number(profile.service_percent) || 0, gp = Number(profile.gst_percent) || 0;
+  const service = Math.round(sub * Math.round(sp * 100) / 10000), gst = Math.round((sub + service) * Math.round(gp * 100) / 10000);
+  return { sub: sub / 100, service: service / 100, gst: gst / 100, sp, gp, total: (sub + service + gst) / 100 };
+}
+const blTotal = () => blCharges().total;
 let blCat = 'all';
 const blCatArrows = sideScroll($('#blCats'), $('#blPrev'), $('#blNext'));
 function blRenderCats() {
@@ -478,6 +546,7 @@ $('#blCats').addEventListener('click', (e) => { const b = e.target.closest('[dat
 function blRenderBill() {
   const lines = [...bl.cart].map(([id, n]) => ({ i: items.find((x) => x.id === id), n })).filter((l) => l.i);
   $('#blLines').innerHTML = lines.length ? lines.map((l) => `<div class="bl-line"><span class="bl-ln"><b>${esc(l.i.name)}</b><small>${rupees(l.i.price)} each</small></span><div class="bl-ctl"><div class="m-step"><button type="button" data-bq="-1" data-id="${l.i.id}" aria-label="One less">−</button><b>${l.n}</b><button type="button" data-bq="1" data-id="${l.i.id}" aria-label="One more">+</button></div><b class="bl-amt">${rupees(l.n * l.i.price)}</b><button type="button" class="bl-rm" data-rm="${l.i.id}" aria-label="Remove ${esc(l.i.name)}" title="Remove">✕</button></div></div>`).join('') : '<p class="small muted">Pick dishes on the left to start the bill.</p>';
+  { const c = blCharges(); $('#blFees').textContent = c.service || c.gst ? [`Subtotal ${rupees(c.sub)}`, c.service && `Service ${c.sp}% ${rupees(c.service)}`, c.gst && `GST ${c.gp}% ${rupees(c.gst)}`].filter(Boolean).join('  ·  ') : ''; }
   $('#blTotal').textContent = rupees(blTotal());
 }
 function blSet(id, n) { n = Math.max(0, Math.min(50, n)); if (n) bl.cart.set(id, n); else bl.cart.delete(id); bl.key = null; blRenderItems(); blRenderBill(); }
@@ -541,8 +610,8 @@ function printBill(b) {
   const html = `<!doctype html><meta charset="utf-8"><title>Bill ${esc(b.number)}</title><style>body{font:13px/1.45 monospace;width:280px;margin:0 auto;padding:12px;color:#000}h1{font-size:16px;text-align:center;margin:0}p{margin:2px 0;text-align:center}hr{border:0;border-top:1px dashed #000;margin:8px 0}table{width:100%;border-collapse:collapse}td{padding:2px 0;vertical-align:top}td:last-child{text-align:right}.t td{font-weight:bold;font-size:15px}</style>
     <h1>${esc(r.name)}</h1>${r.address ? `<p>${esc(r.address)}</p>` : ''}${r.phone ? `<p>${esc(r.phone)}</p>` : ''}<hr>
     <p>Bill ${esc(b.number)} · ${esc(when)}</p>${b.customer?.name && b.customer.name !== 'Walk-in' ? `<p>${esc(b.customer.name)}${b.customer.mobile ? ' · ' + esc(b.customer.mobile) : ''}</p>` : ''}${b.table ? `<p>Table ${esc(b.table)}</p>` : ''}<hr>
-    <table>${b.items.map((i) => `<tr><td>${i.qty} × ${esc(i.name)}</td><td>${rupees(i.qty * i.price)}</td></tr>`).join('')}${b.tip ? `<tr><td>Tip</td><td>${rupees(b.tip)}</td></tr>` : ''}<tr class="t"><td>Total</td><td>${rupees(b.total)}</td></tr></table><hr>
-    <p>Paid by ${esc((b.method || 'online').toUpperCase())}</p><p>Thank you, visit again!</p>`;
+    <table>${b.items.map((i) => `<tr><td>${i.qty} × ${esc(i.name)}</td><td>${rupees(i.qty * i.price)}</td></tr>`).join('')}${b.service || b.gst ? `<tr><td>Subtotal</td><td>${rupees(b.subtotal)}</td></tr>` : ''}${b.service ? `<tr><td>Service charge (${b.service_percent}%)</td><td>${rupees(b.service)}</td></tr>` : ''}${b.gst ? `<tr><td>GST (${b.gst_percent}%)</td><td>${rupees(b.gst)}</td></tr>` : ''}${b.tip ? `<tr><td>Tip</td><td>${rupees(b.tip)}</td></tr>` : ''}<tr class="t"><td>Total</td><td>${rupees(b.total)}</td></tr></table><hr>
+    <p>Paid by ${esc((b.method || 'online').toUpperCase())}</p>${profile.gst_number ? `<p>GSTIN ${esc(profile.gst_number)}</p>` : ''}${profile.fssai_number ? `<p>FSSAI ${esc(profile.fssai_number)}</p>` : ''}<p>${esc(profile.bill_footer || 'Thank you, visit again!')}</p>`;
   const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
   f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
   setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch {} setTimeout(() => f.remove(), 2000); }, 250);
