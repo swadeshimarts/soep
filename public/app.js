@@ -55,7 +55,7 @@ function tabs(root, onChange) {
     onChange?.(name);
   };
   buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
-  show(buttons[0].dataset.tab);
+  show((buttons.find((b) => b.classList.contains('on')) || buttons[0]).dataset.tab); // open on the tab marked class="on" in the page, not just the first button
   return show;
 }
 // sub tabs inside a section: <div class="subtabs"> with [data-subtab], panels [data-subpanel]

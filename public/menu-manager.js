@@ -8,7 +8,7 @@ window.MenuManager = (() => {
     el.innerHTML = `
       <div class="stats" data-stats>${skelStats(4)}</div>
       <div class="toolbar">
-        <div class="filters"><input type="search" data-q placeholder="Search items…" aria-label="Search items"><select data-cat aria-label="Filter by category"><option value="">All categories</option></select></div>
+        <div class="filters"><input type="search" data-q placeholder="Search items…" aria-label="Search items"><select data-cat aria-label="Filter by category"><option value="">All categories</option></select><select data-show aria-label="Show: all, shown on the menu, or hidden"><option value="">All items</option><option value="shown">Shown on menu</option><option value="hidden">Hidden only</option></select></div>
         <div class="actions"><div data-view></div><button class="ghost" data-cats>${ico('tag')} Categories</button><button class="ghost" data-library>${ico('store')} Add menu</button><button data-add>${ico('plus')} Add item</button></div>
       </div>
       <div class="items" data-list>${skelCards(4)}</div>`;
@@ -16,8 +16,8 @@ window.MenuManager = (() => {
     const thumb = (img, name) => img ? `<img src="${esc(img)}" alt="" loading="lazy">` : esc((name || '?').trim().charAt(0).toUpperCase());
 
     const visibleRows = () => {
-      const term = q('[data-q]').value.trim().toLowerCase(), cat = q('[data-cat]').value;
-      return items.filter((i) => (!cat || String(i.category_id) === cat) && (!term || i.name.toLowerCase().includes(term) || i.description.toLowerCase().includes(term)));
+      const term = q('[data-q]').value.trim().toLowerCase(), cat = q('[data-cat]').value, show = q('[data-show]').value;
+      return items.filter((i) => (!cat || String(i.category_id) === cat) && (!show || (show === 'hidden') === !i.available) && (!term || i.name.toLowerCase().includes(term) || i.description.toLowerCase().includes(term)));
     };
     function paint() {
       const on = items.filter((i) => i.available).length;
@@ -123,7 +123,7 @@ window.MenuManager = (() => {
     }
 
     // ---------- wiring ----------
-    ['input', 'change'].forEach((ev) => { q('[data-q]').addEventListener(ev, paint); q('[data-cat]').addEventListener(ev, paint); });
+    ['input', 'change'].forEach((ev) => { q('[data-q]').addEventListener(ev, paint); q('[data-cat]').addEventListener(ev, paint); q('[data-show]').addEventListener(ev, paint); });
     q('[data-add]').addEventListener('click', () => itemModal(null));
     q('[data-cats]').addEventListener('click', categoriesModal);
     q('[data-library]').addEventListener('click', () => (window.MenuLibrary ? MenuLibrary.open({ base, onDone: changed }) : toast('Please refresh the page and try again')));

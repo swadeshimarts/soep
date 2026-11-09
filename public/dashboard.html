@@ -27,6 +27,7 @@
       <div class="filters">
         <input type="search" id="iSearch" placeholder="Search items…" aria-label="Search items">
         <select id="iCat" aria-label="Filter by category"><option value="">All categories</option></select>
+        <select id="iShow" aria-label="Show: all, shown on the menu, or hidden"><option value="">All items</option><option value="shown">Shown on menu</option><option value="hidden">Hidden only</option></select>
       </div>
       <div class="actions"><div id="itemView"></div><button class="ghost" id="addMenu" data-ico="store">Add menu</button><button id="addItem" data-ico="plus">Add item</button></div>
     </div>
@@ -208,8 +209,8 @@ function renderItemStats() {
     .map(([l, v, c]) => `<div class="stat ${c || ''}"><span>${l}</span><b>${v}</b></div>`).join('');
 }
 function visibleItems() {
-  const q = $('#iSearch').value.trim().toLowerCase(), cat = $('#iCat').value;
-  return items.filter((i) => (!cat || String(i.category_id) === cat) && (!q || i.name.toLowerCase().includes(q) || i.description.toLowerCase().includes(q)));
+  const q = $('#iSearch').value.trim().toLowerCase(), cat = $('#iCat').value, show = $('#iShow').value;
+  return items.filter((i) => (!cat || String(i.category_id) === cat) && (!show || (show === 'hidden') === !i.available) && (!q || i.name.toLowerCase().includes(q) || i.description.toLowerCase().includes(q)));
 }
 let syncPick;
 function renderItems() {
@@ -234,7 +235,7 @@ async function loadAll() {
   categories = c.categories; items = i.items; ai3d = !!i.model3d;
   fillCategoryFilter(); renderItems(); renderCategories();
 }
-['input', 'change'].forEach((ev) => ['#iSearch', '#iCat'].forEach((id) => $(id).addEventListener(ev, renderItems)));
+['input', 'change'].forEach((ev) => ['#iSearch', '#iCat', '#iShow'].forEach((id) => $(id).addEventListener(ev, renderItems)));
 
 function itemModal(item) {
   if (!categories.length) { toast('Create a category first'); showTab('categories'); return; }
