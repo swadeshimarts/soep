@@ -96,12 +96,28 @@
 
     <div class="card sub-off" data-sub="pay">
       <h3>POS machine (Pine Labs)</h3>
-      <p class="small muted">Optional. Connect your Pine Labs machine so the amount goes straight to it when you choose POS. The customer pays on the machine (card, QR or whatever it offers) and the bill is marked paid by itself. Pine Labs gives you these details when they enable cloud billing on your machine.</p>
+      <p class="small muted">Optional. Connect your Pine Labs machine so the amount goes straight to it when you choose POS. The customer pays on the machine and the bill is marked paid by itself.</p>
       <div id="pineState" style="margin:8px 0"></div>
       <form id="pineForm" autocomplete="off">
-        <div class="row"><div><label>Merchant ID</label><input name="merchant_id" inputmode="numeric" maxlength="12"></div><div><label>Store ID</label><input name="store_id" inputmode="numeric" maxlength="12"></div></div>
-        <div class="row"><div><label>Client ID <span class="muted small">· machine, if you have several</span></label><input name="client_id" inputmode="numeric" maxlength="12"></div><div><label>Security token</label><input name="security_token" type="password" placeholder="Leave empty to keep the saved one" autocomplete="new-password"></div></div>
-        <label>Mode</label><select name="env"><option value="uat">Test (Pine Labs test machine)</option><option value="prod">Live</option></select>
+        <label style="margin-top:0">How is your machine connected?</label>
+        <select name="mode" id="pineMode"><option value="cloud">Internet (Pine Labs cloud): card, UPI, QR, wallets</option><option value="wired">Wired to the counter PC: card payments</option></select>
+        <div id="pineCloud">
+          <p class="small muted" style="margin:8px 0 0">Pine Labs gives you these details when they switch on cloud billing for your machine.</p>
+          <div class="row"><div><label>Merchant ID</label><input name="merchant_id" inputmode="numeric" maxlength="12"></div><div><label>Store ID</label><input name="store_id" inputmode="numeric" maxlength="12"></div></div>
+          <div class="row"><div><label>Client ID <span class="muted small">· machine, if you have several</span></label><input name="client_id" inputmode="numeric" maxlength="12"></div><div><label>Security token</label><input name="security_token" type="password" placeholder="Leave empty to keep the saved one" autocomplete="new-password"></div></div>
+          <label>Mode</label><select name="env"><option value="uat">Test (Pine Labs test machine)</option><option value="prod">Live</option></select>
+          <label>Post-back URL <span class="muted small">· give this to Pine Labs so payments update at once (optional)</span></label><div class="pw-row"><input id="pinePost" readonly><button type="button" class="ghost" id="pinePostCopy">Copy</button></div>
+        </div>
+        <div id="pineWired" class="hidden">
+          <p class="small muted" style="margin:8px 0">The machine's software (PADController, port 8082) lives on your counter PC, so a small bridge program runs there. It asks Food Lens for payments, sends them to the machine and reports the result. It needs Node.js 18 or newer.</p>
+          <ol class="small" style="margin:0 0 8px 18px;padding:0;line-height:1.7">
+            <li>Press <b>Make a bridge key</b> below (shown once).</li>
+            <li>On the counter PC, download <a href="/pos-bridge/pos-bridge.js" download>pos-bridge.js</a>.</li>
+            <li>Run the command shown, and keep it open while the shop is open.</li>
+          </ol>
+          <div id="pineKeyBox" class="hidden"><div class="secret" id="pineCmd" style="word-break:break-all;font-size:12px"></div><div class="actions" style="margin-top:8px"><button type="button" class="ghost sm" id="pineCmdCopy">Copy the command</button></div></div>
+          <button type="button" class="ghost" id="pineMakeKey">Make a bridge key</button>
+        </div>
         <div class="err" id="pineErr" role="alert"></div>
         <div class="card-foot"><button type="button" class="ghost danger" id="pineRemove">Disconnect</button><button id="pineSave">Save POS settings</button></div>
       </form>
@@ -451,17 +467,28 @@ viewToggle($('#itemView'), 'dm_view_items', (m) => $('#itemList').classList.togg
 let ord = null;
 const ROLE_TXT = { manager: 'Restaurant manager', kitchen: 'Kitchen in-charge', waiter: 'Table supplier' };
 let posCfg = { configured: false };
+const pineView = () => { const w = $('#pineMode').value === 'wired'; $('#pineCloud').classList.toggle('hidden', w); $('#pineWired').classList.toggle('hidden', !w); };
 async function loadPine() {
   try { posCfg = await api('/api/v1/pinelabs/settings'); } catch { posCfg = { configured: false }; }
-  const f = $('#pineForm').elements; f.merchant_id.value = posCfg.merchant_id || ''; f.store_id.value = posCfg.store_id || ''; f.client_id.value = posCfg.client_id || ''; f.env.value = posCfg.env || 'uat'; f.security_token.value = '';
-  $('#pineState').innerHTML = posCfg.configured ? `<span class="pill ok">POS machine connected (${posCfg.env === 'prod' ? 'live' : 'test'})</span>` : '<span class="pill warn">Not connected: POS is recorded by hand</span>';
+  const f = $('#pineForm').elements; f.merchant_id.value = posCfg.merchant_id || ''; f.store_id.value = posCfg.store_id || ''; f.client_id.value = posCfg.client_id || ''; f.env.value = posCfg.env || 'uat'; f.security_token.value = ''; f.mode.value = posCfg.mode || 'cloud';
+  $('#pinePost').value = `${location.origin}/api/v1/webhooks/pinelabs/${profile?.id ?? ''}`; pineView();
+  $('#pineState').innerHTML = !posCfg.configured ? '<span class="pill warn">Not connected: POS is recorded by hand</span>'
+    : posCfg.mode === 'wired' ? (posCfg.bridge_connected ? '<span class="pill ok">Counter PC bridge is running</span>' : '<span class="pill warn">Bridge key made, but the bridge program is not running on the counter PC</span>')
+    : `<span class="pill ok">POS machine connected (${posCfg.env === 'prod' ? 'live' : 'test'})</span>`;
   blMethodLabel();
 }
+$('#pineMode').addEventListener('change', pineView);
+$('#pinePostCopy').addEventListener('click', () => copyText($('#pinePost').value));
+$('#pineMakeKey').addEventListener('click', async () => {
+  $('#pineErr').textContent = '';
+  try { const { key } = await api('/api/v1/pinelabs/bridge-key', 'POST'); $('#pineCmd').textContent = `node pos-bridge.js --server ${location.origin} --key ${key}`; $('#pineKeyBox').classList.remove('hidden'); toast('Bridge key made. Copy the command now: it is not shown again.'); await loadPine(); } catch (er) { $('#pineErr').textContent = er.message; }
+});
+$('#pineCmdCopy').addEventListener('click', () => copyText($('#pineCmd').textContent));
 $('#pineForm').addEventListener('submit', async (e) => {
   e.preventDefault(); $('#pineErr').textContent = '';
   try { await api('/api/v1/pinelabs/settings', 'PUT', Object.fromEntries(new FormData(e.target))); toast('POS settings saved'); await loadPine(); } catch (er) { $('#pineErr').textContent = er.message; }
 });
-$('#pineRemove').addEventListener('click', async () => { if (!(await confirmDialog({ title: 'Disconnect the POS machine?', message: 'POS payments go back to being recorded by hand.', confirmText: 'Disconnect', danger: true }))) return; try { await api('/api/v1/pinelabs/settings', 'PUT', { remove: true }); toast('Disconnected'); await loadPine(); } catch (er) { toast(er.message); } });
+$('#pineRemove').addEventListener('click', async () => { if (!(await confirmDialog({ title: 'Disconnect the POS machine?', message: 'POS payments go back to being recorded by hand.', confirmText: 'Disconnect', danger: true }))) return; try { await api('/api/v1/pinelabs/settings', 'PUT', { remove: true }); $('#pineKeyBox').classList.add('hidden'); toast('Disconnected'); await loadPine(); } catch (er) { toast(er.message); } });
 async function loadOrdering() {
   const [st, tm] = await Promise.all([api('/api/v1/ordering/settings'), api('/api/v1/team')]);
   ord = st; $('#ordOn').checked = st.ordering_enabled; $('#ordPay').value = st.pay_mode || ''; $('#ordType').value = st.order_type || ''; ordLock(); $('#ordTables').value = st.table_count || '';

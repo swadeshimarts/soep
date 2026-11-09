@@ -205,7 +205,8 @@ async function posPayment({ startUrl, body, pollUrl, cancelUrl }) {
         const r = await api(pollUrl(p.id));
         if (r.status === 'approved') { toast('Payment received'); return finish(r); }
         if (r.status === 'paid_unrecorded') { m.querySelector('[data-st]').textContent = 'Paid on the machine, but it could not be saved. ' + r.message; return; }
-        if (r.status !== 'sent') { toast(r.message || 'The payment did not go through'); return finish(null); }
+        if (r.status !== 'sent' && r.status !== 'queued') { toast(r.message || 'The payment did not go through'); return finish(null); }
+        m.querySelector('[data-st]').textContent = r.status === 'queued' ? 'Waiting for the counter PC to pick it up…' : 'Waiting for the machine…';
       } catch (e) { m.querySelector('[data-st]').textContent = e.message; }
       timer = setTimeout(check, 3000);
     };

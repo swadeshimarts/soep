@@ -735,3 +735,53 @@ test('Pine Labs POS machine: set up, send a bill to the machine, refresh until a
   await call('PUT', '/api/v1/pinelabs/settings', { token: o, json: { remove: true } });
   pine.setFetch((...a) => fetch(...a));
 });
+
+test('Pine Labs wired machine: the bridge program talks the documented PADController packets, and Food Lens hands payments to it', async () => {
+  const net = require('net'), bridge = require('../public/pos-bridge/pos-bridge.js'), o = S.a.owner;
+  // ---- packets exactly as in Pine Labs' wired document ----
+  const f = bridge.frame('4001,TX1234567890,215400,,,,,,,,,');
+  assert.equal(f.toString('hex'), '10000997002134303031' + '2c' + Buffer.from('TX1234567890,215400,,,,,,,,,').toString('hex') + 'ff', 'source id, function 0x0997, length 0x21, ASCII CSV, ETX 0xFF');
+  assert.equal(bridge.saleCsv('TX1234567890', 215400), '4001,TX1234567890,215400,,,,,,,,,');
+  const sample = '105,"7261A9","APPROVED"," ************2802","0406","AMITMOHAN","VISA",11,2,"30000001",1,"PROCESSED","Acquiring Bank 1","000100090015607"," 624615343002",1,1," HPCL Area 18"," Kamala Mills"," Noida","1.51 ICICI BANK",02';
+  const resp = (csv, valid = 1) => { const d = Buffer.from(csv, 'latin1'), h = Buffer.alloc(8); h.writeUInt16BE(0x1000, 0); h.writeUInt16BE(0x0997, 2); h.writeUInt16BE(valid, 4); h.writeUInt16BE(d.length, 6); return Buffer.concat([h, d, Buffer.from([0xff])]); };
+  assert.equal(bridge.parseResponse(resp(sample).subarray(0, 20)), null, 'waits for the whole packet');
+  const read = bridge.readSale(bridge.parseResponse(resp(sample)).csv);
+  assert.equal(read.ok, true); assert.equal(read.approval_code, '7261A9'); assert.equal(read.card_type, 'VISA'); assert.equal(read.rrn, '624615343002'); assert.equal(read.terminal_id, '30000001'); assert.match(read.card_number, /2802$/);
+  assert.equal(bridge.readSale('105,"","DECLINED"').ok, false, 'no approval code means not charged');
+  // ---- a pretend PADController on a local port ----
+  let seen = [], answer = sample;
+  const pad = net.createServer((sock) => { let b = Buffer.alloc(0); sock.on('data', (d) => { b = Buffer.concat([b, d]); if (b[b.length - 1] === 0xff) { seen.push(b.subarray(6, b.length - 1).toString()); sock.write(resp(answer)); } }); });
+  await new Promise(r => pad.listen(0, '127.0.0.1', r)); const port = pad.address().port;
+  const ok = await bridge.runSale('127.0.0.1', port, 'FL1X9', 18150, 3000);
+  assert.equal(seen[0], '4001,FL1X9,18150,,,,,,,,,'); assert.equal(ok.approval_code, '7261A9');
+  answer = '105,"","DECLINED","","","","",0,0,"","","DECLINED"'; assert.equal((await bridge.runSale('127.0.0.1', port, 'FL1X10', 100, 3000)).ok, false);
+  pad.close(); await assert.rejects(bridge.runSale('127.0.0.1', port, 'x', 1, 1000), /Could not reach the machine software/);
+
+  // ---- Food Lens side: queue, bridge picks up, reports ----
+  const start = () => call('POST', '/api/v1/billing/pos', { token: o, json: { items: [{ item_id: S.a.cola.id, qty: 2 }], name: 'Wired Test' } });
+  assert.equal((await call('PUT', '/api/v1/pinelabs/settings', { token: o, json: { mode: 'wired' } })).body.configured, false, 'wired needs a bridge key first');
+  const key = (await call('POST', '/api/v1/pinelabs/bridge-key', { token: o })).body.key; assert.ok(key.length >= 40);
+  assert.equal((await call('GET', '/api/v1/pinelabs/settings', { token: o })).body.configured, true);
+  assert.ok(!JSON.stringify((await call('GET', '/api/v1/pinelabs/settings', { token: o })).body).includes(key), 'the key is shown once, never again');
+  const br = (path, method = 'GET', json, k = key) => call(method, '/api/v1/pos-bridge' + path, { headers: { authorization: 'Bearer ' + k }, json });
+  assert.equal((await br('/next', 'GET', undefined, 'wrong-key-wrong-key-wrong-key')).status, 401);
+  assert.equal((await start()).status, 409, 'the bridge has not been seen yet: it is not running');
+  assert.equal((await br('/next')).status, 204, 'nothing queued; this also tells Food Lens the bridge is alive');
+  const q = (await start()).body; assert.equal(q.status, 'queued'); assert.equal(q.amount, 121);
+  assert.equal((await call('GET', `/api/v1/billing/pos/${q.id}`, { token: o })).body.status, 'queued');
+  const job = (await br('/next')).body; assert.equal(job.id, q.id); assert.equal(job.amount_paise, 12100); assert.match(job.ref, /^FL\d+X\d+$/);
+  assert.equal((await br('/next')).status, 204, 'taken once');
+  assert.equal((await call('POST', `/api/v1/billing/pos/${q.id}/cancel`, { token: o })).status, 409, 'once on the machine it is cancelled on the machine');
+  const res = await br(`/${job.id}/result`, 'POST', { ok: true, approval_code: '7261A9', card_number: '************2802', card_type: 'VISA', rrn: '624615343002', terminal_id: '30000001' });
+  assert.equal(res.body.status, 'approved');
+  const done = (await call('GET', `/api/v1/billing/pos/${q.id}`, { token: o })).body; assert.equal(done.bill.total, 121); assert.equal(done.bill.pos.rrn, '624615343002'); assert.equal(done.bill.pos.card_last4, '2802');
+  assert.equal((await br(`/${job.id}/result`, 'POST', { ok: true, approval_code: 'ZZZ' })).body.status, 'approved', 'a second report changes nothing');
+  // declined on the machine, and cancel while still queued
+  const q2 = (await start()).body; const j2 = (await br('/next')).body; await br(`/${j2.id}/result`, 'POST', { ok: false, host_response: 'DECLINED' });
+  assert.equal((await call('GET', `/api/v1/billing/pos/${q2.id}`, { token: o })).body.status, 'failed');
+  const q3 = (await start()).body; assert.equal((await call('POST', `/api/v1/billing/pos/${q3.id}/cancel`, { token: o })).body.status, 'cancelled');
+  // Pine Labs' post-back (cloud): form text; it only triggers a status check
+  await call('PUT', '/api/v1/pinelabs/settings', { token: o, json: { remove: true } });
+  const pb = await fetch(`${base}/api/v1/webhooks/pinelabs/${S.a.rest.id}`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'ResponseCode=0,ResponseMessage=APPROVED,PlutusTransactionReferenceID=999' });
+  assert.equal(pb.status, 200); assert.equal(await pb.text(), 'OK');
+});

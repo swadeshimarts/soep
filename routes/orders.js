@@ -68,7 +68,7 @@ module.exports = function ordersRoutes(auth) {
     res.json({
       user: { id: req.user.id, name: req.user.name || '', role: req.user.role },
       restaurant: { name: r.name, slug: r.slug, ordering_enabled: !!r.ordering_enabled, theme_color: r.theme_color },
-      can_manage: MANAGE.includes(req.user.role), pos_machine: !!(r.pine_mid && r.pine_token_enc && r.pine_store_id),
+      can_manage: MANAGE.includes(req.user.role), pos_machine: (await require('../lib/pinelabs').getSettings(rid(req))).configured,
     });
   });
   router.get('/staff/orders', STAFF, noStore, async (req, res) => res.json({ orders: await orders.listFor(rid(req), viewRole(req)), now: Date.now() }));
@@ -98,6 +98,16 @@ module.exports = function ordersRoutes(auth) {
   const pine = require('../lib/pinelabs');
   router.get('/pinelabs/settings', OWNER, noStore, async (req, res) => res.json(await pine.getSettings(rid(req))));
   router.put('/pinelabs/settings', OWNER, async (req, res) => res.json(await pine.saveSettings(rid(req), req.body)));
+  router.post('/pinelabs/bridge-key', OWNER, noStore, async (req, res) => res.status(201).json(await pine.makeBridgeKey(rid(req))));
+  // the bridge program on the counter PC (wired machines) signs in with its key, takes queued payments and reports what the machine said
+  const bridge = async (req) => { const r = await pine.bridgeRestaurant((req.get('authorization') || '').replace(/^Bearer\s+/i, '')); if (!r) throw new HttpError(401, 'Unknown bridge key'); return r; };
+  router.get('/pos-bridge/next', noStore, async (req, res) => { const job = await pine.bridgeNext(await bridge(req)); job ? res.json(job) : res.status(204).end(); });
+  router.post('/pos-bridge/:id/result', noStore, async (req, res) => res.json(await pine.bridgeResult(await bridge(req), req.params.id, req.body)));
+  // Pine Labs posts the result of a cloud payment here (key=value text, not signed): it only makes us ask Pine Labs for the real status
+  router.post('/webhooks/pinelabs/:rid', express.text({ type: () => true, limit: '20kb' }), async (req, res) => {
+    const m = /PlutusTransactionReferenceID=(\d+)/i.exec(String(req.body || '')); if (m) await pine.onPostback(Number(req.params.rid), m[1]).catch(() => {});
+    res.type('text').send('OK');
+  });
   router.post('/billing/pos', OWNER, noStore, async (req, res) => res.status(201).json(await pine.start(req.user, 'bill', req.body)));
   router.get('/billing/pos/:id', OWNER, noStore, async (req, res) => res.json(await pine.refresh(req.user, req.params.id)));
   router.post('/billing/pos/:id/cancel', OWNER, noStore, async (req, res) => res.json(await pine.cancel(req.user, req.params.id)));
