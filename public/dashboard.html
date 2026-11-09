@@ -431,6 +431,7 @@ function applyFeatures() {
 }
 function fillProfile() {
   FEAT = profile.features || {}; applyFeatures();
+  { const sm = document.querySelector('.brand small'); if (sm) sm.textContent = profile.plan_name ? `${profile.plan_name} plan` : 'Menu dashboard'; } // the pricing plan the restaurant is on
   $('#brandName').textContent = profile.name.length > 18 ? profile.name.slice(0, 17) + '…' : profile.name;
   { const mark = document.querySelector('.brand .mark'); mark.classList.toggle('has-logo', !!profile.logo); if (profile.logo) mark.innerHTML = `<img src="${esc(profile.logo)}" alt="${esc(profile.name)} logo">`; else if (!mark.querySelector('svg')) mark.innerHTML = ico('menu'); } // the restaurant's own logo in the corner
   const f = $('#pf').elements; for (const k of ['name', 'owner', 'contact_phone', 'city', 'address', 'tagline', 'theme_color', 'gst_number', 'fssai_number', 'bill_footer', 'public_email', 'whatsapp', 'maps_url', 'instagram', 'website', 'wifi_name', 'wifi_password']) f[k].value = profile[k] || '';

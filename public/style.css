@@ -812,3 +812,10 @@ button.bl-item .bl-nm { padding: 10px 12px 12px; }
 .items.no-pick .pick { display: none; }
 
 .su-chips { display: flex; flex-wrap: wrap; gap: 8px; } .su-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font-size: 13.5px; font-weight: 600; } .su-chip button { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 0; background: rgba(127,127,127,.15); color: var(--ink); box-shadow: none; font-size: 11px; line-height: 1; } .su-chip button:hover { background: #fdecec; color: #b91c1c; transform: none; }
+
+/* admin: plans and pricing matrix */
+.su-matrix { width: 100%; border-collapse: collapse; min-width: 640px; } .su-matrix th, .su-matrix td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: center; vertical-align: top; } .su-matrix th:first-child, .su-matrix td:first-child { text-align: left; min-width: 220px; }
+.su-pn { font-weight: 700; text-align: center; padding: 7px 8px; } .su-pp { display: grid; gap: 4px; margin-top: 6px; } .su-pp label { font-size: 11.5px; font-weight: 600; margin: 0; text-align: left; } .su-pp input { padding: 6px 8px; margin-top: 2px; }
+.su-gr td { background: rgba(127,127,127,.08); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); text-align: left !important; } .su-core { color: var(--muted); font-size: 12.5px; } .su-matrix input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--brand); }
+.su-matrix th { min-width: 150px; } .su-matrix input[type=radio], .su-matrix input[type=checkbox] { width: 18px; height: 18px; padding: 0; margin: 0; accent-color: var(--brand); flex: none; }
+.su-matrix th .check { display: flex; align-items: center; gap: 6px; font-size: 12px; } .su-pp input { width: 100%; padding: 6px 8px; font-size: 13px; } .su-pn { width: 100%; }

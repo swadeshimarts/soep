@@ -193,6 +193,9 @@ admin.post('/restaurants/:id/reveal-password', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ password: await svc.revealOwnerPassword(id(req)) });
 });
+// ---- pricing plans: prices and what each plan includes (also shown on the website) ----
+admin.get('/plans', async (req, res) => res.json({ plans: await require('../lib/plans').load(), registry: features.REGISTRY.map(({ key, name, area, group }) => ({ key, name, area, group })) }));
+admin.put('/plans', async (req, res) => res.json({ plans: await require('../lib/plans').save(req.body.plans) }));
 // ---- the cities offered when onboarding a restaurant ----
 admin.get('/cities', async (req, res) => res.json({ cities: await require('../lib/cities').list() }));
 admin.put('/cities', async (req, res) => res.json({ cities: await require('../lib/cities').save(req.body.cities) }));
@@ -227,7 +230,7 @@ router.use(require('./orders')(auth));
 // ---- restaurant owner ----
 const owner = express.Router();
 owner.use(auth('owner'));
-owner.get('/restaurant', async (req, res) => { const r = await svc.getRestaurant(rid(req)); res.json({ ...svc.restaurantOut(r), features: await features.effective(await require('../lib/db').cols.restaurants.findOne({ _id: rid(req) })) }); });
+owner.get('/restaurant', async (req, res) => { const r = await svc.getRestaurant(rid(req)); res.json({ ...svc.restaurantOut(r), plan_name: r.plan ? (await require('../lib/plans').load()).find(p => p.id === r.plan)?.name || '' : '', features: await features.effective(await require('../lib/db').cols.restaurants.findOne({ _id: rid(req) })) }); });
 owner.patch('/restaurant', async (req, res) => res.json(svc.restaurantOut(await svc.updateProfile(rid(req), req.body))));
 
 menuRoutes(owner, rid);

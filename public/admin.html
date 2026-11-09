@@ -40,10 +40,11 @@
 
   <section data-panel="setup" class="hidden">
     <div class="card">
-      <div class="subtabs" id="suTabs" role="tablist"><button type="button" class="on" data-su="defaults">All restaurants</button><button type="button" data-su="one">One restaurant</button></div>
+      <div class="subtabs" id="suTabs" role="tablist"><button type="button" class="on" data-su="defaults">All restaurants</button><button type="button" data-su="one">One restaurant</button><button type="button" data-su="plans">Plans &amp; pricing</button></div>
       <p class="small muted" id="suHelp" style="margin:0 0 6px"></p>
-      <div id="suPick" class="hidden" style="margin-bottom:10px"><label style="margin-top:0">Restaurant</label><select id="suRest"></select></div>
+      <div id="suPick" class="hidden row" style="margin-bottom:10px"><div><label style="margin-top:0">Restaurant</label><select id="suRest"></select></div><div><label style="margin-top:0">Pricing plan</label><select id="suPlanSel"></select></div></div>
       <div id="suList"><p class="empty">Loading…</p></div>
+      <div id="suPlans" class="hidden"></div>
     </div>
     <div class="card" id="suLimits"></div>
     <div class="card" id="suCities"></div>
@@ -92,10 +93,10 @@ function render() {
   const q = $('#rSearch').value.trim().toLowerCase(), st = $('#rStatus').value;
   const ok = (r) => !st || (st === 'active' ? r.active : st === 'inactive' ? !r.active : !r.paid);
   const rows = restaurants.filter((r) => ok(r) && (!q || [r.name, r.owner, r.owner_email, r.owner_mobile, r.city].some((v) => String(v || '').toLowerCase().includes(q))));
-  $('#rList').innerHTML = rows.length ? `<table><thead><tr><th>Restaurant</th><th>Owner</th><th>Mobile</th><th>Email</th><th>Password</th><th>Plan</th><th>Onboarding price</th><th>Payment</th><th>Items</th><th>Status</th><th>Action</th></tr></thead><tbody>${
+  $('#rList').innerHTML = rows.length ? `<table><thead><tr><th>Restaurant</th><th>Owner</th><th>Mobile</th><th>Email</th><th>Password</th><th>Pricing plan</th><th>Validity</th><th>Onboarding price</th><th>Payment</th><th>Items</th><th>Status</th><th>Action</th></tr></thead><tbody>${
     rows.map((r) => `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.owner) || '—'}</td><td>${esc(r.owner_mobile) || '—'}</td><td>${esc(r.owner_email) || '—'}</td>
       <td>${r.has_password ? `<span class="pwcell"><span class="pwtxt" data-pwtxt="${r.id}">••••••••</span><button class="ghost sm icon" data-eye="${r.id}" aria-pressed="false" aria-label="Show password" title="Show / hide password">${ico('eye')}</button></span>` : '<span class="muted" title="Changed by the owner. Use Reset password to set a new one.">Not available</span>'}</td>
-      <td>${planPill(r)}</td><td>${money(r.price_paid)}</td>
+      <td>${r.plan ? `<span class="pill ok">${esc(planName(r.plan))}</span>` : '<span class="muted" title="No plan: every feature">All features</span>'}</td><td>${planPill(r)}</td><td>${money(r.price_paid)}</td>
       <td>${r.paid ? '<span class="pill ok">Paid</span>' : '<span class="pill warn">Pending</span>'}</td><td>${r.item_count}</td>
       <td>${r.active ? '<span class="pill ok">Active</span>' : '<span class="pill bad">Inactive</span>'}</td>
       <td><div class="actions" style="flex-wrap:nowrap"><button class="sm" data-menu="${r.id}">Manage menu</button><button class="sm ghost" data-view="${r.id}">View</button><button class="sm ghost" data-edit="${r.id}">Edit</button>
@@ -124,14 +125,17 @@ const wireGenerate = (scope) => $('[data-genpw]', scope).addEventListener('click
 // ---------- Setup control: switch every restaurant / customer menu feature on or off, for all restaurants or for one ----------
 let su = null, suMode = 'defaults';
 const SU_AREA = { dashboard: 'Restaurant dashboard', menu: 'Customer menu', both: 'Dashboard and customer menu' };
-async function loadSetup() { drawCities(); try { su = await api('/api/v1/admin/setup'); if (!$('#suRest').children.length || $('#suRest').children.length !== su.restaurants.length) $('#suRest').innerHTML = su.restaurants.map((r) => `<option value="${r.id}">${esc(r.name)}</option>`).join(''); drawSetup(); } catch (er) { $('#suList').innerHTML = `<p class="err">${esc(er.message)}</p>`; } }
+async function loadSetup() { await loadPlans(); drawCities(); try { su = await api('/api/v1/admin/setup'); if (!$('#suRest').children.length || $('#suRest').children.length !== su.restaurants.length) $('#suRest').innerHTML = su.restaurants.map((r) => `<option value="${r.id}">${esc(r.name)}</option>`).join(''); drawSetup(); } catch (er) { $('#suList').innerHTML = `<p class="err">${esc(er.message)}</p>`; } }
 function drawSetup() {
-  const one = suMode === 'one', rest = one ? su.restaurants.find((r) => r.id == $('#suRest').value) : null;
-  $('#suPick').classList.toggle('hidden', !one);
-  $('#suHelp').textContent = one ? (rest ? `Only for ${rest.name}. “Default” follows the All restaurants setting; On or Off overrides it for this restaurant.` : 'No restaurants yet.') : 'Applies to every restaurant that has no setting of its own. A feature switched off disappears from the restaurants’ dashboards and, where it has a customer menu part, from the customer menu. Everything is on until you switch it off.';
+  const one = suMode === 'one', plansView = suMode === 'plans', rest = one ? su.restaurants.find((r) => r.id == $('#suRest').value) : null;
+  $('#suPick').classList.toggle('hidden', !one); $('#suList').classList.toggle('hidden', plansView); $('#suPlans').classList.toggle('hidden', !plansView); $('#suHelp').classList.toggle('hidden', plansView);
+  if (plansView) { $('#suLimits').classList.add('hidden'); $('#suCities').classList.add('hidden'); drawPlans(); return; }
+  const plan = rest ? su.plans.find((p) => p.id === rest.plan) : null; // what the restaurant's plan gives: the "Default" for it
+  if (one) $('#suPlanSel').innerHTML = planOptions(rest?.plan || '');
+  $('#suHelp').textContent = one ? (rest ? `Only for ${rest.name}${plan ? ` (${plan.name} plan)` : ' (no plan: every feature)'}. “Default” is what its plan gives, unless the feature is switched off for all restaurants; On or Off overrides that for this restaurant.` : 'No restaurants yet.') : 'Applies to every restaurant that has no setting of its own. A feature switched off disappears from the restaurants’ dashboards and, where it has a customer menu part, from the customer menu. Everything is on until you switch it off.';
   const sections = [['dashboard', 'Restaurant dashboard'], ['menu', 'Customer menu']];
   const row = (f) => {
-    const def = su.defaults[f.key], own = one ? rest?.overrides[f.key] : undefined, eff = typeof own === 'boolean' ? own : def;
+    const def = one ? (su.defaults[f.key] === false ? false : plan ? plan.includes.includes(f.key) : true) : su.defaults[f.key], own = one ? rest?.overrides[f.key] : undefined, eff = typeof own === 'boolean' ? own : def;
     const ctl = one ? `<div class="su-seg" data-key="${f.key}"><button type="button" data-v="null" class="${own === undefined ? 'on' : ''}">Default (${def ? 'On' : 'Off'})</button><button type="button" data-v="true" class="${own === true ? 'on' : ''}">On</button><button type="button" data-v="false" class="${own === false ? 'on off' : ''}">Off</button></div>`
       : `<label class="switch" title="${esc(f.name)}"><input type="checkbox" role="switch" data-key="${f.key}" ${def ? 'checked' : ''} aria-label="${esc(f.name)}"><span class="track"></span><span class="state"></span></label>`;
     return `<div class="su-row ${eff ? '' : 'is-off'}"><div class="su-name"><b>${esc(f.name)}</b>${f.area === 'both' ? ' <span class="pill">also on the customer menu</span>' : ''}<div class="small muted">${esc(f.desc)}</div></div>${ctl}</div>`;
@@ -140,12 +144,37 @@ function drawSetup() {
     const feats = su.registry.filter((f) => (area === 'menu' ? f.area === 'menu' : f.area !== 'menu')), groups = [...new Set(feats.map((f) => f.group))];
     return `<h3 class="su-h">${title}</h3>` + groups.map((g) => `<div class="su-group"><div class="su-gname">${esc(g)}</div>${feats.filter((f) => f.group === g).map(row).join('')}</div>`).join('');
   }).join('');
-  $('#suLimits').classList.toggle('hidden', one);
+  $('#suLimits').classList.toggle('hidden', one || plansView);
   $('#suLimits').innerHTML = `<h3 style="margin:0 0 4px">Limits</h3>` + su.limits.map((l) => `<div class="su-row"><div class="su-name"><b>${esc(l.name)}</b><div class="small muted">${esc(l.desc)}</div></div><div class="su-lim"><input type="number" min="${l.min}" max="${l.max}" step="1" data-lim="${l.key}" value="${l.value}"><button type="button" class="sm" data-limsave="${l.key}">Save</button></div></div>`).join('');
 }
+let plansDraft = null;
+function drawPlans() {
+  plansDraft ||= JSON.parse(JSON.stringify(planList));
+  const groups = [...new Set(planReg.map((f) => f.group))];
+  $('#suPlans').innerHTML = `<p class="small muted" style="margin:0 0 10px">Prices are rupees per outlet per month, excluding GST. The features ticked under a plan are what a restaurant on that plan can use, and the website's Pricing section shows these prices and features. A restaurant keeps working on its plan; changes apply at once.</p>
+    <div class="table-wrap"><table class="su-matrix"><thead><tr><th></th>${plansDraft.map((p, i) => `<th><input class="su-pn" data-pf="name" data-i="${i}" value="${esc(p.name)}" aria-label="Plan name" maxlength="30">
+      <div class="su-pp"><label>Monthly ₹<input type="number" min="0" step="1" data-pf="monthly" data-i="${i}" value="${p.monthly}"></label><label>Yearly ₹ per month<input type="number" min="0" step="1" data-pf="yearly" data-i="${i}" value="${p.yearly}"></label></div>
+      <label class="check" style="margin:6px 0 0;font-weight:500"><input type="radio" name="pop" data-pf="popular" data-i="${i}" ${p.popular ? 'checked' : ''}> Most popular</label></th>`).join('')}</tr></thead>
+    <tbody><tr><td class="su-core">Always included: digital menu, QR code, unlimited dishes, hide / show</td>${plansDraft.map(() => '<td class="su-core">✓</td>').join('')}</tr>
+    ${groups.map((g) => `<tr class="su-gr"><td colspan="${plansDraft.length + 1}">${esc(g)}</td></tr>` + planReg.filter((f) => f.group === g).map((f) => `<tr><td>${esc(f.name)}</td>${plansDraft.map((p, i) => `<td><input type="checkbox" data-pi="${i}" data-pk="${f.key}" ${p.includes.includes(f.key) ? 'checked' : ''} aria-label="${esc(f.name)} in ${esc(p.name)}"></td>`).join('')}</tr>`).join('')).join('')}</tbody></table></div>
+    <div class="err" id="suPlanErr" role="alert"></div><div class="actions" style="margin-top:12px"><button type="button" id="suPlanSave">Save plans and prices</button><button type="button" class="ghost" id="suPlanReset">Discard changes</button></div>`;
+}
+$('#suPlans').addEventListener('input', (e) => {
+  const t = e.target, i = Number(t.dataset.i ?? t.dataset.pi); if (!plansDraft) return;
+  if (t.dataset.pf) { const k = t.dataset.pf; if (k === 'popular') plansDraft.forEach((p, j) => { p.popular = j === i; }); else plansDraft[i][k] = k === 'name' ? t.value : Number(t.value); }
+  if (t.dataset.pk) { const inc = new Set(plansDraft[i].includes); t.checked ? inc.add(t.dataset.pk) : inc.delete(t.dataset.pk); plansDraft[i].includes = [...inc]; }
+});
+$('#suPlans').addEventListener('click', async (e) => {
+  if (e.target.closest('#suPlanReset')) { plansDraft = null; drawPlans(); return; }
+  if (!e.target.closest('#suPlanSave')) return; $('#suPlanErr').textContent = '';
+  try { await api('/api/v1/admin/plans', 'PUT', { plans: plansDraft }); toast('Plans saved'); plansDraft = null; await loadPlans(); await loadSetup(); drawPlans(); } catch (er) { $('#suPlanErr').textContent = er.message; }
+});
+$('#suPlanSel').addEventListener('change', async (e) => { // move the chosen restaurant to another plan
+  try { await api(`/api/v1/admin/restaurants/${$('#suRest').value}`, 'PATCH', { plan: e.target.value }); toast('Plan changed'); await loadSetup(); } catch (er) { toast(er.message); }
+});
 async function drawCities() {
   await loadCities();
-  $('#suCities').classList.toggle('hidden', suMode === 'one');
+  $('#suCities').classList.toggle('hidden', suMode !== 'defaults');
   $('#suCities').innerHTML = `<h3 style="margin:0 0 4px">Cities</h3><p class="small muted" style="margin:0 0 10px">The cities offered in the dropdown when you onboard or edit a restaurant. A restaurant keeps its city even if you remove it here.</p>
     <div class="su-chips">${cityList.map((c) => `<span class="su-chip">${esc(c)}<button type="button" data-citydel="${esc(c)}" aria-label="Remove ${esc(c)}">✕</button></span>`).join('') || '<span class="muted small">No cities yet.</span>'}</div>
     <form id="cityForm" class="actions" style="margin-top:10px"><input name="city" maxlength="60" placeholder="Add a city, e.g. Tirupur" style="flex:1;min-width:200px" required aria-label="New city"><button>Add city</button></form>`;
@@ -153,7 +182,7 @@ async function drawCities() {
 const saveCities = async (list) => { try { cityList = (await api('/api/v1/admin/cities', 'PUT', { cities: list })).cities; toast('Cities saved'); drawCities(); } catch (er) { toast(er.message); } };
 $('#suCities').addEventListener('submit', (e) => { e.preventDefault(); const v = e.target.elements.city.value.trim(); if (v) saveCities([...cityList, v]); });
 $('#suCities').addEventListener('click', (e) => { const b = e.target.closest('[data-citydel]'); if (b) saveCities(cityList.filter((c) => c !== b.dataset.citydel)); });
-$('#suTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-su]'); if (!b) return; suMode = b.dataset.su; $('#suTabs').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); drawSetup(); $('#suCities').classList.toggle('hidden', suMode === 'one'); });
+$('#suTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-su]'); if (!b) return; suMode = b.dataset.su; $('#suTabs').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); drawSetup(); $('#suCities').classList.toggle('hidden', suMode !== 'defaults'); if (suMode === 'defaults') $('#suLimits').classList.remove('hidden'); });
 $('#suRest').addEventListener('change', drawSetup);
 $('#suList').addEventListener('change', async (e) => { // All restaurants: a switch
   const k = e.target.dataset.key; if (!k || suMode !== 'defaults') return;
@@ -268,7 +297,7 @@ document.addEventListener('click', async (e) => {
         <div><label style="margin-top:0">Restaurant name</label><input name="name" value="${esc(r.name)}" required></div><div><label style="margin-top:0">Owner</label><input name="owner" value="${esc(r.owner)}" required></div>
         <div><label>Mobile number</label><input name="mobile" type="tel" value="${esc(r.owner_mobile)}" required></div><div><label>Email <span class="muted small">· optional</span></label><input name="email" type="email" value="${esc(r.owner_email)}"></div>
         <div><label>City</label><select name="city">${cityOptions(r.city)}</select></div><div><label>Onboarding price (₹)</label><input name="price_paid" type="number" min="0" step="1" value="${r.price_paid}" required></div>
-        <div><label>Plan</label><select name="plan_type"><option value="one_time" ${r.plan_expires ? '' : 'selected'}>One time</option><option value="limited" ${r.plan_expires ? 'selected' : ''}>Limited</option></select></div>
+        <div><label>Pricing plan</label><select name="plan">${planOptions(r.plan)}</select></div><div><label>Validity</label><select name="plan_type"><option value="one_time" ${r.plan_expires ? '' : 'selected'}>One time</option><option value="limited" ${r.plan_expires ? 'selected' : ''}>Limited</option></select></div>
         <div data-validwrap><label>Valid until</label><input name="plan_expires" type="date" value="${esc(r.plan_expires)}"></div></div>
         <label>New login password <span class="muted small">· leave blank to keep the current one</span></label>
         <div class="pw-row"><input name="password" minlength="6" placeholder="Unchanged" autocomplete="new-password"><button type="button" class="ghost" data-genpw>Generate</button></div>
@@ -302,13 +331,18 @@ document.addEventListener('click', async (e) => {
 });
 
 // The cities the admin allows (Setup control → Cities): onboarding and editing offer them as a dropdown.
+let planList = [], planReg = [];
+async function loadPlans() { try { const r = await api('/api/v1/admin/plans'); planList = r.plans; planReg = r.registry; } catch { planList = []; } }
+const planName = (id) => planList.find((p) => p.id === id)?.name || id;
+const planOptions = (cur) => '<option value="">No plan (every feature)</option>' + planList.map((p) => `<option value="${esc(p.id)}" ${p.id === cur ? 'selected' : ''}>${esc(p.name)} · ₹${p.monthly}/month</option>`).join('');
+loadPlans();
 let cityList = [];
 async function loadCities() { try { cityList = (await api('/api/v1/admin/cities')).cities; } catch { cityList = []; } }
 loadCities();
 const cityOptions = (current) => { const l = current && !cityList.some((c) => c.toLowerCase() === current.toLowerCase()) ? [current, ...cityList] : cityList; return '<option value="">Select city</option>' + l.map((c) => `<option ${c.toLowerCase() === (current || '').toLowerCase() ? 'selected' : ''}>${esc(c)}</option>`).join(''); };
 // "Onboard restaurant": a popup with the details, then the login to hand over
 async function onboardModal() {
-  await loadCities();
+  await Promise.all([loadCities(), loadPlans()]);
   const m = openModal({ title: 'Onboard restaurant', sub: 'Create the restaurant and its dashboard login.', wide: true, html: `<form id="obForm" autocomplete="off">
       <div class="row">
         <div><label style="margin-top:0">Restaurant name</label><input name="name" required></div>
@@ -317,7 +351,8 @@ async function onboardModal() {
         <div><label>Email <span class="muted small">· optional</span></label><input name="email" type="email"></div>
         <div><label>City <a href="#" data-managecities class="small" style="font-weight:500">manage list</a></label><select name="city">${cityOptions('')}</select></div>
         <div><label>Onboarding price (₹)</label><input name="price_paid" type="number" min="0" step="1" inputmode="numeric" value="0" required></div>
-        <div><label>Plan</label><select name="plan_type"><option value="one_time">One time</option><option value="limited">Limited</option></select></div>
+        <div><label>Pricing plan</label><select name="plan" data-planpick>${planOptions('')}</select></div><div><label>Billing</label><select name="billing" data-billpick><option value="monthly">Monthly</option><option value="yearly">Yearly (12 months)</option></select></div>
+        <div><label>Validity</label><select name="plan_type"><option value="one_time">One time</option><option value="limited">Limited</option></select></div>
         <div data-validwrap class="hidden"><label>Valid until</label><input name="plan_expires" type="date"></div>
       </div>
       <label>Login password <span class="muted small">· leave blank to generate one</span></label>
@@ -328,6 +363,13 @@ async function onboardModal() {
       <div class="card-foot"><button type="button" class="ghost" data-close>Cancel</button><button class="lg">Create restaurant &amp; login</button></div>
     </form>` });
   const form = $('#obForm', m); planToggle(form); wireGenerate(form);
+  const fillFromPlan = () => { // choosing a plan sets the price, the validity and the end date; they can still be changed by hand
+    const p = planList.find((x) => x.id === form.elements.plan.value); if (!p) return;
+    const yearly = form.elements.billing.value === 'yearly', d = new Date(); d.setMonth(d.getMonth() + (yearly ? 12 : 1));
+    form.elements.price_paid.value = yearly ? p.yearly * 12 : p.monthly; form.elements.plan_type.value = 'limited'; form.elements.plan_type.dispatchEvent(new Event('change'));
+    form.elements.plan_expires.value = d.toISOString().slice(0, 10);
+  };
+  form.elements.plan.addEventListener('change', fillFromPlan); form.elements.billing.addEventListener('change', fillFromPlan);
   m.querySelector('[data-managecities]')?.addEventListener('click', (e) => { e.preventDefault(); closeModal(); showTab('setup'); });
   form.addEventListener('submit', async (e) => {
     e.preventDefault(); $('#obErr', m).textContent = ''; const f = Object.fromEntries(new FormData(e.target)); f.paid = e.target.elements.paid.checked; if (!f.password) delete f.password;

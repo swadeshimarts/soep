@@ -867,3 +867,36 @@ test('website: the home page shows the pricing plans with monthly and yearly pri
   assert.match(html, /wa\.me\/\d+\?text=Hi%20Falfox%20team%2C%20I%20would%20like%20the%20Standard%20plan/, 'each paid plan opens a WhatsApp enquiry for that plan');
   assert.match(html, /exclude GST/);
 });
+
+test('plans: a restaurant on a plan gets exactly that plan\'s features; the admin edits plans and prices; the website follows', async () => {
+  const admin = await login('admin@test.com', 'AdminPass123');
+  const A = (m, u, json) => call(m, '/api/v1/admin' + u, { token: admin, json });
+  const pl = (await A('GET', '/plans')).body; assert.deepEqual(pl.plans.map(p => p.id), ['basic', 'standard', 'professional', 'premium']);
+  assert.equal((await call('GET', '/api/v1/admin/plans', { token: S.a.owner })).status, 403, 'only the admin');
+  const mk = async (plan, mobile) => { const r = await A('POST', '/restaurants', { name: 'Plan ' + plan + mobile, mobile, password: 'secret12', plan }); assert.equal(r.status, 201, JSON.stringify(r.body)); return { rest: r.body, token: await login(mobile, 'secret12') }; };
+  assert.equal((await A('POST', '/restaurants', { name: 'Bad plan', mobile: '9500000009', password: 'secret12', plan: 'gold' })).status, 400);
+  const basic = await mk('basic', '9500000001'), prem = await mk('premium', '9500000002');
+  const feats = async (t) => (await call('GET', '/api/v1/restaurant', { token: t })).body.features;
+  let f = await feats(basic.token);
+  assert.equal(f.menu_search, true, 'Basic has the menu basics'); assert.equal(f.billing, false); assert.equal(f.ordering, false); assert.equal(f.pos_machine, false); assert.equal(f.library, false);
+  assert.equal((await call('POST', '/api/v1/billing/bills', { token: basic.token, json: { method: 'cash', items: [] } })).status, 403, 'billing is refused on Basic');
+  f = await feats(prem.token); assert.equal(f.pos_machine, true); assert.equal(f.menu_ar, true); assert.equal(f.billing, true);
+  assert.equal((await call('GET', '/api/v1/restaurant', { token: basic.token })).body.plan, 'basic');
+  // the admin moves a restaurant to another plan, or gives it one extra
+  assert.equal((await A('PATCH', `/restaurants/${basic.rest.id}`, { plan: 'standard' })).body.plan, 'standard');
+  f = await feats(basic.token); assert.equal(f.billing, true, 'Standard adds billing'); assert.equal(f.ordering, false);
+  await A('PUT', `/restaurants/${basic.rest.id}/features`, { features: { ordering: true } }); assert.equal((await feats(basic.token)).ordering, true, 'its own setting beats the plan');
+  await A('PUT', `/restaurants/${basic.rest.id}/features`, { features: { ordering: null } });
+  await A('PUT', '/setup', { flags: { billing: false } }); assert.equal((await feats(prem.token)).billing, false, 'a platform switch that is off beats the plan'); await A('PUT', '/setup', { flags: { billing: true } });
+  // editing plans
+  const edit = pl.plans.map(p => (p.id === 'standard' ? { ...p, monthly: 649, yearly: 549, includes: [...p.includes, 'ordering'] } : p));
+  assert.equal((await A('PUT', '/plans', { plans: edit.map(p => (p.id === 'basic' ? { ...p, yearly: 999 } : p)) })).status, 400, 'yearly cannot cost more than monthly');
+  assert.equal((await A('PUT', '/plans', { plans: edit.filter(p => p.id !== 'standard') })).status, 409, 'a plan in use cannot be removed');
+  assert.equal((await A('PUT', '/plans', { plans: edit })).status, 200);
+  assert.equal((await feats(basic.token)).ordering, true, 'the plan change reaches its restaurants at once');
+  const html = await (await fetch(base + '/')).text();
+  assert.match(html, /data-m="649" data-y="549"/, 'the website shows the new price'); assert.match(html, /Digital menu with photos and prices/); assert.match(html, /Counter billing with printing and bill history/); assert.match(html, /Priority support and set-up help/);
+  assert.match(html, /Everything in Basic \+/); assert.match(html, /Everything in Standard \+/);
+  await A('PUT', '/plans', { plans: pl.plans }); // put the starting plans back
+  assert.equal((await feats(basic.token)).ordering, false);
+});
