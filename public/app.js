@@ -155,11 +155,13 @@ function watch3d(base, items, reload) {
 function categoryDishesModal(cat, items, back) {
   const rows = items.filter((i) => String(i.category_id) === String(cat.id));
   const m = openModal({ title: cat.name, sub: `${rows.length} item${rows.length === 1 ? '' : 's'} in this category`, wide: true, html: `
+    <div class="cv-bar"><div data-cview></div></div>
     <div class="cv-list">${rows.length ? rows.map((i) => `<div class="cv-row${i.available ? '' : ' off'}"><div class="cv-img">${i.image ? `<img src="${esc(i.image)}" alt="" loading="lazy">` : esc((i.name || '?').trim().charAt(0).toUpperCase())}</div>
       <div class="cv-main"><b>${esc(i.name)}</b>${i.description ? `<div class="small muted">${esc(i.description)}</div>` : ''}</div>
       <div class="cv-side"><b>${rupees(i.price)}</b>${i.available ? '' : '<div><span class="pill warn">Hidden</span></div>'}</div></div>`).join('') : '<p class="empty">No dishes in this category yet.</p>'}</div>
     <div class="card-foot">${back ? '<button type="button" class="ghost" data-back>← Back to categories</button>' : ''}<button type="button" data-close>Close</button></div>`, });
   m.querySelector('[data-back]')?.addEventListener('click', back);
+  viewToggle(m.querySelector('[data-cview]'), 'dm_view_catpop', (mode) => m.querySelector('.cv-list').classList.toggle('as-grid', mode === 'grid')); // grid or list, remembered
 }
 // One category as a card (grid view): a strip of its dishes' photos, the name with the item count, and View / Rename / Delete.
 // `attrs` are the data-attributes the page's click handler listens for.

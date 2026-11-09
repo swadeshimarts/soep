@@ -770,3 +770,11 @@ button.bl-item .bl-nm { padding: 10px 12px 12px; }
 /* short screens: tighter customer fields so the bill lines keep their room */
 .bl-cust label { margin: 4px 0 2px; font-size: 11.5px; } .bl-cust input { padding: 6px 10px; font-size: 14px; } .bl-cust .st-methods button { padding: 6px 10px; } .bl-grid .bl-lines { min-height: 92px; margin: 6px 0; }
 .bl-head h3 { font-size: 16px; }
+
+/* category popup: grid / list switch */
+.cv-bar { display: flex; justify-content: flex-end; margin: 0 0 8px; }
+.cv-list.as-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.cv-list.as-grid .cv-row { flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; }
+.cv-list.as-grid .cv-img { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 0; font-size: 1.8rem; }
+.cv-list.as-grid .cv-main { padding: 8px 10px 0; } .cv-list.as-grid .cv-main .small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.cv-list.as-grid .cv-side { text-align: left; padding: 4px 10px 10px; display: flex; justify-content: space-between; align-items: center; }
