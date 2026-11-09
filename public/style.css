@@ -728,3 +728,24 @@ button.bl-item .bl-nm { padding: 10px 12px 12px; }
 
 .pz-colors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 4px; } .pz-colors label { margin: 0 0 3px; font-size: 11.5px; } .pz-style input[type=color] { height: 30px; }
 .pz-sliders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 2px; } .pz-sliders label { font-size: 11.5px; } .pz-style .row label { font-size: 12px; margin: 8px 0 3px; }
+
+/* standee popup, round two: real table photo, aligned total, sticker colours */
+.sd-scene { height: 236px; background: #2a1d14 url(/img/table-scene.jpg) 50% 80% / cover no-repeat; border-radius: 12px; }
+.sd-scene .sd-wall, .sd-scene .sd-table, .sd-scene .sd-plate, .sd-scene .sd-cup, .sd-scene .sd-glass, .sd-scene .sd-stand { display: none; }
+.sd-spot { position: absolute; left: 79%; bottom: 8%; width: 76px; transform: translateX(-50%); z-index: 3; }
+.sd-spot::after { content: ''; position: absolute; left: -8%; right: -8%; bottom: -6px; height: 12px; border-radius: 50%; background: radial-gradient(ellipse, rgba(0,0,0,.55), transparent 70%); z-index: -1; }
+.sd-spot .sd-base { margin: 0 -4px; }
+.sd-scene .sd-tag { color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.7); left: 10px; top: 8px; }
+.sd-credit { position: absolute; right: 8px; bottom: 6px; font-size: 9px; color: rgba(255,255,255,.8); text-shadow: 0 1px 3px rgba(0,0,0,.8); z-index: 4; text-decoration: none; } .sd-credit:hover { text-decoration: underline; }
+.sd-scene[data-d^="sticker"] .sd-spot { width: 66px; bottom: 5%; } .sd-scene[data-d^="sticker"] .sd-spot .sd-base { display: none; }
+.sd-qtyrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; font-weight: 600; }
+.sd-sum { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--brand-50, #fff0f3); } .sd-sum span { color: var(--muted); font-weight: 600; } .sd-sum b { font-size: 1.7rem; line-height: 1; }
+.sd-right .card-foot { margin-top: 12px; }
+.sd-colours { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; } .sd-colours.hidden { display: none; }
+.sd-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 5px; border-radius: 999px; background: var(--card); color: var(--ink); border: 1px solid var(--line); box-shadow: none; font-size: 12px; font-weight: 600; } .sd-chip.on { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-50, rgba(255,24,68,.15)); } .sd-chip:hover { transform: none; }
+.sd-chip i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); background: #ff1844; } .sd-chip.c-clean i { background: #fff; } .sd-chip.c-dark i { background: #121212; box-shadow: inset 0 0 0 2px #d4af37; } .sd-chip.c-acrylic i { background: linear-gradient(160deg, #cfe0ff, #fff); }
+/* stickers wear the standee colour schemes */
+.sd-sticker.sd-c-classic { background: var(--tc); color: #fff; } .sd-sticker.sd-c-clean { background: #fff; color: #151515; border: 2px solid #e5e5e5; box-shadow: inset 0 -5px 0 var(--tc); }
+.sd-sticker.sd-c-dark { background: #121212; color: #d4af37; } .sd-sticker.sd-c-dark .sd-qr { border: 2px solid #d4af37; }
+.sd-sticker.sd-c-acrylic { background: linear-gradient(160deg, #e9f2ff, #fff 60%, #dbe8ff); color: #14213d; border: 2px solid #cfe0ff; }
+.sd-sticker-round.sd-c-classic { border: 3px solid #fff; box-shadow: 0 0 0 2px var(--tc); } .sd-sticker-round.sd-c-dark { border: 3px solid #d4af37; box-shadow: none; }

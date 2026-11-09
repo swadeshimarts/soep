@@ -620,7 +620,9 @@ test('QR standee requests: designs, validation, Razorpay payment, admin moves it
   assert.equal((await bad({ design: 'classic', qty: 1, address: { ...addr, pincode: 'x' } })).status, 400);
   const made = (await bad({ design: 'dark', qty: 3, address: addr })).body;
   assert.equal(made.request.amount, 400 * 3, 'the price set by the admin is used'); assert.equal(made.checkout.amount, 400 * 3 * 100); assert.equal(made.request.status, 'awaiting_payment');
-  const stk = (await bad({ design: 'sticker-round', qty: 1, address: addr })).body; assert.equal(stk.request.amount, 99); assert.equal(stk.request.design_name, 'Round Stickers (pack of 10)');
+  const stk = (await bad({ design: 'sticker-round', qty: 1, address: addr })).body; assert.equal(stk.request.amount, 99); assert.equal(stk.request.design_name, 'Round Stickers (pack of 10)'); assert.equal(stk.request.style, 'classic', 'stickers default to the classic colours');
+  const stk2 = (await bad({ design: 'sticker-square', qty: 1, style: 'dark', address: addr })).body.request; assert.equal(stk2.style_name, 'Premium Dark', 'stickers can wear a standee colour scheme');
+  assert.equal((await bad({ design: 'dark', qty: 1, style: 'dark', address: addr })).body.request.style, null, 'standees have no sticker colour');
   const id = made.request.id;
   assert.equal((await call('POST', `/api/v1/standee/orders/${id}/confirm`, { token: o, json: { payment_id: 'pay_1', signature: 'wrong' } })).status, 400, 'bad signature refused');
   assert.equal((await call('PATCH', `/api/v1/admin/standee-orders/${id}`, { token: admin, json: { status: 'printing' } })).status, 409, 'not paid yet');

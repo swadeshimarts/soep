@@ -146,7 +146,7 @@ async function loadStandees() {
   try {
     const { orders } = await api('/api/v1/admin/standee-orders');
     $('#sdList').innerHTML = orders.length ? `<table><thead><tr><th>#</th><th>Restaurant</th><th>Design</th><th>Qty</th><th>Total</th><th>Deliver to</th><th>Status</th><th></th></tr></thead><tbody>${orders.map((o) => { const [t, c] = SD_STATUS[o.status] || [o.status, '']; const a = o.address;
-      return `<tr><td>${o.id}<br><small class="muted">${esc(o.created_at.slice(0, 10))}</small></td><td><b>${esc(o.restaurant)}</b></td><td>${esc(o.design_name)}</td><td>${o.qty}</td><td>${rupees(o.amount)}</td>
+      return `<tr><td>${o.id}<br><small class="muted">${esc(o.created_at.slice(0, 10))}</small></td><td><b>${esc(o.restaurant)}</b></td><td>${esc(o.design_name)}${o.style_name ? `<br><small class="muted">${esc(o.style_name)} colours</small>` : ''}</td><td>${o.qty}</td><td>${rupees(o.amount)}</td>
         <td><small>${esc(a.name)} · ${esc(a.phone)}<br>${esc(a.line)}, ${esc(a.city)} ${esc(a.pincode)}</small></td><td><span class="pill ${c}">${esc(t)}</span></td>
         <td><div class="actions" style="flex-wrap:nowrap"><a class="btn sm ghost" href="/api/v1/admin/standee-orders/${o.id}/qr.png" download>QR file</a>
           <button class="sm ghost" data-sd="printing" data-id="${o.id}" ${o.status === 'paid' ? '' : 'disabled'}>Mark printing</button><button class="sm" data-sd="delivered" data-id="${o.id}" ${o.status === 'printing' || o.status === 'paid' ? '' : 'disabled'}>Mark sent</button></div></td></tr>`; }).join('')}</tbody></table>`

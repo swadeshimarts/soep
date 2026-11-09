@@ -1,3 +1,5 @@
 Food photos from Unsplash (https://unsplash.com), used under the Unsplash License (free to use, no attribution required).
 Source photo ids: pizza 1513104890138-7c749659a591, burger 1568901346375-23c9450c58cd, chicken 1569058242253-92a9c755a0ec, rice 1589302168068-964664d93dc0, salad 1607532941433-304659e8198a, cake 1524351199678-941a58a3df50, fries 1630384060421-cb20d0e0649d.
 deploy check 2026-11-04T11:45:03Z
+
+table-scene.jpg: "A cozy candlelit dinner setup" by PattayaPatrol, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:DZ6_2648_A_cozy_candlelit_dinner_setup_a_delicate_orchid_soft_lamp_glow_and_an_empty_wine_glass_waiting_for_the_evening_to_begin.jpg (resized and cropped)
