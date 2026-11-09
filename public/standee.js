@@ -17,7 +17,7 @@ window.Standee = (() => {
       <div class="sd-top">${mark}<b>${esc(profile.name)}</b></div>
       <div class="sd-scan">Scan to see our menu<br><span>and order from your table</span></div>
       <div class="sd-qr"><img src="/api/v1/qr.png?size=360&level=H" alt="QR code"></div>
-      <div class="sd-foot">Food Lens</div></div>`;
+      <div class="sd-foot"><img src="/img/food-lens-logo${id === 'classic' || id === 'dark' ? '-white' : ''}.png" alt="Food Lens"></div></div>`;
   }
   async function open({ profile, qty: startQty = 1, fixed = false }) {
     let designs = [], online = false, orders = [];

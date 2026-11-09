@@ -3,6 +3,7 @@
 <title>Food Lens · QR menus for restaurants · A Falfox Product</title>
 <meta name="description" content="Give your restaurant a digital menu. Guests scan a QR code and browse your full menu with photos and prices on their phone. A Falfox product.">
 <meta name="theme-color" content="#fff5e9">
+<link rel="icon" type="image/png" href="/img/food-lens-icon-64.png"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/landing.css"><script src="/landing.js"></script><script src="/lenis.min.js" defer></script></head><body class="lp">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <linearGradient id="g-leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9be07a"/><stop offset="1" stop-color="#2a8a3a"/></linearGradient>
@@ -62,7 +63,7 @@ const dishes = [
 <div class="lp-progress" id="prog" aria-hidden="true"></div>
 <div class="lp-navbar" id="navbar"><div class="lp-wrap">
   <div class="lp-nav">
-    <a class="lp-logo" href="#top"><span class="lp-bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>Food Lens</a>
+    <a class="lp-logo" href="#top" aria-label="Food Lens"><img class="lg-color" src="/img/food-lens-logo.png" alt="Food Lens" width="720" height="144"><img class="lg-white" src="/img/food-lens-logo-white.png" alt="" aria-hidden="true" width="720" height="144"></a>
     <nav class="lp-links" id="links" aria-label="Main">
       <i class="lp-ind" aria-hidden="true"></i>
       <a href="#top">Home</a><a href="#why">Features</a><a href="#ar">On your table</a><a href="#how">How it works</a><a href="#pricing">Pricing</a>
@@ -344,7 +345,7 @@ const dishes = [
         <% if (contact) { %><a href="mailto:<%= contact %>"><%= contact %></a><% } %>
         <a href="<%= ENQUIRY %>" target="_blank" rel="noopener">Enquiry on WhatsApp</a>
         <a href="/login">Restaurant login</a></div>
-      <div class="lp-fc"><a class="lp-logo" href="/"><span class="lp-bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>Food Lens</a>
+      <div class="lp-fc"><a class="lp-logo" href="/" aria-label="Food Lens"><img src="/img/food-lens-logo-dark.png" alt="Food Lens" width="720" height="144"></a>
         <p>Give your restaurant a digital menu. Guests scan a QR code and browse your dishes with photos and prices.</p>
         <a class="rbtn solid" href="/login">Restaurant login</a></div>
       <div class="lp-fr"><h4>Built by</h4>

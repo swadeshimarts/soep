@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" href="/img/food-lens-icon-64.png"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png"><link rel="stylesheet" href="/style.css">
 <title>Dashboard · Food Lens</title></head>
 <body>
 <div class="shell">
 <aside class="side">
-  <div class="brand"><div class="mark" data-ico="menu"></div><div><span id="brandName">Restaurant</span><small>Menu dashboard</small></div></div>
+  <div class="brand"><div class="mark"><img class="fl-mark" src="/img/food-lens-icon-white.png" alt="Food Lens"></div><div><span id="brandName">Restaurant</span><small>Menu dashboard</small></div></div>
   <nav class="tabs" id="tabs">
     <button data-tab="billing" data-feature="billing" data-ico="receipt" data-title="Billing" data-sub="Make bills at the counter and see every bill you have paid"><span>Billing</span></button>
     <button class="on" data-tab="items" data-ico="list" data-title="Menu items" data-sub="Add dishes with a photo, price and category"><span>Menu items</span></button>
@@ -433,7 +433,7 @@ function fillProfile() {
   FEAT = profile.features || {}; applyFeatures();
   { const sm = document.querySelector('.brand small'); if (sm) sm.textContent = profile.plan_name ? `${profile.plan_name} plan` : 'Menu dashboard'; } // the pricing plan the restaurant is on
   $('#brandName').textContent = profile.name.length > 18 ? profile.name.slice(0, 17) + '…' : profile.name;
-  { const mark = document.querySelector('.brand .mark'); mark.classList.toggle('has-logo', !!profile.logo); if (profile.logo) mark.innerHTML = `<img src="${esc(profile.logo)}" alt="${esc(profile.name)} logo">`; else if (!mark.querySelector('svg')) mark.innerHTML = ico('menu'); } // the restaurant's own logo in the corner
+  { const mark = document.querySelector('.brand .mark'); mark.classList.toggle('has-logo', !!profile.logo); if (profile.logo) mark.innerHTML = `<img src="${esc(profile.logo)}" alt="${esc(profile.name)} logo">`; else mark.innerHTML = '<img class="fl-mark" src="/img/food-lens-icon-white.png" alt="Food Lens">'; } // the restaurant's own logo in the corner
   const f = $('#pf').elements; for (const k of ['name', 'owner', 'contact_phone', 'city', 'address', 'tagline', 'theme_color', 'gst_number', 'fssai_number', 'bill_footer', 'public_email', 'whatsapp', 'maps_url', 'instagram', 'website', 'wifi_name', 'wifi_password']) f[k].value = profile[k] || '';
   f.gst_percent.value = profile.gst_percent || ''; f.service_percent.value = profile.service_percent || ''; drawHours(profile.hours); $('#hoursOn').checked = !!profile.hours; hoursSwitch(); taxExample();
   $('#mobileRO').value = profile.owner_mobile || ''; $('#emailRO').value = profile.owner_email || ''; logoData = null; logoRemoved = false; showLogo(profile.logo);

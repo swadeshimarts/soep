@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff5e9" id="themeMeta">
 <title>Menu</title>
-<link rel="stylesheet" href="/style.css">
+<link rel="icon" type="image/png" href="/img/food-lens-icon-64.png"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png"><link rel="stylesheet" href="/style.css">
 </head>
 <body class="menu-page">
 <div id="app"><div class="skel skel-hero"></div><div style="max-width:1080px;margin:0 auto;padding:14px 12px"><div class="skel skel-row" style="border-radius:99px"></div><div class="m-grid" style="margin-top:18px"><div class="skel skel-card"></div><div class="skel skel-card"></div><div class="skel skel-card"></div><div class="skel skel-card"></div></div></div></div>
@@ -93,7 +93,7 @@ function infoBlock(r) {
     <div class="m-bar"><div class="m-search"><input type="search" id="q" placeholder="Search dishes" aria-label="Search dishes" autocomplete="off"><div id="layout"></div></div><div class="m-chips" id="chips" role="tablist"></div></div>
     <main class="m-wrap" id="sections"></main>
     ${infoBlock(r)}
-    <footer class="m-foot">${r.address ? esc(r.address) + '<br>' : ''}${r.phone ? `<a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>` : ''}<a class="fx" href="https://falfox.com" target="_blank" rel="noopener">A <b>Falfox</b> Product</a></footer>`;
+    <footer class="m-foot">${r.address ? esc(r.address) + '<br>' : ''}${r.phone ? `<a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>` : ''}<br><a class="m-pow" href="/" target="_blank" rel="noopener" aria-label="Powered by Food Lens"><span>Powered by</span><img src="/img/food-lens-logo-dark.png" alt="Food Lens" width="720" height="144"></a><br><a class="fx" href="https://falfox.com" target="_blank" rel="noopener">A <b>Falfox</b> Product</a></footer>`;
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-copywifi]'); if (b) { navigator.clipboard?.writeText(b.dataset.copywifi).then(() => { b.textContent = 'Copied ✓'; }).catch(() => {}); } });
   const F = r.features || {}; // what the admin switched off in Setup control
   if (F.search === false) $('#q').style.display = 'none';
