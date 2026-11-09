@@ -862,8 +862,8 @@ test('cities: the admin controls the list; onboarding and editing accept only li
 test('website: the home page shows the pricing plans with monthly and yearly prices', async () => {
   const html = await (await fetch(base + '/')).text();
   assert.match(html, /id="pricing"/); assert.match(html, /href="#pricing"/, 'a Pricing link in the menu');
-  for (const name of ['Free', 'Standard', 'Professional', 'Premium']) assert.ok(html.includes(`<h3>${name}</h3>`), name + ' plan');
-  assert.match(html, /data-m="599" data-y="499"/); assert.match(html, /data-m="1899" data-y="1599"/); assert.match(html, /Most popular/);
+  for (const name of ['Basic', 'Standard', 'Professional', 'Premium']) assert.ok(html.includes(`<h3>${name}</h3>`), name + ' plan');
+  assert.match(html, /data-m="99" data-y="79"/); assert.ok(!html.includes('<h3>Free</h3>'), 'no Free plan any more'); assert.match(html, /data-m="599" data-y="499"/); assert.match(html, /data-m="1899" data-y="1599"/); assert.match(html, /Most popular/);
   assert.match(html, /wa\.me\/\d+\?text=Hi%20Falfox%20team%2C%20I%20would%20like%20the%20Standard%20plan/, 'each paid plan opens a WhatsApp enquiry for that plan');
   assert.match(html, /exclude GST/);
 });
