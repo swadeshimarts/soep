@@ -222,7 +222,7 @@ function renderItems() {
       <div class="ds">${esc(i.description)}</div><div class="price">${rupees(i.price)}</div>
       <div class="item-foot"><button class="sm ghost" data-act="edit" data-id="${i.id}">Edit</button><button class="sm ghost" data-act="toggle" data-id="${i.id}">${i.available ? 'Hide' : 'Show'}</button><button class="sm danger" data-act="del" data-id="${i.id}">Delete</button></div></div></div>`).join('')
     : `<div class="card empty" style="grid-column:1/-1">${items.length ? 'No items match your search.' : 'No items yet. Click “Add item” to create your first dish.'}</div>`;
-  syncPick ||= bulkSelect($('#itemList'), { base: '/api/v1', visible: () => visibleItems().map((i) => i.id), reload: loadAll });
+  syncPick ||= bulkSelect($('#itemList'), { base: '/api/v1', visible: () => visibleItems().map((i) => i.id), reload: loadAll, isHidden: (id) => items.find((i) => i.id === id)?.available === false });
   syncPick(); watch3d('/api/v1', items, loadAll);
 }
 function fillCategoryFilter() {
@@ -284,9 +284,7 @@ $('#itemList').addEventListener('click', async (e) => {
 
 // ---------- categories ----------
 function renderCategories() {
-  $('#catList').innerHTML = categories.length ? `<table><thead><tr><th>Category</th><th>Items</th><th>Action</th></tr></thead><tbody>${categories.map((c) => `<tr><td><b>${esc(c.name)}</b></td><td>${c.items}</td>
-    <td><div class="actions"><button class="sm ghost" data-cat-view="${c.id}">View</button><button class="sm ghost" data-cat-edit="${c.id}">Rename</button><button class="sm danger" data-cat-del="${c.id}">Delete</button></div></td></tr>`).join('')}</tbody></table>`
-    : '<p class="empty">No categories yet. Add your first one above.</p>';
+  $('#catList').innerHTML = categories.length ? `<div class="cat-grid">${categories.map((c) => catCard(c, items)).join('')}</div>` : '<p class="empty">No categories yet. Add your first one above.</p>';
 }
 $('#catForm').addEventListener('submit', async (e) => {
   e.preventDefault(); $('#catErr').textContent = '';

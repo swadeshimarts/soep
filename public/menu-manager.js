@@ -37,7 +37,7 @@ window.MenuManager = (() => {
         : `<div class="card empty" style="grid-column:1/-1">${items.length ? 'No items match your search.' : 'No items yet. Click “Add item” to create the first dish.'}</div>`;
       syncPick(); watch3d(base, items, reload);
     }
-    const syncPick = bulkSelect(q('[data-list]'), { base, visible: () => visibleRows().map((i) => i.id), reload });
+    const syncPick = bulkSelect(q('[data-list]'), { base, visible: () => visibleRows().map((i) => i.id), reload, isHidden: (id) => items.find((i) => i.id === id)?.available === false });
     async function reload() {
       q('[data-list]').classList.add('is-busy');
       try {
@@ -90,8 +90,7 @@ window.MenuManager = (() => {
         <div class="card-foot"><button type="button" class="ghost" data-close>Done</button></div>` });
       const list = q('[data-catlist]', m);
       const draw = () => {
-        list.innerHTML = categories.length ? `<table><thead><tr><th>Category</th><th>Items</th><th></th></tr></thead><tbody>${categories.map((c) => `<tr><td><b>${esc(c.name)}</b></td><td>${c.items}</td>
-          <td><div class="actions"><button class="sm ghost" data-catview="${c.id}">View</button><button class="sm ghost" data-catren="${c.id}">Rename</button><button class="sm danger" data-catdel="${c.id}">Delete</button></div></td></tr>`).join('')}</tbody></table>`
+        list.innerHTML = categories.length ? `<div class="cat-grid">${categories.map((c) => catCard(c, items, { view: 'data-catview', edit: 'data-catren', del: 'data-catdel' })).join('')}</div>`
           : '<p class="empty">No categories yet. Add the first one above.</p>';
       };
       draw();

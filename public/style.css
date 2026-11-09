@@ -668,3 +668,12 @@ button.bl-item .bl-nm { padding: 10px 12px 12px; }
 .bl-catbar { display: flex; align-items: center; gap: 6px; } .bl-catbar .bl-cats { flex: 1; min-width: 0; cursor: grab; user-select: none; overscroll-behavior-x: contain; padding-bottom: 4px; }
 .bl-catbar .lib-arr { margin: 8px 0 0; } .bl-catbar .lib-arr.hidden { display: none; } .bl-catbar .lib-arr:disabled { opacity: .35; cursor: default; }
 @media (pointer: coarse) { .bl-catbar .lib-arr { display: none; } }
+
+/* categories as a grid of cards */
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+.cat-card { border: 1px solid var(--line); border-radius: 16px; background: var(--card); padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+.cat-thumbs { display: grid; gap: 3px; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 8; background: linear-gradient(135deg, var(--brand), var(--brand-600, #d10f38)); }
+.cat-thumbs.n1 { grid-template-columns: 1fr; } .cat-thumbs.n2 { grid-template-columns: 1fr 1fr; } .cat-thumbs.n3, .cat-thumbs.n4 { grid-template-columns: repeat(2, 1fr); grid-template-rows: 1fr 1fr; } .cat-thumbs.n3 img:first-child { grid-row: 1 / span 2; }
+.cat-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; } .cat-letter { display: grid; place-items: center; color: #fff; font: 800 2.2rem 'Montserrat', sans-serif; grid-column: 1 / -1; }
+.cat-info { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .cat-info b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.cat-card .actions { margin-top: auto; gap: 6px; flex-wrap: wrap; }

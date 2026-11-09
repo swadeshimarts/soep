@@ -647,3 +647,16 @@ test('held counter bills: hold, list, resume data, delete; only own dishes; capp
   assert.equal((await hold({ items: [{ item_id: S.a.cola.id, qty: 1 }] })).status, 409, 'at most 20 held bills');
   for (const h of (await call('GET', '/api/v1/billing/holds', { token: o })).body.holds) await call('DELETE', `/api/v1/billing/holds/${h.id}`, { token: o });
 });
+
+test('bulk hide / show: many dishes at once, only this restaurant\'s', async () => {
+  const o = S.a.owner;
+  const mk = async n => (await call('POST', '/api/v1/items', { token: o, json: { name: `Vis ${n} ${Math.random()}`, price: 10, category_id: S.a.pizza.category_id } })).body.id;
+  const [a, b] = [await mk(1), await mk(2)];
+  const set = (ids, available) => call('POST', '/api/v1/items/bulk-availability', { token: o, json: { ids, available } });
+  assert.equal((await set([], false)).status, 400); assert.equal((await set([a], 'yes')).status, 400, 'available must be true or false');
+  assert.equal((await set([a, b, S.b.pizza.id], false)).body.updated, 2, 'another restaurant\'s dish is not touched');
+  const hidden = (await call('GET', '/api/v1/items', { token: o })).body.items.filter(i => [a, b].includes(i.id));
+  assert.ok(hidden.length === 2 && hidden.every(i => i.available === false));
+  assert.equal((await set([a, b], true)).body.updated, 2);
+  assert.ok((await call('GET', '/api/v1/items', { token: o })).body.items.filter(i => [a, b].includes(i.id)).every(i => i.available === true));
+});

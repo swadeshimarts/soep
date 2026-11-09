@@ -161,6 +161,15 @@ function categoryDishesModal(cat, items, back) {
     <div class="card-foot">${back ? '<button type="button" class="ghost" data-back>← Back to categories</button>' : ''}<button type="button" data-close>Close</button></div>`, });
   m.querySelector('[data-back]')?.addEventListener('click', back);
 }
+// One category as a card (grid view): a strip of its dishes' photos, the name with the item count, and View / Rename / Delete.
+// `attrs` are the data-attributes the page's click handler listens for.
+function catCard(c, items, attrs = { view: 'data-cat-view', edit: 'data-cat-edit', del: 'data-cat-del' }) {
+  const mine = items.filter((i) => String(i.category_id) === String(c.id)), pics = mine.filter((i) => i.image).slice(0, 4);
+  const thumbs = pics.length ? pics.map((i) => `<img src="${esc(i.image)}" alt="" loading="lazy">`).join('') : `<span class="cat-letter">${esc((c.name || '?').trim().charAt(0).toUpperCase())}</span>`;
+  return `<div class="cat-card"><div class="cat-thumbs n${pics.length || 0}">${thumbs}</div>
+    <div class="cat-info"><b title="${esc(c.name)}">${esc(c.name)}</b><span class="pill">${c.items} item${c.items === 1 ? '' : 's'}</span></div>
+    <div class="actions"><button class="sm ghost" ${attrs.view}="${c.id}">View</button><button class="sm ghost" ${attrs.edit}="${c.id}">Rename</button><button class="sm danger" ${attrs.del}="${c.id}">Delete</button></div></div>`;
+}
 // Arrow buttons (and mouse wheel / drag) for a row that scrolls sideways. Arrows grey out at the ends and hide when everything fits.
 function sideScroll(row, prev, next) {
   const upd = () => { const max = row.scrollWidth - row.clientWidth; prev.disabled = row.scrollLeft <= 2; next.disabled = row.scrollLeft >= max - 2; [prev, next].forEach((b) => b.classList.toggle('hidden', max <= 2)); };
@@ -176,11 +185,12 @@ function sideScroll(row, prev, next) {
 }
 // "Select all" + "Delete selected" for a dish list. `visible()` returns the ids of the dishes now shown (after search / category filter);
 // call the returned sync() after every redraw of the list. Each dish card carries <input type="checkbox" data-pick="ID">.
-function bulkSelect(listEl, { base, visible, reload }) {
+function bulkSelect(listEl, { base, visible, reload, isHidden = () => false }) {
   const picked = new Set(), bar = document.createElement('div'); bar.className = 'bulk hidden';
-  bar.innerHTML = '<label class="check"><input type="checkbox" data-all> <span data-alllbl>Select all</span></label><span class="muted" data-n></span><button type="button" class="sm danger hidden" data-bdel>Delete selected</button>';
+  bar.innerHTML = '<label class="check"><input type="checkbox" data-all> <span data-alllbl>Select all</span></label><span class="muted" data-n></span><button type="button" class="sm ghost hidden" data-bhide>Hide selected</button><button type="button" class="sm danger hidden" data-bdel>Delete selected</button>';
   listEl.insertAdjacentElement('beforebegin', bar);
-  const all = bar.querySelector('[data-all]'), n = bar.querySelector('[data-n]'), del = bar.querySelector('[data-bdel]');
+  const all = bar.querySelector('[data-all]'), n = bar.querySelector('[data-n]'), del = bar.querySelector('[data-bdel]'), hide = bar.querySelector('[data-bhide]');
+  const showing = () => picked.size && [...picked].every((id) => isHidden(Number(id))); // everything picked is hidden: the button shows them again
   const sync = () => {
     const ids = visible().map(String); [...picked].forEach((id) => { if (!ids.includes(id)) picked.delete(id); });
     listEl.querySelectorAll('[data-pick]').forEach((c) => { c.checked = picked.has(c.dataset.pick); c.closest('.item')?.classList.toggle('picked', c.checked); });
@@ -188,9 +198,16 @@ function bulkSelect(listEl, { base, visible, reload }) {
     all.checked = !!ids.length && picked.size === ids.length; all.indeterminate = picked.size > 0 && picked.size < ids.length;
     bar.querySelector('[data-alllbl]').textContent = `Select all (${ids.length})`;
     n.textContent = picked.size ? `${picked.size} selected` : ''; del.classList.toggle('hidden', !picked.size); del.textContent = `Delete selected (${picked.size})`;
+    hide.classList.toggle('hidden', !picked.size); hide.textContent = `${showing() ? 'Show' : 'Hide'} selected (${picked.size})`;
   };
   listEl.addEventListener('change', (e) => { const c = e.target.closest('[data-pick]'); if (!c) return; c.checked ? picked.add(c.dataset.pick) : picked.delete(c.dataset.pick); sync(); });
   all.addEventListener('change', () => { picked.clear(); if (all.checked) visible().forEach((id) => picked.add(String(id))); sync(); });
+  hide.addEventListener('click', async () => {
+    const ids = [...picked].map(Number); if (!ids.length) return;
+    const show = showing(); hide.disabled = true;
+    try { const r = await api(`${base}/items/bulk-availability`, 'POST', { ids, available: show }); picked.clear(); await reload(); toast(`${r.updated} item${r.updated === 1 ? '' : 's'} ${show ? 'shown on' : 'hidden from'} the menu`); }
+    catch (er) { toast(er.message); } finally { hide.disabled = false; }
+  });
   del.addEventListener('click', async () => {
     const ids = [...picked].map(Number); if (!ids.length) return;
     if (!(await confirmDialog({ title: `Delete ${ids.length} item${ids.length > 1 ? 's' : ''}?`, message: 'They will be removed from the menu, with their photos and 3D models. This can\'t be undone.', confirmText: `Delete ${ids.length}`, danger: true }))) return;

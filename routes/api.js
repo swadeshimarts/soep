@@ -137,6 +137,14 @@ function menuRoutes(r, restaurantOf) {
     for (const id of ids) { try { await svc.deleteItem(restaurantOf(req), id); deleted++; } catch (e) { if (e.status !== 404) throw e; } }
     res.json({ deleted });
   });
+  // "Hide selected" / "Show selected" in the dish list: one call for many dishes.
+  r.post('/items/bulk-availability', async (req, res) => {
+    const ids = [...new Set(Array.isArray(req.body.ids) ? req.body.ids.map(Number).filter(Number.isInteger) : [])];
+    if (!ids.length || ids.length > 1000) throw new HttpError(400, 'Choose between 1 and 1000 items');
+    if (typeof req.body.available !== 'boolean') throw new HttpError(400, 'Say whether to show or hide them');
+    const r2 = await require('../lib/db').cols.items.updateMany({ restaurant_id: restaurantOf(req), _id: { $in: ids } }, { $set: { available: req.body.available } });
+    res.json({ updated: r2.matchedCount });
+  });
   // The "Generate 3D model" button: starts the job for a saved dish that has a photo.
   r.post('/items/:ref/model/generate', async (req, res) => { await model3d.start(restaurantOf(req), ref(req)); res.json(svc.itemOut(await svc.getItem(restaurantOf(req), ref(req)))); });
   // The 3D model (.glb) shown in the guest menu's "View in AR". Sent as multipart/form-data, field "model".
