@@ -44,8 +44,54 @@ window.Poster = (() => {
         frame(g, 56, '#111', 2); g.fillStyle = a; g.fillRect(56, 56, W - 112, 14); } },
   };
 
+  // ---- the Custom template: every colour, the font, sizes, spacing and alignment come from the controls ----
+  const FONTS = { montserrat: ['Montserrat', SANS], inter: ['Inter', "'Inter', system-ui, sans-serif"], fredoka: ['Fredoka (rounded)', "'Fredoka', 'Montserrat', sans-serif"], serif: ['Serif (elegant)', SERIF], mono: ['Typewriter', "ui-monospace, 'SF Mono', Menlo, monospace"] };
+  const CUSTOM_DEFAULT = { bg: '#ffffff', text: '#111111', qr: '#000000', border: '#111111', showBorder: true, font: 'montserrat', size: 100, letter: 2, gap: 100, align: 'center' };
+  const lum = (hex) => { const n = parseInt(hex.slice(1), 16), f = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(n >> 16) + .7152 * f((n >> 8) & 255) + .0722 * f(n & 255); };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  function tint(qr, color) { // dark modules of the code in `color`, light ones left alone
+    if (color.toLowerCase() === '#000000') return qr;
+    const c = document.createElement('canvas'); c.width = qr.width; c.height = qr.height; const g = c.getContext('2d'); g.drawImage(qr, 0, 0);
+    const img = g.getImageData(0, 0, c.width, c.height), d = img.data, n = parseInt(color.slice(1), 16), R = n >> 16, G = (n >> 8) & 255, B = n & 255;
+    for (let i = 0; i < d.length; i += 4) { const t = 1 - (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255; d[i] = d[i] + (R - d[i]) * t; d[i + 1] = d[i + 1] + (G - d[i + 1]) * t; d[i + 2] = d[i + 2] + (B - d[i + 2]) * t; }
+    g.putImageData(img, 0, 0); return c;
+  }
+  const spacedAlign = (g, text, x, y, gap, align) => { // letter-spaced text anchored left / centre / right
+    const chars = [...text], widths = chars.map((c) => g.measureText(c).width), total = widths.reduce((a, b) => a + b, 0) + gap * (chars.length - 1);
+    let at = align === 'left' ? x : align === 'right' ? x - total : x - total / 2; const prev = g.textAlign; g.textAlign = 'left';
+    chars.forEach((c, i) => { g.fillText(c, at, y); at += widths[i] + gap; }); g.textAlign = prev;
+  };
+  function renderCustom(canvas, o, qr, logo) {
+    const c = o.c, g = canvas.getContext('2d'), fam = FONTS[c.font][1], k = c.size / 100, sp = c.gap / 100, M = 120, align = c.align;
+    canvas.width = canvas.dataset.w ? Number(canvas.dataset.w) : W; canvas.height = Math.round(canvas.width * H / W);
+    g.save(); g.scale(canvas.width / W, canvas.width / W); g.textBaseline = 'alphabetic';
+    g.fillStyle = c.bg; g.fillRect(0, 0, W, H);
+    if (c.showBorder) { g.strokeStyle = c.border; g.lineWidth = 6; g.strokeRect(50, 50, W - 100, H - 100); }
+    const ax = align === 'left' ? M : align === 'right' ? W - M : W / 2, ls = c.letter;
+    const line = (text, weight, size, y, alpha = 1) => { const sz = fitFont(g, text, weight, fam, size, W - 2 * M, ls); g.font = `${weight} ${sz}px ${fam}`; g.globalAlpha = alpha; g.fillStyle = c.text; spacedAlign(g, text, ax, y, ls, align); g.globalAlpha = 1; return sz; };
+    let y = 150 * sp + 60;
+    if (o.showLogo && logo) {
+      const r = 80, cx = align === 'left' ? M + r : align === 'right' ? W - M - r : W / 2;
+      g.save(); g.beginPath(); g.arc(cx, y + r, r, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 4; g.strokeStyle = c.border; g.stroke(); g.clip();
+      const f = Math.min((2 * r - 24) / logo.width, (2 * r - 24) / logo.height); g.drawImage(logo, cx - logo.width * f / 2, y + r - logo.height * f / 2, logo.width * f, logo.height * f); g.restore(); y += 2 * r + 50 * sp;
+    }
+    if (o.showName) { const sz = line(cut(o.name, 30), 800, 84 * k, y + 60 * k); y += sz + 50 * sp; }
+    const hs = line(cut(o.headline, 40), 700, 62 * k, y + 50 * k); y += hs + 24 * sp;
+    const ss = line(cut(o.subline, 50), 500, 34 * k, y + 40 * k, .8); y += ss + 70 * sp;
+    const foot = 34 * k, size = Math.max(380, Math.min(760, H - y - 150 - foot - 40 * sp)), pad = 34;
+    const px = align === 'left' ? M + pad : align === 'right' ? W - M - pad - size : (W - size) / 2;
+    g.save(); g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 30; g.shadowOffsetY = 10; g.fillStyle = '#fff'; g.beginPath(); g.roundRect(px - pad, y - pad, size + 2 * pad, size + 2 * pad, 32); g.fill(); g.restore();
+    g.lineWidth = 5; g.strokeStyle = c.border; g.beginPath(); g.roundRect(px - pad, y - pad, size + 2 * pad, size + 2 * pad, 32); g.stroke();
+    g.drawImage(tint(qr, c.qr), px, y, size, size);
+    line(cut(o.footer, 46), 500, 30 * k, H - 100, .75);
+    g.restore();
+  }
+
+  TEMPLATES.custom = { name: 'Custom', accent: null }; // last in the list
+
   // draws the whole poster on `canvas` (any size): coordinates are always the 1200 x 1600 design, scaled to fit
   function render(canvas, id, o, qr, logo) {
+    if (id === 'custom') return renderCustom(canvas, o, qr, logo);
     const t = TEMPLATES[id], g = canvas.getContext('2d'), accent = o.accent || t.accent || '#ff1844';
     canvas.width = canvas.dataset.w ? Number(canvas.dataset.w) : W; canvas.height = Math.round(canvas.width * H / W);
     g.save(); g.scale(canvas.width / W, canvas.width / W); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
@@ -74,7 +120,8 @@ window.Poster = (() => {
 
   async function open({ profile, makeQr, loadImg }) {
     const o = { headline: 'Scan to view our menu', subline: 'and order from your table', footer: profile.menu_url.replace(/^https?:\/\//, ''), accent: '', showLogo: !!profile.logo, showName: true, name: profile.name };
-    let id = 'noir';
+    o.c = { ...CUSTOM_DEFAULT };
+    let id = 'noir', tab = 'words';
     await Promise.all(['700 40px Montserrat', '500 40px Montserrat', '800 40px Montserrat', '500 40px Inter'].map((f) => document.fonts.load(f).catch(() => {})));
     const [qr, logo] = await Promise.all([makeQr(900), profile.logo ? loadImg(profile.logo).catch(() => null) : null]);
     const m = openModal({ title: 'Customize your table poster', sub: 'Pick a template, change the words and colour, then download it to print.', wide: true, html: `
@@ -83,25 +130,57 @@ window.Poster = (() => {
         <div class="pz-side">
           <label style="margin-top:0">Template</label>
           <div class="pz-tpls" data-tpls>${Object.entries(TEMPLATES).map(([k, t]) => `<button type="button" class="pz-tpl ${k === id ? 'on' : ''}" data-t="${k}" title="${esc(t.name)}"><canvas data-w="260"></canvas><span>${esc(t.name)}</span></button>`).join('')}</div>
+          <div class="pz-tabs hidden" data-ptabs><button type="button" class="on" data-pt="words">Words</button><button type="button" data-pt="style">Style</button></div>
+          <div data-pane="words">
           <label>Heading</label><input data-f="headline" maxlength="40" value="${esc(o.headline)}">
           <div class="row"><div><label>Small line</label><input data-f="subline" maxlength="50" value="${esc(o.subline)}"></div><div><label>Bottom line</label><input data-f="footer" maxlength="46" value="${esc(o.footer)}"></div></div>
           <div class="pz-opts"><label class="check" style="margin:0"><input type="checkbox" data-f="showName" checked> Restaurant name</label>
             <label class="check" style="margin:0"><input type="checkbox" data-f="showLogo" ${profile.logo ? 'checked' : 'disabled'}> Logo</label>
             <label class="check" style="margin:0">Accent <input type="color" data-f="accent" value="${TEMPLATES[id].accent || profile.theme_color || '#ff1844'}" style="width:40px;height:30px;padding:0;margin-left:6px"></label>
             <button type="button" class="ghost sm" data-resetcol>Reset colour</button></div>
+          </div>
+          <div data-pane="style" class="hidden pz-style">
+            <div class="pz-colors"><div><label>Background</label><input type="color" data-c="bg" value="${o.c.bg}"></div><div><label>Text</label><input type="color" data-c="text" value="${o.c.text}"></div><div><label>QR code</label><input type="color" data-c="qr" value="${o.c.qr}"></div><div><label>Border</label><input type="color" data-c="border" value="${o.c.border}"></div></div>
+            <div class="pz-opts" style="margin-top:6px"><label class="check" style="margin:0"><input type="checkbox" data-c="showBorder" checked> Show border</label><span class="small" style="color:#b45309" data-warn></span></div>
+            <div class="row"><div><label>Font</label><select data-c="font">${Object.entries(FONTS).map(([k, f]) => `<option value="${k}">${esc(f[0])}</option>`).join('')}</select></div>
+              <div><label>Alignment</label><div class="pz-align" data-aligns><button type="button" data-al="left" aria-label="Align left">⟸</button><button type="button" data-al="center" class="on" aria-label="Centre">≡</button><button type="button" data-al="right" aria-label="Align right">⟹</button></div></div></div>
+            <div class="pz-sliders"><div><label>Font size <small class="muted" data-v="size">100%</small></label><input type="range" data-c="size" min="70" max="140" step="2" value="${o.c.size}"></div>
+              <div><label>Letter space <small class="muted" data-v="letter">2px</small></label><input type="range" data-c="letter" min="0" max="14" step="1" value="${o.c.letter}"></div>
+              <div><label>Block space <small class="muted" data-v="gap">100%</small></label><input type="range" data-c="gap" min="50" max="180" step="5" value="${o.c.gap}"></div></div>
+            <button type="button" class="ghost sm" data-resetstyle style="margin-top:6px">Reset style</button>
+          </div>
           <div class="card-foot"><button type="button" class="ghost" data-close>Close</button><button type="button" data-dl>Download poster (PNG)</button></div>
         </div>
       </div>` });
     m.querySelector('.modal-box').style.maxWidth = '960px';
     const q = (s) => m.querySelector(s), color = q('[data-f="accent"]');
     const draw = () => { render(q('[data-prev]'), id, o, qr, logo); m.querySelectorAll('.pz-tpl').forEach((b) => { b.classList.toggle('on', b.dataset.t === id); render(b.querySelector('canvas'), b.dataset.t, { ...o, accent: o.accent && b.dataset.t === id ? o.accent : '' }, qr, logo); }); };
-    m.addEventListener('input', (e) => { const f = e.target.dataset.f; if (!f) return; o[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; draw(); });
+    const showTab = () => { // Style needs the Custom template; the others only have the accent colour
+      q('[data-ptabs]').classList.toggle('hidden', id !== 'custom'); if (id !== 'custom') tab = 'words';
+      m.querySelectorAll('[data-pt]').forEach((b) => b.classList.toggle('on', b.dataset.pt === tab)); m.querySelectorAll('[data-pane]').forEach((p) => p.classList.toggle('hidden', p.dataset.pane !== tab));
+      q('[data-f="accent"]').closest('label').classList.toggle('hidden', id === 'custom'); q('[data-resetcol]').classList.toggle('hidden', id === 'custom');
+    };
+    const units = { size: '%', letter: 'px', gap: '%' };
+    const warn = () => { q('[data-warn]').textContent = contrast(o.c.qr, '#ffffff') < 3 ? 'The QR colour is too light to scan reliably' : ''; };
+    m.addEventListener('input', async (e) => {
+      const f = e.target.dataset.f, cc = e.target.dataset.c;
+      if (f) { o[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; draw(); }
+      if (cc) {
+        o.c[cc] = e.target.type === 'checkbox' ? e.target.checked : ['size', 'letter', 'gap'].includes(cc) ? Number(e.target.value) : e.target.value;
+        if (units[cc]) q(`[data-v="${cc}"]`).textContent = o.c[cc] + units[cc];
+        if (cc === 'font') await document.fonts.load(`700 40px ${FONTS[o.c.font][1]}`).catch(() => {});
+        warn(); draw();
+      }
+    });
     m.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-t]'); if (b) { id = b.dataset.t; o.accent = ''; color.value = TEMPLATES[id].accent || profile.theme_color || '#ff1844'; draw(); }
+      const pt = e.target.closest('[data-pt]'); if (pt) { tab = pt.dataset.pt; showTab(); }
+      const al = e.target.closest('[data-al]'); if (al) { o.c.align = al.dataset.al; m.querySelectorAll('[data-al]').forEach((x) => x.classList.toggle('on', x === al)); draw(); }
+      if (e.target.closest('[data-resetstyle]')) { o.c = { ...CUSTOM_DEFAULT }; m.querySelectorAll('[data-c]').forEach((i) => { const k = i.dataset.c; if (i.type === 'checkbox') i.checked = o.c[k]; else i.value = o.c[k]; }); Object.keys(units).forEach((k) => { q(`[data-v="${k}"]`).textContent = o.c[k] + units[k]; }); m.querySelectorAll('[data-al]').forEach((x) => x.classList.toggle('on', x.dataset.al === 'center')); warn(); draw(); }
+      const b = e.target.closest('[data-t]'); if (b) { id = b.dataset.t; o.accent = ''; color.value = TEMPLATES[id].accent || profile.theme_color || '#ff1844'; if (id === 'custom') tab = 'style'; showTab(); draw(); }
       if (e.target.closest('[data-resetcol]')) { o.accent = ''; color.value = TEMPLATES[id].accent || profile.theme_color || '#ff1844'; draw(); }
       if (e.target.closest('[data-dl]')) { const c = document.createElement('canvas'); render(c, id, o, qr, logo); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = `${profile.slug}-${id}-table-poster.png`; a.click(); }
     });
-    draw();
+    showTab(); draw();
   }
   return { open };
 })();
