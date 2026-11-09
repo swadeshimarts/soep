@@ -55,7 +55,7 @@
         <h3 style="margin-top:24px">Get your QR code</h3>
         <label class="check" style="margin-top:0"><input type="checkbox" id="qrLogo" checked> Show my logo in the center of the QR code</label>
         <p class="small muted" id="qrLogoNote" style="margin:4px 0 14px"></p>
-        <div class="actions"><a class="btn" id="dlQr" href="#">Download QR (PNG)</a><button class="ghost" id="dlPoster">Customize &amp; download poster</button><button class="ghost" id="reqStandee">Print request: QR standees</button></div>
+        <div class="actions"><a class="btn" id="dlQr" href="#">Download QR (PNG)</a><button class="ghost" id="dlPoster">Customize &amp; download poster</button></div>
         <p class="small muted" id="lanNote"></p>
       </div>
     </div>
@@ -83,7 +83,7 @@
     </div>
 
     <div class="card hidden" id="ordTq" data-sub="ordering">
-      <div class="ord-head"><h3>QR code for each table</h3><a class="btn" id="tqAll" href="#">Download all</a></div>
+      <div class="ord-head"><h3>QR code for each table</h3><div class="actions"><button type="button" class="ghost" id="reqStandee">Print request: QR standees</button><a class="btn" id="tqAll" href="#">Download all</a></div></div>
       <p class="small muted">A guest who scans their table’s QR code gets that table number filled in automatically. Print them and stick one on each table.</p>
       <div class="tq" id="tqGrid"></div>
     </div>
@@ -341,7 +341,7 @@ $('#dlQr').addEventListener('click', async (e) => {
   catch (er) { toast(er.message); }
 });
 $('#copyUrl').addEventListener('click', () => copyText(profile.menu_url));
-$('#reqStandee').addEventListener('click', () => window.Standee ? Standee.open({ profile }) : toast('Please refresh the page and try again'));
+$('#reqStandee').addEventListener('click', () => window.Standee ? Standee.open({ profile, qty: Math.min(200, Math.max(1, Math.floor(Number($('#ordTables').value)) || 10)) }) : toast('Please refresh the page and try again'));
 $('#dlPoster').addEventListener('click', () => window.Poster ? Poster.open({ profile, makeQr, loadImg }).catch((er) => toast(er.message)) : toast('Please refresh the page and try again'));
 
 // ---------- details ----------

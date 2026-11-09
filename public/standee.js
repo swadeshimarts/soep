@@ -14,11 +14,11 @@ window.Standee = (() => {
       <div class="sd-foot">Food Lens</div></div>`;
   }
 
-  async function open({ profile }) {
+  async function open({ profile, qty: startQty = 10 }) {
     let designs = [], online = false, orders = [];
     try { const [d, o] = await Promise.all([api('/api/v1/standee/designs'), api('/api/v1/standee/orders')]); designs = d.designs; online = d.online; orders = o.orders; }
     catch (er) { toast(er.message); return; }
-    let design = designs[0].id, qty = 10;
+    let design = designs[0].id, qty = startQty; // opened from the table QR codes: one standee per table to begin with
     const m = openModal({ title: 'Request printed QR standees', sub: 'Choose a design. We print it with your QR code and send it to you once it is finished.', wide: true, html: `
       <div class="sd-wrap">
         <div class="sd-left">
