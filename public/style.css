@@ -783,3 +783,20 @@ button.bl-item .bl-nm { padding: 10px 12px 12px; }
 .pos-wait { text-align: center; padding: 6px 0 10px; } .pos-pulse { font-size: 3rem; line-height: 1; animation: posPulse 1.6s ease-in-out infinite; } .pos-amt { font-size: 2.2rem; font-weight: 800; margin: 6px 0; } .pos-wait p { margin: 4px 0 10px; color: var(--muted); } .pos-st { font-weight: 600; font-size: 14px; padding: 8px 12px; border-radius: 12px; background: var(--brand-50, #fff0f3); display: inline-block; }
 @keyframes posPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
 @media (prefers-reduced-motion: reduce) { .pos-pulse { animation: none; } }
+
+/* products with the admin's own picture */
+.sd-prodcard { aspect-ratio: 3 / 3.4; border-radius: 8px; overflow: hidden; background: #f3f3f3; display: grid; place-items: center; } .sd-prodcard img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sd-scene[data-d="custom-sticker"] .sd-spot { width: 66px; bottom: 5%; } .sd-scene[data-d="custom-sticker"] .sd-spot .sd-base { display: none; }
+.sd-scene[data-d="custom-sticker"] .sd-standcard { transform: perspective(260px) rotateX(58deg) rotateZ(-8deg); transform-origin: center; filter: drop-shadow(0 6px 5px rgba(0,0,0,.4)); }
+.sd-scene.pic .sd-standcard .sd-prodcard { aspect-ratio: 3 / 3.6; border: 3px solid #fff; border-radius: 6px; box-shadow: 0 6px 14px rgba(0,0,0,.35); }
+.sd-scene.pic[data-d="custom-sticker"] .sd-standcard .sd-prodcard { aspect-ratio: 1; border-radius: 50%; border-width: 2px; }
+
+/* admin: standee and sticker products */
+.sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin-top: 12px; }
+.sp-card { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--card); display: flex; flex-direction: column; }
+.sp-img { aspect-ratio: 4 / 3; background: linear-gradient(135deg, var(--brand), var(--brand-600, #d10f38)); color: #fff; display: grid; place-items: center; align-content: center; text-align: center; } .sp-img img { width: 100%; height: 100%; object-fit: cover; display: block; } .sp-img span { font: 800 2.4rem 'Montserrat', sans-serif; } .sp-img small { opacity: .8; font-size: 11px; }
+.sp-body { padding: 10px 12px 12px; display: grid; gap: 6px; } .sp-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; } .sp-top b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sp-price { font-weight: 800; font-size: 1.15rem; color: var(--brand-600, #d10f38); }
+/* many products: one row that scrolls sideways, so the popup keeps fitting the window */
+.sd-left .sd-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: calc(25% - 6px); overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+.sd-left .sd-grid.two { grid-auto-columns: calc(31% - 4px); max-width: none; }
+.sd-left .sd-opt { min-width: 0; }

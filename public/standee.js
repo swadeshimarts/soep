@@ -5,6 +5,10 @@ window.Standee = (() => {
   const loadRzp = () => window.Razorpay ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = ok; s.onerror = () => no(new Error('Could not load the payment window. Check your internet and try again.')); document.head.appendChild(s); });
 
   // what each design looks like, drawn with this restaurant's own name, logo, colour and QR code
+  // the admin's picture of the product when it has one, otherwise the generated design (built-in products)
+  function visual(d, profile, style) {
+    return d.image ? `<div class="sd-prodcard"><img src="${esc(d.image)}" alt="${esc(d.name)}" loading="lazy"></div>` : preview(d.design || d.id, profile, style);
+  }
   function preview(id, profile, style = 'classic') {
     const mark = profile.logo ? `<img class="sd-logo" src="${esc(profile.logo)}" alt="">` : '';
     if (id.startsWith('sticker')) return `<div class="sd-sticker sd-${id} sd-c-${style}" style="--tc:${esc(profile.theme_color || '#ff1844')}">
@@ -19,7 +23,8 @@ window.Standee = (() => {
     let designs = [], online = false, orders = [];
     try { const [d, o] = await Promise.all([api('/api/v1/standee/designs'), api('/api/v1/standee/orders')]); designs = d.designs; online = d.online; orders = o.orders; }
     catch (er) { toast(er.message); return; }
-    let style = 'classic', kind = 'standee', design = designs.find((d) => d.kind === 'standee').id, qty = fixed ? 1 : startQty; // fixed: the single main-QR standee (no quantity); otherwise opened from the table QR codes, one per table to begin with
+    if (!designs.length) { toast('No standees or stickers are available yet. Please contact Food Lens.'); return; }
+    let style = 'classic', kind = (designs.find((d) => d.kind === 'standee') || designs[0]).kind, design = (designs.find((d) => d.kind === kind)).id, qty = fixed ? 1 : startQty; // fixed: the single main-QR standee (no quantity); otherwise opened from the table QR codes, one per table to begin with
     const m = openModal({ title: fixed ? 'Request your QR standee' : 'Request printed QR standees', sub: 'Choose a standee or stickers. We print them with your QR code and send them to you once they are finished.', wide: true, html: `
       <div class="sd-wrap">
         <div class="sd-left">
@@ -49,26 +54,29 @@ window.Standee = (() => {
     m.querySelector('.modal-box').style.maxWidth = '1000px';
     const q = (s) => m.querySelector(s);
     const price = () => designs.find((d) => d.id === design).price;
-    const scene = () => { q('[data-scene]').dataset.d = design; q('[data-standcard]').innerHTML = preview(design, profile, style); q('[data-styles]').classList.toggle('hidden', kind !== 'sticker'); };
+    const cur = () => designs.find((d) => d.id === design);
+    const scene = () => { const p = cur(); q('[data-scene]').dataset.d = p.design || `custom-${p.kind}`; q('[data-scene]').classList.toggle('pic', !!p.image); q('[data-standcard]').innerHTML = visual(p, profile, style); q('[data-styles]').classList.toggle('hidden', !(p.kind === 'sticker' && p.design)); };
     const draw = () => { scene(); q('[data-desc]').textContent = designs.find((d) => d.id === design).desc; if (q('[data-qty]')) q('[data-qty]').textContent = qty; q('[data-total]').textContent = rupees(price() * qty); q('[data-pay]').textContent = `Pay ${rupees(price() * qty)}`; };
     const mine = () => { q('[data-minesum]').textContent = `Your standee requests (${orders.length})`; q('.sd-mine').classList.toggle('hidden', !orders.length); q('[data-mine]').innerHTML = orders.length ? `<div class="sd-reqs">${orders.map((o) => { const [t, c] = STATUS[o.status] || [o.status, '']; return `<div class="sd-req"><span><b>${esc(o.design_name)}</b> × ${o.qty} · ${rupees(o.amount)}<br><small class="muted">${esc(o.created_at.slice(0, 10))}</small></span><span class="pill ${c}">${esc(t)}</span></div>`; }).join('')}</div>` : ''; };
     const grid = () => { // the cards of the chosen kind (standees or stickers), with the price the admin has set
-      q('[data-designs]').innerHTML = designs.filter((d) => d.kind === kind).map((d) => `<label class="sd-opt ${d.id === design ? 'on' : ''}"><input type="radio" name="sd" value="${d.id}" ${d.id === design ? 'checked' : ''}>${preview(d.id, profile, style)}<span class="sd-name"><b>${esc(d.name)}</b><span>${rupees(d.price)}${kind === 'standee' ? ' each' : ' a pack'}</span></span></label>`).join('');
+      q('[data-designs]').innerHTML = designs.filter((d) => d.kind === kind).map((d) => `<label class="sd-opt ${d.id === design ? 'on' : ''}"><input type="radio" name="sd" value="${d.id}" ${d.id === design ? 'checked' : ''}>${visual(d, profile, style)}<span class="sd-name"><b>${esc(d.name)}</b><span>${rupees(d.price)}${kind === 'standee' ? ' each' : ' a pack'}</span></span></label>`).join('');
       q('[data-designs]').classList.toggle('two', kind === 'sticker');
+      if (!q('[data-designs]').children.length) q('[data-designs]').innerHTML = '<p class="small muted">Nothing here yet.</p>';
     };
     grid(); draw(); mine();
     q('[data-designs]').addEventListener('change', (e) => { design = e.target.value; m.querySelectorAll('.sd-opt').forEach((l) => l.classList.toggle('on', l.querySelector('input').checked)); draw(); });
     q('[data-styles]').addEventListener('click', (e) => { const b = e.target.closest('[data-style]'); if (!b) return; style = b.dataset.style; m.querySelectorAll('[data-style]').forEach((x) => x.classList.toggle('on', x === b)); grid(); draw(); });
     q('[data-kinds]').addEventListener('click', (e) => {
       const b = e.target.closest('[data-kind]'); if (!b || b.dataset.kind === kind) return;
-      kind = b.dataset.kind; design = designs.find((d) => d.kind === kind).id; m.querySelectorAll('[data-kind]').forEach((x) => x.classList.toggle('on', x === b)); grid(); draw();
+      const first = designs.find((d) => d.kind === b.dataset.kind); if (!first) { toast('Nothing in this group yet'); return; }
+      kind = b.dataset.kind; design = first.id; m.querySelectorAll('[data-kind]').forEach((x) => x.classList.toggle('on', x === b)); grid(); draw();
     });
     m.addEventListener('click', (e) => { const b = e.target.closest('[data-qq]'); if (b) { qty = Math.max(1, Math.min(200, qty + Number(b.dataset.qq))); draw(); } });
     q('[data-form]').addEventListener('submit', async (e) => {
       e.preventDefault(); const err = q('[data-err]'), btn = q('[data-pay]'); err.textContent = ''; btn.disabled = true;
       try {
         const address = Object.fromEntries(new FormData(e.target));
-        const { request, checkout } = await api('/api/v1/standee/orders', 'POST', { design, qty, address, style: kind === 'sticker' ? style : undefined });
+        const { request, checkout } = await api('/api/v1/standee/orders', 'POST', { design, qty, address, style: cur().kind === 'sticker' && cur().design ? style : undefined });
         await loadRzp();
         const done = await new Promise((resolve, reject) => {
           const rz = new window.Razorpay({ key: checkout.key_id, amount: checkout.amount, currency: checkout.currency, order_id: checkout.order_id, name: 'Food Lens', description: `${qty} × ${designs.find((d) => d.id === design).name} QR standee`,

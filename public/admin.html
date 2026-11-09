@@ -8,7 +8,6 @@
   <nav class="tabs" id="tabs">
     <button class="on" data-tab="restaurants" data-ico="store" data-sub="Every onboarded restaurant, its onboarding price and status"><span>Restaurants</span></button>
     <button data-tab="standees" data-ico="qr" data-title="QR standee requests" data-sub="Standees restaurants have ordered and paid for: print, then mark them sent"><span>Standee requests</span></button>
-    <button data-tab="onboard" data-ico="plus" data-title="Onboard restaurant" data-sub="Create the restaurant and its dashboard login"><span>Onboard restaurant</span></button>
     <button data-tab="password" data-ico="key" data-title="Change password" data-sub="Update the password you use to log in"><span>Change password</span></button>
   </nav>
   <div class="spacer"></div>
@@ -26,6 +25,7 @@
         <div class="filters" style="justify-content:flex-end">
           <input type="search" id="rSearch" placeholder="Search name, owner, email, mobile, city…" aria-label="Search restaurants">
           <select id="rStatus" aria-label="Filter by status"><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="unpaid">Payment pending</option></select>
+          <button type="button" id="obOpen">Onboard restaurant</button>
         </div>
       </div>
       <div class="table-wrap" id="rList"><div class="skel skel-row"></div><div class="skel skel-row"></div><div class="skel skel-row"></div><div class="skel skel-row"></div><div class="skel skel-row"></div></div>
@@ -38,32 +38,13 @@
   </section>
 
   <section data-panel="standees" class="hidden">
-    <div class="card"><h3 style="margin:0 0 4px">Prices</h3><p class="small muted" style="margin:0 0 10px">The fixed price (in rupees) a restaurant pays for each standee, or for each pack of stickers. Saved prices show in every restaurant's request popup straight away.</p>
-      <div class="sd-prices" id="sdPrices"></div><div class="err" id="sdPriceErr" role="alert"></div><div class="actions" style="margin-top:10px"><button type="button" id="sdPriceSave">Save prices</button></div></div>
+    <div class="card">
+      <div class="toolbar"><div><h3 style="margin:0">Standees &amp; stickers</h3><p class="small muted" style="margin:2px 0 0">What restaurants can order. Each one has a picture, a type and a fixed price; the picture is what restaurants see in their request popup and on the table preview.</p></div><button type="button" id="spAdd">Add product</button></div>
+      <div class="sp-grid" id="spList"><p class="empty">Loading…</p></div>
+    </div>
     <div class="card"><div class="toolbar"><h3 style="margin:0">Standee requests</h3><button class="ghost sm" id="sdRefresh">Refresh</button></div><div class="table-wrap" id="sdList"><p class="empty">Loading…</p></div></div>
   </section>
 
-  <section data-panel="onboard" class="hidden">
-    <form id="obForm" class="card" autocomplete="off">
-      <h3>Restaurant details</h3>
-      <div class="row">
-        <div><label style="margin-top:0">Restaurant name</label><input name="name" required></div>
-        <div><label style="margin-top:0">Owner name</label><input name="owner" required></div>
-        <div><label>Mobile number <span class="muted small">· login ID</span></label><input name="mobile" type="tel" inputmode="tel" required placeholder="e.g. 9876543210"></div>
-        <div><label>Email <span class="muted small">· optional</span></label><input name="email" type="email"></div>
-        <div><label>City</label><input name="city"></div>
-        <div><label>Onboarding price (₹)</label><input name="price_paid" type="number" min="0" step="1" inputmode="numeric" value="0" required></div>
-        <div><label>Plan</label><select name="plan_type"><option value="one_time">One time</option><option value="limited">Limited</option></select></div>
-        <div data-validwrap class="hidden"><label>Valid until</label><input name="plan_expires" type="date"></div>
-      </div>
-      <label>Login password <span class="muted small">· leave blank to generate one</span></label>
-      <div class="pw-row"><input name="password" minlength="6" placeholder="Auto-generated if empty" autocomplete="new-password"><button type="button" class="ghost" data-genpw>Generate</button></div>
-      <label class="check"><input type="checkbox" name="paid"> Onboarding payment received</label>
-      <p class="small muted">The login password is shown once after you create the restaurant, and you can view it again later from the restaurants table.</p>
-      <div class="err" id="obErr" role="alert"></div>
-      <div class="card-foot"><button class="lg">Create restaurant &amp; login</button></div>
-    </form>
-  </section>
 
   <section data-panel="password" class="hidden">
     <form id="pwf" class="card" autocomplete="off">
@@ -127,22 +108,44 @@ const planToggle = (scope) => {
   sel.addEventListener('change', sync); sync();
 };
 const wireGenerate = (scope) => $('[data-genpw]', scope).addEventListener('click', () => { const i = $('[name=password]', scope); i.value = genPassword(); i.focus(); i.select(); });
-planToggle($('#obForm')); wireGenerate($('#obForm'));
 
 // ---------- QR standee requests: print them, then mark them sent ----------
 const SD_STATUS = { awaiting_payment: ['Awaiting payment', 'warn'], paid: ['Paid: to print', 'bad'], printing: ['Printing', ''], delivered: ['Sent', 'ok'] };
-async function loadStandeePrices() {
+let spProducts = [];
+async function loadStandeeProducts() {
   try {
-    const { products } = await api('/api/v1/admin/standee-prices');
-    $('#sdPrices').innerHTML = products.map((p) => `<label class="sd-price"><span>${esc(p.name)}<small class="muted"> · ${p.kind === 'sticker' ? 'sticker pack' : 'standee'}</small></span><span class="sd-price-in">₹<input type="number" min="1" max="100000" step="1" data-pid="${esc(p.id)}" value="${p.price}"></span></label>`).join('');
-  } catch (er) { $('#sdPriceErr').textContent = er.message; }
+    spProducts = (await api('/api/v1/admin/standee-products')).products;
+    $('#spList').innerHTML = spProducts.length ? spProducts.map((p) => `<div class="sp-card"><div class="sp-img">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : `<span>${esc(p.name.trim().charAt(0).toUpperCase())}</span><small>generated design</small>`}</div>
+      <div class="sp-body"><div class="sp-top"><b>${esc(p.name)}</b><span class="pill">${p.kind === 'sticker' ? 'Sticker pack' : 'Standee'}</span></div><div class="small muted">${esc(p.desc)}</div><div class="sp-price">${rupees(p.price)}</div>
+      <div class="actions" style="gap:6px"><button class="sm ghost" data-spe="${p.pid}">Edit</button><button class="sm danger" data-spd="${p.pid}">Delete</button></div></div></div>`).join('') : '<p class="empty">No products yet. Add the first one.</p>';
+  } catch (er) { $('#spList').innerHTML = `<p class="err">${esc(er.message)}</p>`; }
 }
-$('#sdPriceSave').addEventListener('click', async () => {
-  const prices = {}; document.querySelectorAll('#sdPrices [data-pid]').forEach((i) => { prices[i.dataset.pid] = Number(i.value); }); $('#sdPriceErr').textContent = '';
-  try { await api('/api/v1/admin/standee-prices', 'PUT', { prices }); toast('Prices saved'); loadStandeePrices(); } catch (er) { $('#sdPriceErr').textContent = er.message; }
+function productModal(p) {
+  let img = null, removeImg = false;
+  const m = openModal({ title: p ? 'Edit product' : 'Add product', sub: 'Restaurants see the picture, name and price when they request it.', html: `<form id="spForm" autocomplete="off">
+    <div class="row"><div><label style="margin-top:0">Type</label><select name="kind"><option value="standee">Standee</option><option value="sticker">Sticker pack</option></select></div><div><label style="margin-top:0">Price (₹)</label><input name="price" type="number" min="1" max="100000" step="1" required value="${p ? p.price : ''}"></div></div>
+    <label>Name</label><input name="name" maxlength="60" required value="${esc(p?.name || '')}" placeholder="e.g. Teak Table Stand">
+    <label>Description <span class="muted small">· optional</span></label><input name="desc" maxlength="200" value="${esc(p?.desc || '')}" placeholder="One line about the material or size">
+    <label>Picture</label><div class="img-pick"><div class="thumb" id="spPrev" style="width:120px;aspect-ratio:4/3">${p?.image ? `<img src="${esc(p.image)}" alt="">` : 'No picture'}</div><div><input type="file" id="spFile" accept="image/png,image/jpeg,image/webp">${p?.design && p.image ? '<button type="button" class="ghost sm" id="spRm" style="margin-top:8px">Use the generated design instead</button>' : ''}<div class="small muted" style="margin-top:6px">${p?.design ? 'Optional: without one, restaurants see a generated design with their own name and QR.' : 'Required. A clear photo of the product.'}</div></div></div>
+    <div class="err" id="spErr" role="alert"></div>
+    <div class="card-foot"><button type="button" class="ghost" data-close>Cancel</button><button>${p ? 'Save changes' : 'Add product'}</button></div></form>` });
+  const f = $('#spForm', m); f.elements.kind.value = p?.kind || 'standee';
+  $('#spFile', m).addEventListener('change', async (e) => { const file = e.target.files[0]; if (!file) return; try { img = await resizeImage(file, { max: 900 }); removeImg = false; $('#spPrev', m).innerHTML = `<img src="${img}" alt="">`; } catch (er) { $('#spErr', m).textContent = er.message; } });
+  $('#spRm', m)?.addEventListener('click', () => { removeImg = true; img = null; $('#spPrev', m).textContent = 'Generated design'; });
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault(); $('#spErr', m).textContent = '';
+    const body = { kind: f.elements.kind.value, name: f.elements.name.value, desc: f.elements.desc.value, price: f.elements.price.value, image: img || undefined, remove_image: removeImg || undefined };
+    try { await api(p ? `/api/v1/admin/standee-products/${p.pid}` : '/api/v1/admin/standee-products', p ? 'PUT' : 'POST', body); closeModal(); toast(p ? 'Product saved' : 'Product added'); loadStandeeProducts(); } catch (er) { $('#spErr', m).textContent = er.message; }
+  });
+}
+$('#spAdd').addEventListener('click', () => productModal(null));
+$('#spList').addEventListener('click', async (e) => {
+  const ed = e.target.closest('[data-spe]'), del = e.target.closest('[data-spd]');
+  if (ed) productModal(spProducts.find((x) => x.pid == ed.dataset.spe));
+  if (del) { const p = spProducts.find((x) => x.pid == del.dataset.spd); if (await confirmDialog({ title: `Delete ${p.name}?`, message: 'Restaurants will no longer be able to order it. Requests already made keep its name.', confirmText: 'Delete', danger: true })) { try { await api(`/api/v1/admin/standee-products/${p.pid}`, 'DELETE'); toast('Product deleted'); loadStandeeProducts(); } catch (er) { toast(er.message); } } }
 });
 async function loadStandees() {
-  loadStandeePrices();
+  loadStandeeProducts();
   try {
     const { orders } = await api('/api/v1/admin/standee-orders');
     $('#sdList').innerHTML = orders.length ? `<table><thead><tr><th>#</th><th>Restaurant</th><th>Design</th><th>Qty</th><th>Total</th><th>Deliver to</th><th>Status</th><th></th></tr></thead><tbody>${orders.map((o) => { const [t, c] = SD_STATUS[o.status] || [o.status, '']; const a = o.address;
@@ -238,13 +241,36 @@ document.addEventListener('click', async (e) => {
   } catch (er) { toast(er.message); }
 });
 
-$('#obForm').addEventListener('submit', async (e) => {
-  e.preventDefault(); $('#obErr').textContent = ''; const f = Object.fromEntries(new FormData(e.target)); f.paid = e.target.elements.paid.checked; if (!f.password) delete f.password;
-  try {
-    const out = await api('/api/v1/admin/restaurants', 'POST', f); e.target.reset(); e.target.elements.plan_type.dispatchEvent(new Event('change'));
-    await load(); showTab('restaurants'); credentialsModal('Restaurant created', out, out.generated_password || f.password);
-  } catch (er) { $('#obErr').textContent = er.message; }
-});
+// "Onboard restaurant": a popup with the details, then the login to hand over
+function onboardModal() {
+  const m = openModal({ title: 'Onboard restaurant', sub: 'Create the restaurant and its dashboard login.', wide: true, html: `<form id="obForm" autocomplete="off">
+      <div class="row">
+        <div><label style="margin-top:0">Restaurant name</label><input name="name" required></div>
+        <div><label style="margin-top:0">Owner name</label><input name="owner" required></div>
+        <div><label>Mobile number <span class="muted small">· login ID</span></label><input name="mobile" type="tel" inputmode="tel" required placeholder="e.g. 9876543210"></div>
+        <div><label>Email <span class="muted small">· optional</span></label><input name="email" type="email"></div>
+        <div><label>City</label><input name="city"></div>
+        <div><label>Onboarding price (₹)</label><input name="price_paid" type="number" min="0" step="1" inputmode="numeric" value="0" required></div>
+        <div><label>Plan</label><select name="plan_type"><option value="one_time">One time</option><option value="limited">Limited</option></select></div>
+        <div data-validwrap class="hidden"><label>Valid until</label><input name="plan_expires" type="date"></div>
+      </div>
+      <label>Login password <span class="muted small">· leave blank to generate one</span></label>
+      <div class="pw-row"><input name="password" minlength="6" placeholder="Auto-generated if empty" autocomplete="new-password"><button type="button" class="ghost" data-genpw>Generate</button></div>
+      <label class="check"><input type="checkbox" name="paid"> Onboarding payment received</label>
+      <p class="small muted">The login password is shown once after you create the restaurant, and you can view it again later from the restaurants table.</p>
+      <div class="err" id="obErr" role="alert"></div>
+      <div class="card-foot"><button type="button" class="ghost" data-close>Cancel</button><button class="lg">Create restaurant &amp; login</button></div>
+    </form>` });
+  const form = $('#obForm', m); planToggle(form); wireGenerate(form);
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); $('#obErr', m).textContent = ''; const f = Object.fromEntries(new FormData(e.target)); f.paid = e.target.elements.paid.checked; if (!f.password) delete f.password;
+    try {
+      const out = await api('/api/v1/admin/restaurants', 'POST', f);
+      await load(); showTab('restaurants'); credentialsModal('Restaurant created', out, out.generated_password || f.password);
+    } catch (er) { $('#obErr', m).textContent = er.message; }
+  });
+}
+$('#obOpen').addEventListener('click', onboardModal);
 $('#pwf').addEventListener('submit', async (e) => {
   e.preventDefault(); $('#pwErr').textContent = ''; const f = Object.fromEntries(new FormData(e.target));
   if (f.new_password !== f.confirm_password) { $('#pwErr').textContent = 'New passwords do not match'; return; }

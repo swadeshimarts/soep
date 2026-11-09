@@ -610,7 +610,7 @@ $('#blMethods').addEventListener('click', (e) => { const b = e.target.closest('[
 
 // ---------- hold / resume a bill ----------
 const blHoldBody = () => ({ items: [...bl.cart].map(([item_id, qty]) => ({ item_id, qty })), name: $('#blName').value, mobile: $('#blMobile').value, method: bl.method });
-const blMethodLabel = () => { const b = $('#blGo'); if (b) b.textContent = bl.method === 'pos' && posCfg.configured ? 'Send to POS machine' : 'Generate bill'; };
+const blMethodLabel = () => { const b = $('#blGo'); if (b) b.textContent = bl.method === 'pos' ? 'Proceed' : 'Generate bill'; };
 async function blLoadHolds() { try { bl.holds = (await api('/api/v1/billing/holds')).holds; } catch { bl.holds = []; } $('#blHeld').textContent = `Held (${bl.holds.length})`; }
 $('#blHold').addEventListener('click', async () => {
   if (!bl.cart.size) { toast('Add dishes first, then hold the bill'); return; }
@@ -653,7 +653,10 @@ $('#blGo').addEventListener('click', async (e) => {
   try {
     const lines = [...bl.cart].map(([item_id, qty]) => ({ item_id, qty }));
     let r;
-    if (bl.method === 'pos' && posCfg.configured) { // POS machine: the amount goes to the machine; the bill is made when it approves
+    const pst = bl.method === 'pos' ? await api('/api/v1/pinelabs/status').catch(() => ({ configured: false })) : null; // check the POS machine settings and status first
+    if (pst?.configured && !pst.ready) { err.textContent = pst.message; return; }
+    if (pst && !pst.configured) toast('No POS machine is connected: recorded as a manual POS payment');
+    if (pst?.configured) { // POS machine: the amount goes to the machine; the bill is made when it approves
       const paid = await posPayment({ startUrl: '/api/v1/billing/pos', body: { items: lines, name: $('#blName').value, mobile: $('#blMobile').value }, pollUrl: (id) => `/api/v1/billing/pos/${id}`, cancelUrl: (id) => `/api/v1/billing/pos/${id}/cancel` });
       if (!paid) return; r = { bill: paid.bill };
     } else r = await api('/api/v1/billing/bills', 'POST', { method: bl.method, name: $('#blName').value, mobile: $('#blMobile').value, idem_key: bl.key, items: lines });

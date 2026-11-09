@@ -606,10 +606,18 @@ test('QR standee requests: designs, validation, Razorpay payment, admin moves it
   const addr = { name: 'Asha', phone: '9876543210', line: '12 Main Road', city: 'Chennai', pincode: '600001' };
   const prods = (await call('GET', '/api/v1/standee/designs', { token: o })).body.designs;
   assert.equal(prods.length, 6); assert.equal(prods.filter(d => d.kind === 'sticker').length, 2, 'stickers are offered too');
-  assert.equal((await call('PUT', '/api/v1/admin/standee-prices', { token: o, json: { prices: { dark: 1 } } })).status, 403, 'only the admin sets prices');
-  assert.equal((await call('PUT', '/api/v1/admin/standee-prices', { token: admin, json: { prices: { dark: -5 } } })).status, 400);
-  const upd = await call('PUT', '/api/v1/admin/standee-prices', { token: admin, json: { prices: { dark: 400, 'sticker-round': 99 } } });
-  assert.equal(upd.body.products.find(p => p.id === 'dark').price, 400);
+  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==';
+  const pid = (id) => prods.find(p => p.id === id).pid;
+  assert.equal((await call('POST', '/api/v1/admin/standee-products', { token: o, json: { name: 'X', price: 5, image: png } })).status, 403, 'only the admin manages the products');
+  assert.equal((await call('PUT', `/api/v1/admin/standee-products/${pid('dark')}`, { token: admin, json: { price: -5 } })).status, 400);
+  assert.equal((await call('PUT', `/api/v1/admin/standee-products/${pid('dark')}`, { token: admin, json: { price: 400 } })).body.price, 400, 'price changed');
+  assert.equal((await call('POST', '/api/v1/admin/standee-products', { token: admin, json: { name: 'No picture', price: 100 } })).status, 400, 'a new product needs a picture');
+  assert.equal((await call('POST', '/api/v1/admin/standee-products', { token: admin, json: { name: 'Bad kind', kind: 'poster', price: 100, image: png } })).status, 400);
+  const mine = (await call('POST', '/api/v1/admin/standee-products', { token: admin, json: { name: 'Teak Table Stand', kind: 'standee', desc: 'Solid wood', price: 799, image: png } })).body;
+  assert.match(mine.image, /\/uploads\/[\w-]+\.png$/); assert.equal(mine.design, null); assert.match(mine.id, /^p\d+$/);
+  assert.equal((await call('GET', '/api/v1/standee/designs', { token: o })).body.designs.find(p => p.id === mine.id).price, 799, 'restaurants see it with its picture');
+  assert.equal((await call('PUT', `/api/v1/admin/standee-products/${mine.pid}`, { token: admin, json: { remove_image: true } })).status, 400, 'a product of your own must keep its picture');
+  assert.equal((await call('PUT', `/api/v1/admin/standee-products/${pid('sticker-round')}`, { token: admin, json: { price: 99 } })).body.price, 99);
   delete process.env.RAZORPAY_KEY_ID; delete process.env.RAZORPAY_KEY_SECRET;
   assert.equal((await call('POST', '/api/v1/standee/orders', { token: o, json: { design: 'classic', qty: 2, address: addr } })).status, 501, 'no platform keys: not available');
   process.env.RAZORPAY_KEY_ID = 'rzp_test_x'; process.env.RAZORPAY_KEY_SECRET = 'sekret';
@@ -620,6 +628,7 @@ test('QR standee requests: designs, validation, Razorpay payment, admin moves it
   assert.equal((await bad({ design: 'classic', qty: 1, address: { ...addr, pincode: 'x' } })).status, 400);
   const made = (await bad({ design: 'dark', qty: 3, address: addr })).body;
   assert.equal(made.request.amount, 400 * 3, 'the price set by the admin is used'); assert.equal(made.checkout.amount, 400 * 3 * 100); assert.equal(made.request.status, 'awaiting_payment');
+  const own = await bad({ design: mine.id, qty: 2, style: 'dark', address: addr }); assert.equal(own.body.request.amount, 1598); assert.equal(own.body.request.design_name, 'Teak Table Stand'); assert.equal(own.body.request.style, null, 'a product with its own picture has no sticker colour');
   const stk = (await bad({ design: 'sticker-round', qty: 1, address: addr })).body; assert.equal(stk.request.amount, 99); assert.equal(stk.request.design_name, 'Round Stickers (pack of 10)'); assert.equal(stk.request.style, 'classic', 'stickers default to the classic colours');
   const stk2 = (await bad({ design: 'sticker-square', qty: 1, style: 'dark', address: addr })).body.request; assert.equal(stk2.style_name, 'Premium Dark', 'stickers can wear a standee colour scheme');
   assert.equal((await bad({ design: 'dark', qty: 1, style: 'dark', address: addr })).body.request.style, null, 'standees have no sticker colour');
@@ -637,6 +646,9 @@ test('QR standee requests: designs, validation, Razorpay payment, admin moves it
   assert.equal((await call('GET', '/api/v1/standee/orders', { token: o })).body.orders.find(x => x.id === id).status, 'delivered');
   assert.equal((await call('GET', '/api/v1/admin/standee-orders', { token: o })).status, 403, 'owners cannot see all requests');
   const qr = await call('GET', `/api/v1/admin/standee-orders/${id}/qr.png`, { token: admin }); assert.equal(qr.status, 200);
+  assert.equal((await call('DELETE', `/api/v1/admin/standee-products/${mine.pid}`, { token: admin })).status, 204);
+  assert.ok(!(await call('GET', '/api/v1/standee/designs', { token: o })).body.designs.some(p => p.id === mine.id), 'removed products are no longer offered');
+  assert.equal((await call('GET', '/api/v1/standee/orders', { token: o })).body.orders.find(x => x.id === own.body.request.id).design_name, 'Teak Table Stand', 'an earlier order keeps the product name');
   delete process.env.RAZORPAY_KEY_ID; delete process.env.RAZORPAY_KEY_SECRET; payments.setCreateOrder(async () => { throw new Error('no network in tests'); });
 });
 
@@ -765,8 +777,11 @@ test('Pine Labs wired machine: the bridge program talks the documented PADContro
   assert.ok(!JSON.stringify((await call('GET', '/api/v1/pinelabs/settings', { token: o })).body).includes(key), 'the key is shown once, never again');
   const br = (path, method = 'GET', json, k = key) => call(method, '/api/v1/pos-bridge' + path, { headers: { authorization: 'Bearer ' + k }, json });
   assert.equal((await br('/next', 'GET', undefined, 'wrong-key-wrong-key-wrong-key')).status, 401);
+  const st1 = (await call('GET', '/api/v1/pinelabs/status', { token: o })).body; assert.equal(st1.configured, true); assert.equal(st1.ready, false); assert.match(st1.message, /bridge is not running/);
   assert.equal((await start()).status, 409, 'the bridge has not been seen yet: it is not running');
   assert.equal((await br('/next')).status, 204, 'nothing queued; this also tells Food Lens the bridge is alive');
+  assert.equal((await call('GET', '/api/v1/pinelabs/status', { token: o })).body.ready, true, 'the status now shows it ready');
+  assert.equal((await call('GET', '/api/v1/staff/pos-status', { token: S.a.staff.manager })).body.ready, true);
   const q = (await start()).body; assert.equal(q.status, 'queued'); assert.equal(q.amount, 121);
   assert.equal((await call('GET', `/api/v1/billing/pos/${q.id}`, { token: o })).body.status, 'queued');
   const job = (await br('/next')).body; assert.equal(job.id, q.id); assert.equal(job.amount_paise, 12100); assert.match(job.ref, /^FL\d+X\d+$/);

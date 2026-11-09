@@ -97,6 +97,8 @@ module.exports = function ordersRoutes(auth) {
   // ---- Pine Labs POS machine: settings, then send / refresh / cancel a payment on the machine ----
   const pine = require('../lib/pinelabs');
   router.get('/pinelabs/settings', OWNER, noStore, async (req, res) => res.json(await pine.getSettings(rid(req))));
+  router.get('/pinelabs/status', OWNER, noStore, async (req, res) => res.json(await pine.status(rid(req))));
+  router.get('/staff/pos-status', STAFF, need(...MANAGE), noStore, async (req, res) => res.json(await pine.status(rid(req))));
   router.put('/pinelabs/settings', OWNER, async (req, res) => res.json(await pine.saveSettings(rid(req), req.body)));
   router.post('/pinelabs/bridge-key', OWNER, noStore, async (req, res) => res.status(201).json(await pine.makeBridgeKey(rid(req))));
   // the bridge program on the counter PC (wired machines) signs in with its key, takes queued payments and reports what the machine said

@@ -187,8 +187,10 @@ admin.post('/restaurants/:id/reveal-password', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ password: await svc.revealOwnerPassword(id(req)) });
 });
-admin.get('/standee-prices', async (req, res) => res.json({ products: await standee.catalog() }));
-admin.put('/standee-prices', async (req, res) => res.json({ products: await standee.setPrices(req.body.prices) }));
+admin.get('/standee-products', async (req, res) => res.json({ products: await standee.catalog() }));
+admin.post('/standee-products', async (req, res) => res.status(201).json(await standee.createProduct(req.body)));
+admin.put('/standee-products/:id', async (req, res) => res.json(await standee.updateProduct(id(req), req.body)));
+admin.delete('/standee-products/:id', async (req, res) => { await standee.deleteProduct(id(req)); res.status(204).end(); });
 admin.get('/standee-orders', async (req, res) => res.json({ orders: await standee.listAll() }));
 admin.patch('/standee-orders/:id', async (req, res) => res.json(await standee.setStatus(id(req), req.body.status)));
 // the restaurant's menu QR at print quality, for making the standee
