@@ -7,6 +7,8 @@ const { BASE_URL, BASE_PATH, SESSION_SECRET } = require('../lib/config');
 const { upload, uploadModel, isGlb } = require('../lib/uploads');
 const { optimizeGlb } = require('../lib/glbopt');
 const model3d = require('../lib/model3d');
+const features = require('../lib/features');
+const gate = features.gate;
 const { sign, verify } = require('../lib/token');
 const svc = require('../lib/service');
 const { HttpError } = svc;
@@ -60,15 +62,19 @@ router.get('/public/menu/:slug', async (req, res) => {
   if (!m) throw new HttpError(404, 'Menu not available');
   const r = m.restaurant;
   res.set('Cache-Control', 'public, max-age=30');
+  const f = await features.effective(r), call = (v) => (f.menu_contact ? v : ''); // what the admin switched off is simply not sent to the guest
   res.json({
     restaurant: {
       name: r.name, slug: r.slug, tagline: r.tagline, theme_color: r.theme_color, city: r.city, address: r.address,
-      phone: r.contact_phone, logo: r.logo ? `${BASE_PATH}/uploads/${r.logo}` : null,
-      email: r.public_email || '', whatsapp: r.whatsapp || '', maps_url: r.maps_url || '', instagram: r.instagram || '', website: r.website || '', wifi_name: r.wifi_name || '', wifi_password: r.wifi_password || '',
-      gst_number: r.gst_number || '', fssai_number: r.fssai_number || '', hours: r.hours || null, gst_percent: r.gst_percent || 0, service_percent: r.service_percent || 0,
-      ordering: !!r.ordering_enabled, table_count: r.table_count || 0, pay_online: !!(r.rzp_key_id && r.rzp_secret_enc), pay_mode: r.pay_mode === 'now' ? 'now' : 'later', order_type: r.order_type === 'counter' ? 'counter' : 'table',
+      phone: call(r.contact_phone), logo: r.logo ? `${BASE_PATH}/uploads/${r.logo}` : null,
+      email: call(r.public_email || ''), whatsapp: call(r.whatsapp || ''), maps_url: call(r.maps_url || ''), instagram: call(r.instagram || ''), website: call(r.website || ''),
+      wifi_name: f.menu_wifi ? r.wifi_name || '' : '', wifi_password: f.menu_wifi ? r.wifi_password || '' : '',
+      gst_number: f.menu_legal ? r.gst_number || '' : '', fssai_number: f.menu_legal ? r.fssai_number || '' : '', hours: f.menu_hours ? r.hours || null : null,
+      gst_percent: f.bills_tax ? r.gst_percent || 0 : 0, service_percent: f.bills_tax ? r.service_percent || 0 : 0,
+      ordering: !!r.ordering_enabled && f.ordering, table_count: r.table_count || 0, pay_online: !!(r.rzp_key_id && r.rzp_secret_enc) && f.online_payments && f.ordering, pay_mode: r.pay_mode === 'now' ? 'now' : 'later', order_type: r.order_type === 'counter' ? 'counter' : 'table',
+      features: { search: f.menu_search, layout: f.menu_layout, ar: f.menu_ar, track: f.menu_track && f.ordering },
     },
-    categories: m.sections.map(s => ({ id: s.id, name: s.name, items: s.items.map(svc.itemOut) })),
+    categories: m.sections.map(s => ({ id: s.id, name: s.name, items: s.items.map(i => { const o = svc.itemOut(i); return f.menu_ar ? o : { ...o, model: null }; }) })),
   });
 });
 
@@ -107,11 +113,11 @@ function menuRoutes(r, restaurantOf) {
   r.delete('/categories/:ref', async (req, res) => { await svc.deleteCategory(restaurantOf(req), ref(req)); res.status(204).end(); });
 
   // Items accept JSON (photo as a data URL) or multipart/form-data (field "image").
-  r.get('/items', async (req, res) => res.json({ items: (await svc.listItems(restaurantOf(req), Number(req.query.category_id) || null)).map(svc.itemOut), model3d: model3d.enabled() }));
+  r.get('/items', async (req, res) => res.json({ items: (await svc.listItems(restaurantOf(req), Number(req.query.category_id) || null)).map(svc.itemOut), model3d: model3d.enabled() && (req.user.role === 'admin' || await features.on(restaurantOf(req), 'ar_models')) }));
   // With "make_3d" ticked, a new or changed photo is turned into a 3D model in the background (see lib/model3d.js).
   const with3d = async (req, rid, saved, newPhoto) => {
     const wants = req.body.make_3d === true || req.body.make_3d === 'true' || req.body.make_3d === 'on';
-    if (!wants || !model3d.enabled() || !saved.image) return saved;
+    if (!wants || !model3d.enabled() || !saved.image || !(await features.on(rid, 'ar_models'))) return saved;
     if (!newPhoto && (saved.model || saved.model_status === 'processing')) return saved;
     try { await model3d.start(rid, saved.id); } catch (e) { console.error('3D model not started:', e.message); }
     return svc.getItem(rid, saved.id);
@@ -126,13 +132,13 @@ function menuRoutes(r, restaurantOf) {
     res.json(svc.itemOut(await with3d(req, rid, await svc.saveItem(rid, { ...req.body, id: ref(req) }, p), !!p)));
   });
   // The dashboard polls this while a 3D model is being made; each call also finishes the job when the model is ready.
-  r.get('/items/:ref/model/job', async (req, res) => { res.set('Cache-Control', 'no-store'); await model3d.settleItem(restaurantOf(req), ref(req)); res.json(svc.itemOut(await svc.getItem(restaurantOf(req), ref(req)))); });
+  r.get('/items/:ref/model/job', gate('ar_models'), async (req, res) => { res.set('Cache-Control', 'no-store'); await model3d.settleItem(restaurantOf(req), ref(req)); res.json(svc.itemOut(await svc.getItem(restaurantOf(req), ref(req)))); });
   r.patch('/items/:ref/availability', async (req, res) => {
     const a = req.body.available;
     res.json(svc.itemOut(await svc.setItemAvailable(restaurantOf(req), ref(req), a === undefined ? undefined : (a === true || a === 'true' || a === 1 || a === '1'))));
   });
   // "Select all" + delete in the dish list: removes many dishes (with their photos and 3D models) in one call.
-  r.post('/items/bulk-delete', async (req, res) => {
+  r.post('/items/bulk-delete', gate('bulk_actions'), async (req, res) => {
     const ids = [...new Set(Array.isArray(req.body.ids) ? req.body.ids.map(Number).filter(Number.isInteger) : [])];
     if (!ids.length || ids.length > 1000) throw new HttpError(400, 'Choose between 1 and 1000 items to delete');
     let deleted = 0;
@@ -140,7 +146,7 @@ function menuRoutes(r, restaurantOf) {
     res.json({ deleted });
   });
   // "Hide selected" / "Show selected" in the dish list: one call for many dishes.
-  r.post('/items/bulk-availability', async (req, res) => {
+  r.post('/items/bulk-availability', gate('bulk_actions'), async (req, res) => {
     const ids = [...new Set(Array.isArray(req.body.ids) ? req.body.ids.map(Number).filter(Number.isInteger) : [])];
     if (!ids.length || ids.length > 1000) throw new HttpError(400, 'Choose between 1 and 1000 items');
     if (typeof req.body.available !== 'boolean') throw new HttpError(400, 'Say whether to show or hide them');
@@ -148,20 +154,20 @@ function menuRoutes(r, restaurantOf) {
     res.json({ updated: r2.matchedCount });
   });
   // The "Generate 3D model" button: starts the job for a saved dish that has a photo.
-  r.post('/items/:ref/model/generate', async (req, res) => { await model3d.start(restaurantOf(req), ref(req)); res.json(svc.itemOut(await svc.getItem(restaurantOf(req), ref(req)))); });
+  r.post('/items/:ref/model/generate', gate('ar_models'), async (req, res) => { await model3d.start(restaurantOf(req), ref(req)); res.json(svc.itemOut(await svc.getItem(restaurantOf(req), ref(req)))); });
   // The 3D model (.glb) shown in the guest menu's "View in AR". Sent as multipart/form-data, field "model".
-  r.post('/items/:ref/model', uploadModel.single('model'), async (req, res) => {
+  r.post('/items/:ref/model', gate('ar_models'), uploadModel.single('model'), async (req, res) => {
     if (!req.file) throw new HttpError(400, 'Please choose a .glb 3D model file');
     if (isGlb(req.file.filename)) await optimizeGlb(req.file.filename); // lighter for phones; the real check follows in setItemModel
     res.json(svc.itemOut(await svc.setItemModel(restaurantOf(req), ref(req), req.file.filename)));
   });
-  r.delete('/items/:ref/model', async (req, res) => res.json(svc.itemOut(await svc.setItemModel(restaurantOf(req), ref(req), null))));
+  r.delete('/items/:ref/model', gate('ar_models'), async (req, res) => res.json(svc.itemOut(await svc.setItemModel(restaurantOf(req), ref(req), null))));
   r.delete('/items/:ref', async (req, res) => { await svc.deleteItem(restaurantOf(req), ref(req)); res.status(204).end(); });
 
   // "Add menu": browse what other restaurants publish and copy dishes / categories into this one
-  r.get('/library/categories', async (req, res) => res.json({ categories: await svc.libraryCategories(restaurantOf(req)) }));
-  r.get('/library/items', async (req, res) => res.json(await svc.libraryItems(restaurantOf(req), req.query)));
-  r.post('/library/import', async (req, res) => res.json(await svc.importFromLibrary(restaurantOf(req), req.body)));
+  r.get('/library/categories', gate('library'), async (req, res) => res.json({ categories: await svc.libraryCategories(restaurantOf(req)) }));
+  r.get('/library/items', gate('library'), async (req, res) => res.json(await svc.libraryItems(restaurantOf(req), req.query)));
+  r.post('/library/import', gate('library'), async (req, res) => res.json(await svc.importFromLibrary(restaurantOf(req), req.body)));
 }
 
 // ---- QR standees: printed table stands ordered by a restaurant, paid online, fulfilled by Food Lens ----
@@ -187,6 +193,10 @@ admin.post('/restaurants/:id/reveal-password', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ password: await svc.revealOwnerPassword(id(req)) });
 });
+// ---- setup control: which features each restaurant has ----
+admin.get('/setup', async (req, res) => res.json(await features.adminView()));
+admin.put('/setup', async (req, res) => res.json(await features.setDefaults(req.body)));
+admin.put('/restaurants/:id/features', async (req, res) => res.json({ features: await features.setOverrides(id(req), req.body.features), view: await features.adminView() }));
 admin.get('/standee-products', async (req, res) => res.json({ products: await standee.catalog() }));
 admin.post('/standee-products', async (req, res) => res.status(201).json(await standee.createProduct(req.body)));
 admin.put('/standee-products/:id', async (req, res) => res.json(await standee.updateProduct(id(req), req.body)));
@@ -214,15 +224,15 @@ router.use(require('./orders')(auth));
 // ---- restaurant owner ----
 const owner = express.Router();
 owner.use(auth('owner'));
-owner.get('/restaurant', async (req, res) => res.json(svc.restaurantOut(await svc.getRestaurant(rid(req)))));
+owner.get('/restaurant', async (req, res) => { const r = await svc.getRestaurant(rid(req)); res.json({ ...svc.restaurantOut(r), features: await features.effective(await require('../lib/db').cols.restaurants.findOne({ _id: rid(req) })) }); });
 owner.patch('/restaurant', async (req, res) => res.json(svc.restaurantOut(await svc.updateProfile(rid(req), req.body))));
 
 menuRoutes(owner, rid);
 
-owner.get('/standee/designs', async (req, res) => res.json({ designs: await standee.catalog(), online: standee.enabled() }));
-owner.get('/standee/orders', async (req, res) => { res.set('Cache-Control', 'no-store'); res.json({ orders: await standee.listFor(rid(req)) }); });
-owner.post('/standee/orders', async (req, res) => res.status(201).json(await standee.create(rid(req), req.body)));
-owner.post('/standee/orders/:id/confirm', async (req, res) => res.json(await standee.confirm(rid(req), id(req), req.body)));
+owner.get('/standee/designs', gate('standee_requests'), async (req, res) => res.json({ designs: await standee.catalog(), online: standee.enabled() }));
+owner.get('/standee/orders', gate('standee_requests'), async (req, res) => { res.set('Cache-Control', 'no-store'); res.json({ orders: await standee.listFor(rid(req)) }); });
+owner.post('/standee/orders', gate('standee_requests'), async (req, res) => res.status(201).json(await standee.create(rid(req), req.body)));
+owner.post('/standee/orders/:id/confirm', gate('standee_requests'), async (req, res) => res.json(await standee.confirm(rid(req), id(req), req.body)));
 owner.get('/qr.png', async (req, res) => {
   const r = await svc.getRestaurant(rid(req));
   res.type('png').set('Content-Disposition', req.query.download ? `attachment; filename="${r.slug}-menu-qr.png"` : 'inline');

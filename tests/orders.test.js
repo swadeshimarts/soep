@@ -800,3 +800,46 @@ test('Pine Labs wired machine: the bridge program talks the documented PADContro
   const pb = await fetch(`${base}/api/v1/webhooks/pinelabs/${S.a.rest.id}`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'ResponseCode=0,ResponseMessage=APPROVED,PlutusTransactionReferenceID=999' });
   assert.equal(pb.status, 200); assert.equal(await pb.text(), 'OK');
 });
+
+test('setup control: platform switches and per-restaurant overrides really turn features off (routes, guest menu, tax)', async () => {
+  const o = S.a.owner, admin = await login('admin@test.com', 'AdminPass123'), rid = S.a.rest.id;
+  const setup = () => call('GET', '/api/v1/admin/setup', { token: admin });
+  const over = (features) => call('PUT', `/api/v1/admin/restaurants/${rid}/features`, { token: admin, json: { features } });
+  const defaults = (flags, limits) => call('PUT', '/api/v1/admin/setup', { token: admin, json: { flags, limits } });
+  const v = (await setup()).body; assert.ok(v.registry.length >= 20); assert.ok(v.registry.some(f => f.key === 'billing' && f.area === 'dashboard')); assert.ok(v.registry.some(f => f.key === 'menu_wifi' && f.area === 'menu'));
+  assert.equal(v.defaults.billing, true, 'everything is on until switched off');
+  assert.equal((await call('GET', '/api/v1/admin/setup', { token: o })).status, 403, 'only the admin');
+  assert.equal((await call('GET', '/api/v1/restaurant', { token: o })).body.features.billing, true, 'the dashboard learns its features');
+  const bill = () => call('POST', '/api/v1/billing/bills', { token: o, json: { method: 'cash', items: [{ item_id: S.a.cola.id, qty: 1 }] } });
+
+  // one restaurant switched off, the rest unaffected
+  await over({ billing: false }); const off = await bill(); assert.equal(off.status, 403); assert.match(off.body.error, /Counter billing is switched off/);
+  assert.equal((await call('GET', '/api/v1/restaurant', { token: o })).body.features.billing, false);
+  await over({ billing: null }); assert.equal((await bill()).status, 201, 'cleared: back to the platform default');
+  // platform default off, one restaurant allowed
+  assert.equal((await call('GET', '/api/v1/standee/designs', { token: o })).status, 200);
+  await defaults({ standee_requests: false }); assert.equal((await call('GET', '/api/v1/standee/designs', { token: o })).status, 403);
+  await over({ standee_requests: true }); assert.equal((await call('GET', '/api/v1/standee/designs', { token: o })).status, 200, 'the restaurant\'s own setting wins');
+  await over({ standee_requests: null }); await defaults({ standee_requests: true });
+  assert.equal((await defaults({ billing: 'maybe' })).status, 400);
+  // the guest menu: switched-off pieces are not even sent; ordering off refuses orders
+  await call('PATCH', '/api/v1/restaurant', { token: o, json: { name: 'Order Cafe', wifi_name: 'CafeWifi', wifi_password: 'pass1234', whatsapp: '+919876543210' } });
+  const pub = async () => (await call('GET', `/api/v1/public/menu/${S.a.slug}`)).body.restaurant;
+  assert.equal((await pub()).wifi_name, 'CafeWifi');
+  await over({ menu_wifi: false, menu_contact: false, menu_search: false }); let p = await pub();
+  assert.equal(p.wifi_name, ''); assert.equal(p.whatsapp, ''); assert.equal(p.features.search, false); assert.equal(p.features.layout, true);
+  await over({ menu_wifi: null, menu_contact: null, menu_search: null });
+  const place = (k) => call('POST', `/api/v1/public/menu/${S.a.slug}/orders`, { json: { items: [{ item_id: S.a.cola.id, qty: 1 }], name: 'Setup Test', mobile: '9876500777', table: '3', idem_key: k } });
+  assert.equal((await place('feat-1')).status, 201, 'ordering is on');
+  await over({ ordering: false }); assert.equal((await place('feat-2')).status, 403); assert.equal((await pub()).ordering, false);
+  await over({ ordering: null });
+  // tax stops being added while Bills & tax is off
+  await call('PATCH', '/api/v1/restaurant', { token: o, json: { name: 'Order Cafe', gst_percent: 5, service_percent: 0 } });
+  assert.equal((await bill()).body.bill.total, 63.53, 'GST added'); // 60.50 + 5% = 63.525 -> 63.53
+  await over({ bills_tax: false }); assert.equal((await bill()).body.bill.total, 60.5, 'no tax while the feature is off'); await over({ bills_tax: null });
+  await call('PATCH', '/api/v1/restaurant', { token: o, json: { name: 'Order Cafe', gst_percent: 0, service_percent: 0 } });
+  // limits
+  assert.equal((await defaults({}, { model3d_daily: -1 })).status, 400);
+  const lim = (await defaults({}, { model3d_daily: 7 })).body.limits.find(l => l.key === 'model3d_daily'); assert.equal(lim.value, 7); assert.equal(lim.custom, true);
+  await defaults({}, { model3d_daily: 30 });
+});

@@ -8,6 +8,7 @@
   <nav class="tabs" id="tabs">
     <button class="on" data-tab="restaurants" data-ico="store" data-sub="Every onboarded restaurant, its onboarding price and status"><span>Restaurants</span></button>
     <button data-tab="standees" data-ico="qr" data-title="QR standee requests" data-sub="Standees restaurants have ordered and paid for: print, then mark them sent"><span>Standee requests</span></button>
+    <button data-tab="setup" data-ico="sliders" data-title="Setup control" data-sub="Every restaurant and customer menu feature, switched on or off for all restaurants or for one"><span>Setup control</span></button>
     <button data-tab="password" data-ico="key" data-title="Change password" data-sub="Update the password you use to log in"><span>Change password</span></button>
   </nav>
   <div class="spacer"></div>
@@ -35,6 +36,16 @@
   <section data-panel="menu" class="hidden">
     <div class="card" id="menuHead"></div>
     <div id="menuMount"></div>
+  </section>
+
+  <section data-panel="setup" class="hidden">
+    <div class="card">
+      <div class="subtabs" id="suTabs" role="tablist"><button type="button" class="on" data-su="defaults">All restaurants</button><button type="button" data-su="one">One restaurant</button></div>
+      <p class="small muted" id="suHelp" style="margin:0 0 6px"></p>
+      <div id="suPick" class="hidden" style="margin-bottom:10px"><label style="margin-top:0">Restaurant</label><select id="suRest"></select></div>
+      <div id="suList"><p class="empty">Loading…</p></div>
+    </div>
+    <div class="card" id="suLimits"></div>
   </section>
 
   <section data-panel="standees" class="hidden">
@@ -108,6 +119,44 @@ const planToggle = (scope) => {
   sel.addEventListener('change', sync); sync();
 };
 const wireGenerate = (scope) => $('[data-genpw]', scope).addEventListener('click', () => { const i = $('[name=password]', scope); i.value = genPassword(); i.focus(); i.select(); });
+
+// ---------- Setup control: switch every restaurant / customer menu feature on or off, for all restaurants or for one ----------
+let su = null, suMode = 'defaults';
+const SU_AREA = { dashboard: 'Restaurant dashboard', menu: 'Customer menu', both: 'Dashboard and customer menu' };
+async function loadSetup() { try { su = await api('/api/v1/admin/setup'); if (!$('#suRest').children.length || $('#suRest').children.length !== su.restaurants.length) $('#suRest').innerHTML = su.restaurants.map((r) => `<option value="${r.id}">${esc(r.name)}</option>`).join(''); drawSetup(); } catch (er) { $('#suList').innerHTML = `<p class="err">${esc(er.message)}</p>`; } }
+function drawSetup() {
+  const one = suMode === 'one', rest = one ? su.restaurants.find((r) => r.id == $('#suRest').value) : null;
+  $('#suPick').classList.toggle('hidden', !one);
+  $('#suHelp').textContent = one ? (rest ? `Only for ${rest.name}. “Default” follows the All restaurants setting; On or Off overrides it for this restaurant.` : 'No restaurants yet.') : 'Applies to every restaurant that has no setting of its own. A feature switched off disappears from the restaurants’ dashboards and, where it has a customer menu part, from the customer menu. Everything is on until you switch it off.';
+  const sections = [['dashboard', 'Restaurant dashboard'], ['menu', 'Customer menu']];
+  const row = (f) => {
+    const def = su.defaults[f.key], own = one ? rest?.overrides[f.key] : undefined, eff = typeof own === 'boolean' ? own : def;
+    const ctl = one ? `<div class="su-seg" data-key="${f.key}"><button type="button" data-v="null" class="${own === undefined ? 'on' : ''}">Default (${def ? 'On' : 'Off'})</button><button type="button" data-v="true" class="${own === true ? 'on' : ''}">On</button><button type="button" data-v="false" class="${own === false ? 'on off' : ''}">Off</button></div>`
+      : `<label class="switch" title="${esc(f.name)}"><input type="checkbox" role="switch" data-key="${f.key}" ${def ? 'checked' : ''} aria-label="${esc(f.name)}"><span class="track"></span><span class="state"></span></label>`;
+    return `<div class="su-row ${eff ? '' : 'is-off'}"><div class="su-name"><b>${esc(f.name)}</b>${f.area === 'both' ? ' <span class="pill">also on the customer menu</span>' : ''}<div class="small muted">${esc(f.desc)}</div></div>${ctl}</div>`;
+  };
+  $('#suList').innerHTML = sections.map(([area, title]) => {
+    const feats = su.registry.filter((f) => (area === 'menu' ? f.area === 'menu' : f.area !== 'menu')), groups = [...new Set(feats.map((f) => f.group))];
+    return `<h3 class="su-h">${title}</h3>` + groups.map((g) => `<div class="su-group"><div class="su-gname">${esc(g)}</div>${feats.filter((f) => f.group === g).map(row).join('')}</div>`).join('');
+  }).join('');
+  $('#suLimits').classList.toggle('hidden', one);
+  $('#suLimits').innerHTML = `<h3 style="margin:0 0 4px">Limits</h3>` + su.limits.map((l) => `<div class="su-row"><div class="su-name"><b>${esc(l.name)}</b><div class="small muted">${esc(l.desc)}</div></div><div class="su-lim"><input type="number" min="${l.min}" max="${l.max}" step="1" data-lim="${l.key}" value="${l.value}"><button type="button" class="sm" data-limsave="${l.key}">Save</button></div></div>`).join('');
+}
+$('#suTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-su]'); if (!b) return; suMode = b.dataset.su; $('#suTabs').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); drawSetup(); });
+$('#suRest').addEventListener('change', drawSetup);
+$('#suList').addEventListener('change', async (e) => { // All restaurants: a switch
+  const k = e.target.dataset.key; if (!k || suMode !== 'defaults') return;
+  try { su = await api('/api/v1/admin/setup', 'PUT', { flags: { [k]: e.target.checked } }); toast(`${su.registry.find((f) => f.key === k).name}: ${e.target.checked ? 'on' : 'off'} for all restaurants`); drawSetup(); } catch (er) { toast(er.message); e.target.checked = !e.target.checked; }
+});
+$('#suList').addEventListener('click', async (e) => { // One restaurant: Default / On / Off
+  const b = e.target.closest('.su-seg [data-v]'); if (!b || suMode !== 'one') return;
+  const k = b.parentElement.dataset.key, v = JSON.parse(b.dataset.v), id = $('#suRest').value;
+  try { const r = await api(`/api/v1/admin/restaurants/${id}/features`, 'PUT', { features: { [k]: v } }); su = r.view; toast(v === null ? 'Back to the default' : `Switched ${v ? 'on' : 'off'} for this restaurant`); drawSetup(); } catch (er) { toast(er.message); }
+});
+$('#suLimits').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-limsave]'); if (!b) return; const v = Number($('#suLimits [data-lim="' + b.dataset.limsave + '"]').value);
+  try { su = await api('/api/v1/admin/setup', 'PUT', { limits: { [b.dataset.limsave]: v } }); toast('Limit saved'); drawSetup(); } catch (er) { toast(er.message); }
+});
 
 // ---------- QR standee requests: print them, then mark them sent ----------
 const SD_STATUS = { awaiting_payment: ['Awaiting payment', 'warn'], paid: ['Paid: to print', 'bad'], printing: ['Printing', ''], delivered: ['Sent', 'ok'] };
@@ -280,7 +329,7 @@ $('#pwf').addEventListener('submit', async (e) => {
 (async () => {
   await requireRole('admin'); await load();
   const deep = /^#menu-(\d+)$/.exec(location.hash); // read before the tabs reset the address: a reload keeps you on the same menu
-  showTab = tabs($('#tabs'), (n) => { if (location.hash.startsWith('#menu-')) history.replaceState(null, '', location.pathname); if (n === 'standees') loadStandees(); });
+  showTab = tabs($('#tabs'), (n) => { if (location.hash.startsWith('#menu-')) history.replaceState(null, '', location.pathname); if (n === 'standees') loadStandees(); if (n === 'setup') loadSetup(); });
   const r = deep && restaurants.find((x) => x.id == deep[1]);
   if (r) openMenu(r);
 })();

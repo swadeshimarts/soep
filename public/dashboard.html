@@ -6,7 +6,7 @@
 <aside class="side">
   <div class="brand"><div class="mark" data-ico="menu"></div><div><span id="brandName">Restaurant</span><small>Menu dashboard</small></div></div>
   <nav class="tabs" id="tabs">
-    <button data-tab="billing" data-ico="receipt" data-title="Billing" data-sub="Make bills at the counter and see every bill you have paid"><span>Billing</span></button>
+    <button data-tab="billing" data-feature="billing" data-ico="receipt" data-title="Billing" data-sub="Make bills at the counter and see every bill you have paid"><span>Billing</span></button>
     <button class="on" data-tab="items" data-ico="list" data-title="Menu items" data-sub="Add dishes with a photo, price and category"><span>Menu items</span></button>
     <button data-tab="categories" data-ico="tag" data-sub="Group your dishes, for example Starters or Drinks"><span>Categories</span></button>
     <button data-tab="qr" data-ico="qr" data-title="QR code" data-sub="Guests scan this to open your menu on their phone"><span>QR code</span></button>
@@ -29,7 +29,7 @@
         <select id="iCat" aria-label="Filter by category"><option value="">All categories</option></select>
         <select id="iShow" aria-label="Show: all, shown on the menu, or hidden"><option value="">All items</option><option value="shown">Shown on menu</option><option value="hidden">Hidden only</option></select>
       </div>
-      <div class="actions"><div id="itemView"></div><button class="ghost" id="addMenu" data-ico="store">Add menu</button><button id="addItem" data-ico="plus">Add item</button></div>
+      <div class="actions"><div id="itemView"></div><button class="ghost" id="addMenu" data-feature="library" data-ico="store">Add menu</button><button id="addItem" data-ico="plus">Add item</button></div>
     </div>
     <div id="itemList" class="items"><div class="skel skel-card"></div><div class="skel skel-card"></div><div class="skel skel-card"></div><div class="skel skel-card"></div></div>
   </section>
@@ -55,7 +55,7 @@
         <h3 style="margin-top:24px">Get your QR code</h3>
         <label class="check" style="margin-top:0"><input type="checkbox" id="qrLogo" checked> Show my logo in the center of the QR code</label>
         <p class="small muted" id="qrLogoNote" style="margin:4px 0 14px"></p>
-        <div class="actions"><a class="btn" id="dlQr" href="#">Download QR (PNG)</a><button class="ghost" id="dlPoster">Customize &amp; download poster</button><button class="ghost" id="reqStandeeMain">Print request: QR standee</button></div>
+        <div class="actions"><a class="btn" id="dlQr" href="#">Download QR (PNG)</a><button class="ghost" id="dlPoster" data-feature="qr_poster">Customize &amp; download poster</button><button class="ghost" id="reqStandeeMain" data-feature="standee_requests">Print request: QR standee</button></div>
         <p class="small muted" id="lanNote"></p>
       </div>
     </div>
@@ -63,8 +63,8 @@
 
   <!-- ORDERS & STAFF -->
   <section data-panel="orders" class="hidden">
-    <div class="subtabs" id="ordSubs" role="tablist"><button type="button" class="on" data-sub="ordering">Ordering</button><button type="button" data-sub="team">Team</button><button type="button" data-sub="pay">Online payments</button></div>
-    <div class="card" data-sub="ordering">
+    <div class="subtabs" id="ordSubs" role="tablist"><button type="button" class="on" data-sub="ordering" data-feature="ordering">Ordering</button><button type="button" data-sub="team" data-feature="staff_team">Team</button><button type="button" data-sub="pay">Online payments</button></div>
+    <div class="card" data-sub="ordering" data-feature="ordering">
       <div class="ord-head"><h3>Online ordering</h3><label class="switch" title="Let guests order from the menu"><input type="checkbox" id="ordOn" role="switch" aria-label="Let guests order from the menu"><span class="track"></span><span class="state"></span></label></div>
       <p class="small muted">When this is on, guests can add dishes on your menu page, send their order and pay. Your team runs it from the order desk. When it is off, your menu works exactly as before.</p>
       <div class="row">
@@ -79,11 +79,11 @@
       <p class="small muted">Optional. With a number here, guests pick their table from a list and you can print one QR code per table (in the next card).</p>
       </div>
       <div class="err" id="ordErr" role="alert"></div>
-      <div class="card-foot"><a class="btn ghost" href="/staff">Open the order desk</a><button id="ordSave" type="button">Save</button></div>
+      <div class="card-foot"><a class="btn ghost" href="/staff" data-feature="ordering">Open the order desk</a><button id="ordSave" type="button">Save</button></div>
     </div>
 
-    <div class="card hidden" id="ordTq" data-sub="ordering">
-      <div class="ord-head"><h3>QR code for each table</h3><div class="actions"><button type="button" class="ghost" id="reqStandee">Print request: QR standees</button><a class="btn" id="tqAll" href="#">Download all</a></div></div>
+    <div class="card hidden" id="ordTq" data-sub="ordering" data-feature="table_qr">
+      <div class="ord-head"><h3>QR code for each table</h3><div class="actions"><button type="button" class="ghost" id="reqStandee" data-feature="standee_requests">Print request: QR standees</button><a class="btn" id="tqAll" href="#">Download all</a></div></div>
       <p class="small muted">A guest who scans their table’s QR code gets that table number filled in automatically. Print them and stick one on each table.</p>
       <div class="tq" id="tqGrid"></div>
     </div>
@@ -94,7 +94,7 @@
       <div id="staffList"></div>
     </div>
 
-    <div class="card sub-off" data-sub="pay">
+    <div class="card sub-off" data-sub="pay" data-feature="pos_machine">
       <h3>POS machine (Pine Labs)</h3>
       <p class="small muted">Optional. Connect your Pine Labs machine so the amount goes straight to it when you choose POS. The customer pays on the machine and the bill is marked paid by itself.</p>
       <div id="pineState" style="margin:8px 0"></div>
@@ -122,7 +122,7 @@
         <div class="card-foot"><button type="button" class="ghost danger" id="pineRemove">Disconnect</button><button id="pineSave">Save POS settings</button></div>
       </form>
     </div>
-    <div class="card sub-off" data-sub="pay">
+    <div class="card sub-off" data-sub="pay" data-feature="online_payments">
       <h3>Online payments (Razorpay)</h3>
       <p class="small muted">Optional. Add your own Razorpay keys so guests can pay UPI or card in the page; the money goes straight to your account. Without keys, guests pay at the counter and the manager marks the bill paid.</p>
       <div id="rzpState" style="margin:8px 0"></div>
@@ -152,7 +152,7 @@
           <div class="bl-items" id="blItems"></div>
         </div>
         <div class="card bl-bill">
-          <div class="bl-head"><h3>Bill</h3><div class="actions" style="gap:6px"><button type="button" class="ghost sm" id="blHeld">Held (0)</button><button type="button" class="ghost sm" id="blHold">Hold</button><button type="button" class="ghost sm" id="blClear">Clear</button></div></div>
+          <div class="bl-head"><h3>Bill</h3><div class="actions" style="gap:6px"><button type="button" class="ghost sm" id="blHeld" data-feature="bill_holds">Held (0)</button><button type="button" class="ghost sm" id="blHold" data-feature="bill_holds">Hold</button><button type="button" class="ghost sm" id="blClear">Clear</button></div></div>
           <div id="blLines" class="bl-lines"></div>
           <div class="bl-cust">
             <div class="row"><div><label for="blMobile">Mobile <span class="muted">(optional)</span></label><input id="blMobile" type="tel" inputmode="tel" maxlength="16"></div>
@@ -182,11 +182,11 @@
 
   <section data-panel="details" class="hidden">
     <div class="subtabs">
-      <button type="button" data-subtab="branding" class="on">Branding</button>
+      <button type="button" data-subtab="branding" class="on" data-feature="branding">Branding</button>
       <button type="button" data-subtab="business">Business information</button>
-      <button type="button" data-subtab="bills">Bills &amp; tax</button>
-      <button type="button" data-subtab="hours">Opening hours</button>
-      <button type="button" data-subtab="contact">Contact &amp; Wi-Fi</button>
+      <button type="button" data-subtab="bills" data-feature="bills_tax">Bills &amp; tax</button>
+      <button type="button" data-subtab="hours" data-feature="hours">Opening hours</button>
+      <button type="button" data-subtab="contact" data-feature="contact_info">Contact &amp; Wi-Fi</button>
       <button type="button" data-subtab="password">Change password</button>
     </div>
     <form id="pf">
@@ -269,6 +269,7 @@
 <script src="/standee.js"></script>
 <script src="/poster.js"></script>
 <script>
+let FEAT = {};
 let profile, categories = [], items = [], ai3d = false, logoData = null, logoRemoved = false;
 const thumbHtml = (img, name) => img ? `<img src="${esc(img)}" alt="" loading="lazy">` : esc((name || '?').trim().charAt(0).toUpperCase());
 
@@ -292,8 +293,8 @@ function renderItems() {
       <div class="ds">${esc(i.description)}</div><div class="price">${rupees(i.price)}</div>
       <div class="item-foot"><button class="sm ghost" data-act="edit" data-id="${i.id}">Edit</button><button class="sm ghost" data-act="toggle" data-id="${i.id}">${i.available ? 'Hide' : 'Show'}</button><button class="sm danger" data-act="del" data-id="${i.id}">Delete</button></div></div></div>`).join('')
     : `<div class="card empty" style="grid-column:1/-1">${items.length ? 'No items match your search.' : 'No items yet. Click “Add item” to create your first dish.'}</div>`;
-  syncPick ||= bulkSelect($('#itemList'), { base: '/api/v1', visible: () => visibleItems().map((i) => i.id), reload: loadAll, isHidden: (id) => items.find((i) => i.id === id)?.available === false });
-  syncPick(); watch3d('/api/v1', items, loadAll);
+  if (featOn('bulk_actions')) syncPick ||= bulkSelect($('#itemList'), { base: '/api/v1', visible: () => visibleItems().map((i) => i.id), reload: loadAll, isHidden: (id) => items.find((i) => i.id === id)?.available === false });
+  syncPick?.(); watch3d('/api/v1', items, loadAll);
 }
 function fillCategoryFilter() {
   const cur = $('#iCat').value;
@@ -325,7 +326,7 @@ function itemModal(item) {
       <div class="err" id="itemErr" role="alert"></div>
       <div class="card-foot"><button type="button" class="ghost" data-close>Cancel</button><button id="itemSave">${item ? 'Save changes' : 'Add item'}</button></div>
     </form>` });
-  if (ai3d) gen3d($('#ipModel', m)?.closest('.ar-pick'), '/api/v1', item, loadAll);
+  if (!featOn('ar_models')) $('#ipModel', m)?.closest('.ar-pick')?.remove(); else if (ai3d) gen3d($('#ipModel', m)?.closest('.ar-pick'), '/api/v1', item, loadAll);
   const prev = $('#ipPrev', m);
   $('#ipFile', m).addEventListener('change', async (e) => {
     const f = e.target.files[0]; if (!f) return;
@@ -416,7 +417,20 @@ $('#reqStandee').addEventListener('click', () => window.Standee ? Standee.open({
 $('#dlPoster').addEventListener('click', () => window.Poster ? Poster.open({ profile, makeQr, loadImg }).catch((er) => toast(er.message)) : toast('Please refresh the page and try again'));
 
 // ---------- details ----------
+// What the admin has switched off in Setup control disappears from this dashboard.
+const featOn = (k) => FEAT[k] !== false;
+function applyFeatures() {
+  document.querySelectorAll('[data-feature]').forEach((el) => el.classList.toggle('feat-off', !featOn(el.dataset.feature)));
+  const ord = ['ordering', 'staff_team', 'online_payments', 'pos_machine', 'table_qr'].some(featOn); // the Orders & staff tab is only useful while something in it is on
+  document.querySelector('[data-tab="orders"]')?.classList.toggle('feat-off', !ord);
+  const payOn = featOn('online_payments') || featOn('pos_machine'); document.querySelector('#ordSubs [data-sub="pay"]')?.classList.toggle('feat-off', !payOn);
+  document.querySelector('#itemList')?.classList.toggle('no-pick', !featOn('bulk_actions'));
+  for (const bar of [document.querySelector('#ordSubs'), document.querySelector('section[data-panel="details"] .subtabs')]) { // keep a visible tab selected
+    const on = bar?.querySelector('button.on'); if (on?.classList.contains('feat-off')) [...bar.querySelectorAll('button')].find((b) => !b.classList.contains('feat-off'))?.click();
+  }
+}
 function fillProfile() {
+  FEAT = profile.features || {}; applyFeatures();
   $('#brandName').textContent = profile.name.length > 18 ? profile.name.slice(0, 17) + '…' : profile.name;
   { const mark = document.querySelector('.brand .mark'); mark.classList.toggle('has-logo', !!profile.logo); if (profile.logo) mark.innerHTML = `<img src="${esc(profile.logo)}" alt="${esc(profile.name)} logo">`; else if (!mark.querySelector('svg')) mark.innerHTML = ico('menu'); } // the restaurant's own logo in the corner
   const f = $('#pf').elements; for (const k of ['name', 'owner', 'contact_phone', 'city', 'address', 'tagline', 'theme_color', 'gst_number', 'fssai_number', 'bill_footer', 'public_email', 'whatsapp', 'maps_url', 'instagram', 'website', 'wifi_name', 'wifi_password']) f[k].value = profile[k] || '';

@@ -9,6 +9,8 @@ const orders = require('../lib/orders');
 const team = require('../lib/team');
 const realtime = require('../lib/realtime');
 const { cols } = require('../lib/db');
+const features = require('../lib/features');
+const gate = features.gate;
 
 module.exports = function ordersRoutes(auth) {
   const router = express.Router();
@@ -88,19 +90,19 @@ module.exports = function ordersRoutes(auth) {
   // ======== owner setup ========
   const OWNER = auth('owner');
   router.get('/ordering/settings', OWNER, noStore, async (req, res) => res.json(await team.getSettings(rid(req))));
-  router.put('/ordering/settings', OWNER, async (req, res) => res.json(await team.updateSettings(rid(req), req.body)));
-  router.get('/billing/bills', OWNER, noStore, async (req, res) => {
+  router.put('/ordering/settings', OWNER, gate('ordering'), async (req, res) => res.json(await team.updateSettings(rid(req), req.body)));
+  router.get('/billing/bills', OWNER, gate('billing'), noStore, async (req, res) => {
     const r = await cols.restaurants.findOne({ _id: rid(req) });
     res.json({ ...(await orders.listBills(rid(req), req.query.from, req.query.to)), restaurant: { name: r.name, address: r.address || '', phone: r.contact_phone || '', city: r.city || '' } });
   });
-  router.post('/billing/bills', OWNER, async (req, res) => res.status(201).json({ bill: orders.billOut(await orders.createBill(req.user, req.body)) }));
+  router.post('/billing/bills', OWNER, gate('billing'), async (req, res) => res.status(201).json({ bill: orders.billOut(await orders.createBill(req.user, req.body)) }));
   // ---- Pine Labs POS machine: settings, then send / refresh / cancel a payment on the machine ----
   const pine = require('../lib/pinelabs');
-  router.get('/pinelabs/settings', OWNER, noStore, async (req, res) => res.json(await pine.getSettings(rid(req))));
-  router.get('/pinelabs/status', OWNER, noStore, async (req, res) => res.json(await pine.status(rid(req))));
-  router.get('/staff/pos-status', STAFF, need(...MANAGE), noStore, async (req, res) => res.json(await pine.status(rid(req))));
-  router.put('/pinelabs/settings', OWNER, async (req, res) => res.json(await pine.saveSettings(rid(req), req.body)));
-  router.post('/pinelabs/bridge-key', OWNER, noStore, async (req, res) => res.status(201).json(await pine.makeBridgeKey(rid(req))));
+  router.get('/pinelabs/settings', OWNER, gate('pos_machine'), noStore, async (req, res) => res.json(await pine.getSettings(rid(req))));
+  router.get('/pinelabs/status', OWNER, gate('pos_machine'), noStore, async (req, res) => res.json(await pine.status(rid(req))));
+  router.get('/staff/pos-status', STAFF, need(...MANAGE), gate('pos_machine'), noStore, async (req, res) => res.json(await pine.status(rid(req))));
+  router.put('/pinelabs/settings', OWNER, gate('pos_machine'), async (req, res) => res.json(await pine.saveSettings(rid(req), req.body)));
+  router.post('/pinelabs/bridge-key', OWNER, gate('pos_machine'), noStore, async (req, res) => res.status(201).json(await pine.makeBridgeKey(rid(req))));
   // the bridge program on the counter PC (wired machines) signs in with its key, takes queued payments and reports what the machine said
   const bridge = async (req) => { const r = await pine.bridgeRestaurant((req.get('authorization') || '').replace(/^Bearer\s+/i, '')); if (!r) throw new HttpError(401, 'Unknown bridge key'); return r; };
   router.get('/pos-bridge/next', noStore, async (req, res) => { const job = await pine.bridgeNext(await bridge(req)); job ? res.json(job) : res.status(204).end(); });
@@ -110,18 +112,18 @@ module.exports = function ordersRoutes(auth) {
     const m = /PlutusTransactionReferenceID=(\d+)/i.exec(String(req.body || '')); if (m) await pine.onPostback(Number(req.params.rid), m[1]).catch(() => {});
     res.type('text').send('OK');
   });
-  router.post('/billing/pos', OWNER, noStore, async (req, res) => res.status(201).json(await pine.start(req.user, 'bill', req.body)));
-  router.get('/billing/pos/:id', OWNER, noStore, async (req, res) => res.json(await pine.refresh(req.user, req.params.id)));
-  router.post('/billing/pos/:id/cancel', OWNER, noStore, async (req, res) => res.json(await pine.cancel(req.user, req.params.id)));
-  router.post('/staff/orders/:id/pos', STAFF, need(...MANAGE), noStore, async (req, res) => res.status(201).json(await pine.start(req.user, 'order', { order_id: req.params.id, tip: req.body.tip })));
+  router.post('/billing/pos', OWNER, gate('billing', 'pos_machine'), noStore, async (req, res) => res.status(201).json(await pine.start(req.user, 'bill', req.body)));
+  router.get('/billing/pos/:id', OWNER, gate('billing', 'pos_machine'), noStore, async (req, res) => res.json(await pine.refresh(req.user, req.params.id)));
+  router.post('/billing/pos/:id/cancel', OWNER, gate('billing', 'pos_machine'), noStore, async (req, res) => res.json(await pine.cancel(req.user, req.params.id)));
+  router.post('/staff/orders/:id/pos', STAFF, need(...MANAGE), gate('pos_machine'), noStore, async (req, res) => res.status(201).json(await pine.start(req.user, 'order', { order_id: req.params.id, tip: req.body.tip })));
   router.get('/staff/pos/:id', STAFF, need(...MANAGE), noStore, async (req, res) => res.json(await pine.refresh(req.user, req.params.id)));
   router.post('/staff/pos/:id/cancel', STAFF, need(...MANAGE), noStore, async (req, res) => res.json(await pine.cancel(req.user, req.params.id)));
-  router.get('/billing/holds', OWNER, noStore, async (req, res) => res.json({ holds: await orders.listHolds(rid(req)) }));
-  router.post('/billing/holds', OWNER, async (req, res) => res.status(201).json(await orders.createHold(rid(req), req.body)));
-  router.delete('/billing/holds/:id', OWNER, async (req, res) => { await orders.deleteHold(rid(req), req.params.id); res.status(204).end(); });
+  router.get('/billing/holds', OWNER, gate('billing', 'bill_holds'), noStore, async (req, res) => res.json({ holds: await orders.listHolds(rid(req)) }));
+  router.post('/billing/holds', OWNER, gate('billing', 'bill_holds'), async (req, res) => res.status(201).json(await orders.createHold(rid(req), req.body)));
+  router.delete('/billing/holds/:id', OWNER, gate('billing', 'bill_holds'), async (req, res) => { await orders.deleteHold(rid(req), req.params.id); res.status(204).end(); });
   // "Spice Garden" -> "Spice-Garden": the restaurant's own name in every downloaded file
   const fileBase = r => String(r.name || r.slug).normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '') || r.slug;
-  router.get('/ordering/table-qr.png', OWNER, async (req, res) => {
+  router.get('/ordering/table-qr.png', OWNER, gate('table_qr'), async (req, res) => {
     const r = await cols.restaurants.findOne({ _id: rid(req) });
     const table = svc.text(req.query.table, 20);
     const url = `${BASE_URL}/m/${r.slug}${table ? `?table=${encodeURIComponent(table)}` : ''}`;
@@ -129,7 +131,7 @@ module.exports = function ordersRoutes(auth) {
     res.send(await QRCode.toBuffer(url, { width: Math.min(Math.max(Number(req.query.size) || 800, 128), 2048), margin: 2, errorCorrectionLevel: 'M' }));
   });
   // every table's QR code in one zip: Spice-Garden-Table-1.png ... Spice-Garden-Table-12.png
-  router.get('/ordering/table-qr.zip', OWNER, async (req, res) => {
+  router.get('/ordering/table-qr.zip', OWNER, gate('table_qr'), async (req, res) => {
     const r = await cols.restaurants.findOne({ _id: rid(req) });
     const n = Math.floor(Number(req.query.count));
     if (!Number.isFinite(n) || n < 1 || n > 300) throw new HttpError(400, 'Number of tables must be between 1 and 300');
@@ -138,10 +140,10 @@ module.exports = function ordersRoutes(auth) {
     res.type('application/zip').set('Content-Disposition', `attachment; filename="${fileBase(r)}-Table-QR-Codes.zip"`);
     res.send(require('../lib/zip').zip(files));
   });
-  router.get('/team', OWNER, noStore, async (req, res) => res.json({ staff: await team.listStaff(rid(req)), roles: team.ROLES }));
-  router.post('/team', OWNER, async (req, res) => res.status(201).json(await team.createStaff(rid(req), req.body)));
-  router.patch('/team/:id', OWNER, async (req, res) => res.json(await team.updateStaff(rid(req), id(req), req.body)));
-  router.delete('/team/:id', OWNER, async (req, res) => { await team.deleteStaff(rid(req), id(req)); res.status(204).end(); });
+  router.get('/team', OWNER, gate('staff_team'), noStore, async (req, res) => res.json({ staff: await team.listStaff(rid(req)), roles: team.ROLES }));
+  router.post('/team', OWNER, gate('staff_team'), async (req, res) => res.status(201).json(await team.createStaff(rid(req), req.body)));
+  router.patch('/team/:id', OWNER, gate('staff_team'), async (req, res) => res.json(await team.updateStaff(rid(req), id(req), req.body)));
+  router.delete('/team/:id', OWNER, gate('staff_team'), async (req, res) => { await team.deleteStaff(rid(req), id(req)); res.status(204).end(); });
 
   return router;
 };

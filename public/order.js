@@ -283,7 +283,7 @@ const Ordering = (() => {
     saved.forEach(([id, l]) => { if (byId(id) && l?.qty > 0) cart.set(id, { qty: Math.min(50, l.qty), note: l.note || '' }); });
     const hero = document.querySelector('.m-hero'), tbl = data.restaurant.order_type === 'counter' ? '' : lockedTable();
     if (hero && tbl && !document.getElementById('oTableBadge')) { const tb = document.createElement('div'); tb.id = 'oTableBadge'; tb.className = 'o-tablebadge'; tb.textContent = `Table ${tbl}`; hero.appendChild(tb); }
-    if (hero && !document.getElementById('oFindBtn')) { const fb = document.createElement('button'); fb.id = 'oFindBtn'; fb.type = 'button'; fb.className = 'o-findbtn'; fb.textContent = 'Track my order'; fb.onclick = openFind; hero.appendChild(fb); }
+    if (hero && data.restaurant.features?.track !== false && !document.getElementById('oFindBtn')) { const fb = document.createElement('button'); fb.id = 'oFindBtn'; fb.type = 'button'; fb.className = 'o-findbtn'; fb.textContent = 'Track my order'; fb.onclick = openFind; hero.appendChild(fb); }
     const o = LS(K.order());
     dock();
     if (o?.id) {

@@ -95,6 +95,9 @@ function infoBlock(r) {
     ${infoBlock(r)}
     <footer class="m-foot">${r.address ? esc(r.address) + '<br>' : ''}${r.phone ? `<a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>` : ''}<a class="fx" href="https://falfox.com" target="_blank" rel="noopener">A <b>Falfox</b> Product</a></footer>`;
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-copywifi]'); if (b) { navigator.clipboard?.writeText(b.dataset.copywifi).then(() => { b.textContent = 'Copied ✓'; }).catch(() => {}); } });
+  const F = r.features || {}; // what the admin switched off in Setup control
+  if (F.search === false) $('#q').style.display = 'none';
+  if (F.layout === false) $('#layout').style.display = 'none';
   if (r.ordering) Ordering.init(data);
   render();
   viewToggle($('#layout'), 'dm_view_menu', (m) => $('#sections').classList.toggle('as-list', m === 'list')); // guests pick grid or list; remembered on their phone
