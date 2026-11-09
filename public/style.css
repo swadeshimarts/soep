@@ -704,3 +704,19 @@ button.bl-item .bl-nm { padding: 10px 12px 12px; }
 .sd-glass { position: absolute; right: 31%; bottom: 17%; width: 14px; height: 34px; border-radius: 2px 2px 4px 4px; background: linear-gradient(90deg, rgba(255,255,255,.65), rgba(255,255,255,.2)); border: 1px solid rgba(255,255,255,.7); z-index: 2; }
 .sd-tag { position: absolute; left: 8px; top: 7px; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #7a6a52; z-index: 4; }
 .sd-mine summary { cursor: pointer; font-weight: 600; font-size: 13px; padding: 4px 0; } .sd-mine.hidden { display: none; }
+
+/* standee popup: standees / stickers tabs and sticker designs */
+.sd-kinds { margin: 0 0 8px; } .sd-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 62%; }
+.sd-sticker { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: var(--tc); color: #fff; text-align: center; padding: 6px; overflow: hidden; }
+.sd-sticker b { font-size: 8.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sd-sticker span { font-size: 6.5px; opacity: .9; }
+.sd-sticker .sd-qr { width: 64%; } .sd-sticker-round { border-radius: 50%; padding: 10px; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--tc); } .sd-sticker-square { border-radius: 10px; }
+.sd-scene[data-d^="sticker"] .sd-base { display: none; } .sd-scene[data-d^="sticker"] .sd-stand { bottom: 9%; width: 96px; }
+.sd-scene[data-d^="sticker"] .sd-standcard { transform: perspective(260px) rotateX(58deg) rotateZ(-8deg); transform-origin: center; filter: drop-shadow(0 6px 5px rgba(0,0,0,.4)); }
+.sd-scene[data-d^="sticker"] .sd-standcard .sd-sticker b { font-size: 7px; } .sd-scene[data-d^="sticker"] .sd-standcard .sd-sticker span { font-size: 5px; }
+
+.sd-prices { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px 16px; } .sd-price { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; font-weight: 600; }
+.sd-price-in { display: flex; align-items: center; gap: 4px; } .sd-price-in input { width: 100px; padding: 7px 10px; text-align: right; }
+
+.sd-kinds { display: flex; gap: 8px; background: none; padding: 0; box-shadow: none; border: 0; }
+.sd-kinds button { flex: none; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px; font-weight: 600; font-size: 13px; box-shadow: none; }
+.sd-kinds button.on { background: var(--brand); border-color: var(--brand); color: #fff; }

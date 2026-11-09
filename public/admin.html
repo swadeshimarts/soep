@@ -38,6 +38,8 @@
   </section>
 
   <section data-panel="standees" class="hidden">
+    <div class="card"><h3 style="margin:0 0 4px">Prices</h3><p class="small muted" style="margin:0 0 10px">The fixed price (in rupees) a restaurant pays for each standee, or for each pack of stickers. Saved prices show in every restaurant's request popup straight away.</p>
+      <div class="sd-prices" id="sdPrices"></div><div class="err" id="sdPriceErr" role="alert"></div><div class="actions" style="margin-top:10px"><button type="button" id="sdPriceSave">Save prices</button></div></div>
     <div class="card"><div class="toolbar"><h3 style="margin:0">Standee requests</h3><button class="ghost sm" id="sdRefresh">Refresh</button></div><div class="table-wrap" id="sdList"><p class="empty">Loading…</p></div></div>
   </section>
 
@@ -129,7 +131,18 @@ planToggle($('#obForm')); wireGenerate($('#obForm'));
 
 // ---------- QR standee requests: print them, then mark them sent ----------
 const SD_STATUS = { awaiting_payment: ['Awaiting payment', 'warn'], paid: ['Paid: to print', 'bad'], printing: ['Printing', ''], delivered: ['Sent', 'ok'] };
+async function loadStandeePrices() {
+  try {
+    const { products } = await api('/api/v1/admin/standee-prices');
+    $('#sdPrices').innerHTML = products.map((p) => `<label class="sd-price"><span>${esc(p.name)}<small class="muted"> · ${p.kind === 'sticker' ? 'sticker pack' : 'standee'}</small></span><span class="sd-price-in">₹<input type="number" min="1" max="100000" step="1" data-pid="${esc(p.id)}" value="${p.price}"></span></label>`).join('');
+  } catch (er) { $('#sdPriceErr').textContent = er.message; }
+}
+$('#sdPriceSave').addEventListener('click', async () => {
+  const prices = {}; document.querySelectorAll('#sdPrices [data-pid]').forEach((i) => { prices[i.dataset.pid] = Number(i.value); }); $('#sdPriceErr').textContent = '';
+  try { await api('/api/v1/admin/standee-prices', 'PUT', { prices }); toast('Prices saved'); loadStandeePrices(); } catch (er) { $('#sdPriceErr').textContent = er.message; }
+});
 async function loadStandees() {
+  loadStandeePrices();
   try {
     const { orders } = await api('/api/v1/admin/standee-orders');
     $('#sdList').innerHTML = orders.length ? `<table><thead><tr><th>#</th><th>Restaurant</th><th>Design</th><th>Qty</th><th>Total</th><th>Deliver to</th><th>Status</th><th></th></tr></thead><tbody>${orders.map((o) => { const [t, c] = SD_STATUS[o.status] || [o.status, '']; const a = o.address;

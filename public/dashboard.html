@@ -55,7 +55,7 @@
         <h3 style="margin-top:24px">Get your QR code</h3>
         <label class="check" style="margin-top:0"><input type="checkbox" id="qrLogo" checked> Show my logo in the center of the QR code</label>
         <p class="small muted" id="qrLogoNote" style="margin:4px 0 14px"></p>
-        <div class="actions"><a class="btn" id="dlQr" href="#">Download QR (PNG)</a><button class="ghost" id="dlPoster">Customize &amp; download poster</button></div>
+        <div class="actions"><a class="btn" id="dlQr" href="#">Download QR (PNG)</a><button class="ghost" id="dlPoster">Customize &amp; download poster</button><button class="ghost" id="reqStandeeMain">Print request: QR standee</button></div>
         <p class="small muted" id="lanNote"></p>
       </div>
     </div>
@@ -341,6 +341,7 @@ $('#dlQr').addEventListener('click', async (e) => {
   catch (er) { toast(er.message); }
 });
 $('#copyUrl').addEventListener('click', () => copyText(profile.menu_url));
+$('#reqStandeeMain').addEventListener('click', () => window.Standee ? Standee.open({ profile, fixed: true }) : toast('Please refresh the page and try again'));
 $('#reqStandee').addEventListener('click', () => window.Standee ? Standee.open({ profile, qty: Math.min(200, Math.max(1, Math.floor(Number($('#ordTables').value)) || 10)) }) : toast('Please refresh the page and try again'));
 $('#dlPoster').addEventListener('click', () => window.Poster ? Poster.open({ profile, makeQr, loadImg }).catch((er) => toast(er.message)) : toast('Please refresh the page and try again'));
 

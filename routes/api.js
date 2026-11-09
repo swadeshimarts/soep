@@ -185,6 +185,8 @@ admin.post('/restaurants/:id/reveal-password', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ password: await svc.revealOwnerPassword(id(req)) });
 });
+admin.get('/standee-prices', async (req, res) => res.json({ products: await standee.catalog() }));
+admin.put('/standee-prices', async (req, res) => res.json({ products: await standee.setPrices(req.body.prices) }));
 admin.get('/standee-orders', async (req, res) => res.json({ orders: await standee.listAll() }));
 admin.patch('/standee-orders/:id', async (req, res) => res.json(await standee.setStatus(id(req), req.body.status)));
 // the restaurant's menu QR at print quality, for making the standee
@@ -213,7 +215,7 @@ owner.patch('/restaurant', async (req, res) => res.json(svc.restaurantOut(await 
 
 menuRoutes(owner, rid);
 
-owner.get('/standee/designs', async (req, res) => res.json({ designs: standee.DESIGNS, online: standee.enabled() }));
+owner.get('/standee/designs', async (req, res) => res.json({ designs: await standee.catalog(), online: standee.enabled() }));
 owner.get('/standee/orders', async (req, res) => { res.set('Cache-Control', 'no-store'); res.json({ orders: await standee.listFor(rid(req)) }); });
 owner.post('/standee/orders', async (req, res) => res.status(201).json(await standee.create(rid(req), req.body)));
 owner.post('/standee/orders/:id/confirm', async (req, res) => res.json(await standee.confirm(rid(req), id(req), req.body)));

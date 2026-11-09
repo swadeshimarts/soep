@@ -604,7 +604,12 @@ test('QR standee requests: designs, validation, Razorpay payment, admin moves it
   const o = S.a.owner, payments = require('../lib/payments');
   const admin = await login('admin@test.com', 'AdminPass123');
   const addr = { name: 'Asha', phone: '9876543210', line: '12 Main Road', city: 'Chennai', pincode: '600001' };
-  assert.equal((await call('GET', '/api/v1/standee/designs', { token: o })).body.designs.length, 4);
+  const prods = (await call('GET', '/api/v1/standee/designs', { token: o })).body.designs;
+  assert.equal(prods.length, 6); assert.equal(prods.filter(d => d.kind === 'sticker').length, 2, 'stickers are offered too');
+  assert.equal((await call('PUT', '/api/v1/admin/standee-prices', { token: o, json: { prices: { dark: 1 } } })).status, 403, 'only the admin sets prices');
+  assert.equal((await call('PUT', '/api/v1/admin/standee-prices', { token: admin, json: { prices: { dark: -5 } } })).status, 400);
+  const upd = await call('PUT', '/api/v1/admin/standee-prices', { token: admin, json: { prices: { dark: 400, 'sticker-round': 99 } } });
+  assert.equal(upd.body.products.find(p => p.id === 'dark').price, 400);
   delete process.env.RAZORPAY_KEY_ID; delete process.env.RAZORPAY_KEY_SECRET;
   assert.equal((await call('POST', '/api/v1/standee/orders', { token: o, json: { design: 'classic', qty: 2, address: addr } })).status, 501, 'no platform keys: not available');
   process.env.RAZORPAY_KEY_ID = 'rzp_test_x'; process.env.RAZORPAY_KEY_SECRET = 'sekret';
@@ -614,7 +619,8 @@ test('QR standee requests: designs, validation, Razorpay payment, admin moves it
   assert.equal((await bad({ design: 'classic', qty: 0, address: addr })).status, 400);
   assert.equal((await bad({ design: 'classic', qty: 1, address: { ...addr, pincode: 'x' } })).status, 400);
   const made = (await bad({ design: 'dark', qty: 3, address: addr })).body;
-  assert.equal(made.request.amount, 349 * 3); assert.equal(made.checkout.amount, 349 * 3 * 100); assert.equal(made.request.status, 'awaiting_payment');
+  assert.equal(made.request.amount, 400 * 3, 'the price set by the admin is used'); assert.equal(made.checkout.amount, 400 * 3 * 100); assert.equal(made.request.status, 'awaiting_payment');
+  const stk = (await bad({ design: 'sticker-round', qty: 1, address: addr })).body; assert.equal(stk.request.amount, 99); assert.equal(stk.request.design_name, 'Round Stickers (pack of 10)');
   const id = made.request.id;
   assert.equal((await call('POST', `/api/v1/standee/orders/${id}/confirm`, { token: o, json: { payment_id: 'pay_1', signature: 'wrong' } })).status, 400, 'bad signature refused');
   assert.equal((await call('PATCH', `/api/v1/admin/standee-orders/${id}`, { token: admin, json: { status: 'printing' } })).status, 409, 'not paid yet');
@@ -626,7 +632,7 @@ test('QR standee requests: designs, validation, Razorpay payment, admin moves it
   assert.ok(list.find(x => x.id === id && x.restaurant === 'Order Cafe' && x.status === 'paid'));
   assert.equal((await call('PATCH', `/api/v1/admin/standee-orders/${id}`, { token: admin, json: { status: 'printing' } })).body.status, 'printing');
   assert.equal((await call('PATCH', `/api/v1/admin/standee-orders/${id}`, { token: admin, json: { status: 'delivered' } })).body.status, 'delivered');
-  assert.equal((await call('GET', '/api/v1/standee/orders', { token: o })).body.orders[0].status, 'delivered');
+  assert.equal((await call('GET', '/api/v1/standee/orders', { token: o })).body.orders.find(x => x.id === id).status, 'delivered');
   assert.equal((await call('GET', '/api/v1/admin/standee-orders', { token: o })).status, 403, 'owners cannot see all requests');
   const qr = await call('GET', `/api/v1/admin/standee-orders/${id}/qr.png`, { token: admin }); assert.equal(qr.status, 200);
   delete process.env.RAZORPAY_KEY_ID; delete process.env.RAZORPAY_KEY_SECRET; payments.setCreateOrder(async () => { throw new Error('no network in tests'); });
