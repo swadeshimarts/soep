@@ -858,3 +858,12 @@ test('cities: the admin controls the list; onboarding and editing accept only li
   const keep = await call('PATCH', `/api/v1/admin/restaurants/${ok.body.id}`, { token: admin, json: { price_paid: 500 } }); assert.equal(keep.status, 200); assert.equal(keep.body.city, 'Chennai', 'its old city stays until it is changed');
   await call('PUT', '/api/v1/admin/cities', { token: admin, json: { cities } });
 });
+
+test('website: the home page shows the pricing plans with monthly and yearly prices', async () => {
+  const html = await (await fetch(base + '/')).text();
+  assert.match(html, /id="pricing"/); assert.match(html, /href="#pricing"/, 'a Pricing link in the menu');
+  for (const name of ['Free', 'Standard', 'Professional', 'Premium']) assert.ok(html.includes(`<h3>${name}</h3>`), name + ' plan');
+  assert.match(html, /data-m="599" data-y="499"/); assert.match(html, /data-m="1899" data-y="1599"/); assert.match(html, /Most popular/);
+  assert.match(html, /wa\.me\/\d+\?text=Hi%20Falfox%20team%2C%20I%20would%20like%20the%20Standard%20plan/, 'each paid plan opens a WhatsApp enquiry for that plan');
+  assert.match(html, /exclude GST/);
+});

@@ -65,7 +65,7 @@ const dishes = [
     <a class="lp-logo" href="#top"><span class="lp-bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>Food Lens</a>
     <nav class="lp-links" id="links" aria-label="Main">
       <i class="lp-ind" aria-hidden="true"></i>
-      <a href="#top">Home</a><a href="#why">Features</a><a href="#ar">On your table</a><a href="#how">How it works</a>
+      <a href="#top">Home</a><a href="#why">Features</a><a href="#ar">On your table</a><a href="#how">How it works</a><a href="#pricing">Pricing</a>
     </nav>
     <div class="lp-auth"><a class="rbtn solid sm lp-loginbtn" href="/login">Login</a><a class="rbtn line sm" href="<%= REGISTER %>" target="_blank" rel="noopener">Register</a></div>
   </div>
@@ -287,6 +287,47 @@ const dishes = [
   </div></div>
 </div></section>
 
+<section id="pricing" class="lp-sec lp-price"><div class="lp-wrap">
+  <div class="pr-head" data-reveal>
+    <h2>Pricing for every restaurant</h2>
+    <p>One simple price per outlet. Staff logins and counters are included, with no per-user charges.</p>
+    <ul class="pr-points"><li>Start free, upgrade when you grow</li><li>Set-up help from our team</li><li>Support on phone and WhatsApp</li></ul>
+    <div class="pr-toggle" id="prToggle" role="group" aria-label="Billing period"><button type="button" class="on" data-bill="monthly">Monthly</button><button type="button" data-bill="yearly">Yearly <small>Save up to 17%</small></button></div>
+  </div>
+  <div class="pr-grid" id="prGrid">
+    <% plans.forEach(function (p) { %>
+    <article class="pr-card<%= p.popular ? ' pop' : '' %>" data-reveal>
+      <% if (p.popular) { %><span class="pr-badge">Most popular</span><% } %>
+      <h3><%= p.name %></h3>
+      <p class="pr-tag"><%= p.tag %></p>
+      <% if (p.monthly === 0) { %>
+        <div class="pr-price"><b>₹0</b><span>forever</span></div><p class="pr-bill">No credit card needed</p>
+      <% } else { %>
+        <div class="pr-price"><b data-m="<%= p.monthly %>" data-y="<%= p.yearly %>">₹<%= p.monthly.toLocaleString('en-IN') %></b><span>/outlet/month</span></div>
+        <p class="pr-bill" data-bill-m="billed monthly" data-bill-y="billed yearly · ₹<%= (p.yearly * 12).toLocaleString('en-IN') %> a year">billed monthly</p>
+      <% } %>
+      <a class="rbtn <%= p.popular ? 'solid' : 'line' %> pr-cta" href="<%= p.monthly === 0 ? REGISTER : wa('Hi Falfox team, I would like the ' + p.name + ' plan of Food Lens for my restaurant. Could you please get in touch with me?') %>" target="_blank" rel="noopener"><%= p.monthly === 0 ? 'Get started free' : 'Choose ' + p.name %></a>
+      <p class="pr-intro"><%= p.intro %></p>
+      <ul class="pr-list"><% p.features.forEach(function (f) { %><li><%= f %></li><% }) %></ul>
+    </article>
+    <% }) %>
+  </div>
+  <p class="pr-note">Prices are in Indian rupees per outlet per month and exclude GST. Printed standees and stickers are ordered from your dashboard and priced there.</p>
+
+  <div class="pr-ent" data-reveal><div><h3>Several outlets or a restaurant chain?</h3><p>Tell us how many outlets you run and we will quote a price for the whole group, with set-up and training for your team.</p></div><a class="rbtn solid" href="<%= ENQUIRY %>" target="_blank" rel="noopener">Get a quote</a></div>
+
+  <div class="pr-faq" data-reveal>
+    <h3>Questions</h3>
+    <details><summary>Can I start with the Free plan?</summary><p>Yes. The Free plan has no time limit. Upgrade whenever you want billing, online ordering or a POS machine.</p></details>
+    <details><summary>What does “per outlet” mean?</summary><p>Each restaurant location has its own menu, QR codes, team logins and settings, and is priced on its own.</p></details>
+    <details><summary>Do I pay extra for staff logins or counters?</summary><p>No. Manager, kitchen and waiter logins and your billing counters are included in the plans that have those features.</p></details>
+    <details><summary>Is GST included?</summary><p>No. Prices exclude GST, which is added on your invoice.</p></details>
+    <details><summary>Do you sell the POS machine or printer?</summary><p>No. The Premium plan connects to your Pine Labs machine, wired to your counter PC or over the internet. Bills print on any printer your browser can use.</p></details>
+    <details><summary>Will you set up my menu?</summary><p>Yes. Send us an enquiry and our team will enter your dishes, or you can add them yourself from our ready-made library.</p></details>
+    <details><summary>How do I get help?</summary><p>Call or message us on WhatsApp<% if (contact) { %>, or email <a href="mailto:<%= contact %>"><%= contact %></a><% } %>. Every plan includes support.</p></details>
+  </div>
+</div></section>
+
 <section class="lp-sec lp-grey lp-grey2"><div class="lp-wrap">
   <div class="lp-banner" data-reveal="scale">
     <div class="lp-plates" aria-hidden="true"><img decoding="async" src="/img/rice.jpg" alt="" loading="lazy" width="640" height="480"><img decoding="async" src="/img/pizza.jpg" alt="" loading="lazy" width="640" height="480"></div>
@@ -313,4 +354,16 @@ const dishes = [
     <p class="lp-copy2">© <%= new Date().getFullYear() %> Food Lens. <a href="https://falfox.com" target="_blank" rel="noopener">A <b>Falfox</b> Product</a>. All rights reserved.</p>
   </div>
 </footer>
+<script>
+(function () { // monthly / yearly switch for the pricing cards
+  var t = document.getElementById('prToggle'); if (!t) return;
+  var fmt = function (n) { return '₹' + Number(n).toLocaleString('en-IN'); };
+  t.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-bill]'); if (!b) return; var y = b.dataset.bill === 'yearly';
+    t.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    document.querySelectorAll('#prGrid .pr-price b[data-m]').forEach(function (el) { el.textContent = fmt(y ? el.dataset.y : el.dataset.m); });
+    document.querySelectorAll('#prGrid .pr-bill[data-bill-m]').forEach(function (el) { el.textContent = y ? el.dataset.billY : el.dataset.billM; });
+  });
+})();
+</script>
 </body></html>
