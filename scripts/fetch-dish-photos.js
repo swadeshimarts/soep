@@ -9,7 +9,7 @@ const sharp = require('sharp');
 process.env.MONGODB_URI ||= 'mongodb://unused'; // the catalog module only needs this to load; nothing connects
 const { CATALOG } = require('../lib/catalog');
 
-const UA = { 'User-Agent': 'FoodLensMenuBot/1.0 (https://digital-menu.falfox.com; menu photo helper)' };
+const UA = { 'User-Agent': 'FoodLensMenuBot/1.0 (https://foodlens.falfox.com; menu photo helper)' };
 const LIMIT = process.argv.includes('--limit') ? Number(process.argv[process.argv.indexOf('--limit') + 1]) : Infinity;
 const OUT = path.join(__dirname, '..', 'public', 'img', 'dishes'), INDEX = path.join(OUT, 'index.json');
 fs.mkdirSync(OUT, { recursive: true });
