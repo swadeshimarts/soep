@@ -468,3 +468,15 @@ html.lenis,html.lenis body{height:auto}
 .lp-navbar:not(.scrolled) .lp-logo .lg-color{display:none} .lp-navbar:not(.scrolled) .lp-logo .lg-white{display:block}
 .lp-foot .lp-logo img{height:46px;margin:0 auto 4px}
 @media(max-width:560px){.lp-logo img{height:28px}}
+
+/* Register / Enquiry buttons: space between them */
+.lp-bt .lp-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+/* footer: the Built by block */
+.lp-by{display:inline-block;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px 16px 12px;min-width:236px}
+.lp-by .lp-fx{display:block!important;text-align:center;border:0;background:linear-gradient(135deg,rgba(255,24,68,.28),rgba(255,24,68,.08));border-radius:12px;padding:11px 14px;font-size:.92rem!important;margin:0 0 12px!important}
+.lp-sites{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lp-sites a{display:flex!important;align-items:center;gap:10px;margin:0!important;padding:9px 11px;border-radius:10px;font-size:.84rem!important;color:#f1f1f1;transition:background .2s}
+.lp-sites a:hover{background:rgba(255,255,255,.09);color:#fff}
+.lp-sites svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--red);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:860px){.lp-fr .lp-by{margin-left:auto}}
+@media(max-width:859px){.lp-by{display:block;max-width:300px;margin:0 auto}}
