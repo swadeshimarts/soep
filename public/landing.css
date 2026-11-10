@@ -471,3 +471,6 @@ html.lenis,html.lenis body{height:auto}
 
 /* Register / Enquiry buttons: space between them */
 .lp-bt .lp-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+/* "On your table": the photo of the iPhone showing the dish in AR */
+.ar-photo{position:relative;z-index:1;max-width:440px;margin:0 auto;border-radius:28px;overflow:hidden;box-shadow:0 50px 90px -30px rgba(255,24,68,.55)}
+.ar-photo img{display:block;width:100%;height:auto}
