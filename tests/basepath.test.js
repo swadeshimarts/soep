@@ -26,11 +26,11 @@ const get = (p, headers) => fetch(base + p, { headers, redirect: 'manual' });
 
 test('pages, scripts and styles carry the prefix; nothing is served outside it', async () => {
   const landing = await (await get('/digital-menu/')).text();
-  assert.match(landing, /href="\/digital-menu\/style\.css"/);
+  assert.match(landing, /href="\/digital-menu\/style\.css(\?v=[0-9a-z]+)?"/);
   assert.match(landing, /href="\/digital-menu\/login"/);
   assert.doesNotMatch(landing, /(href|src)="\/(?!digital-menu)/);
   const login = await (await get('/digital-menu/login')).text();
-  assert.match(login, /src="\/digital-menu\/app\.js"/);
+  assert.match(login, /src="\/digital-menu\/app\.js(\?v=[0-9a-z]+)?"/);
   assert.match(login, /'\/digital-menu\/dashboard'/);
   const appjs = await get('/digital-menu/app.js');
   assert.match(appjs.headers.get('content-type'), /javascript/);
@@ -55,7 +55,7 @@ test('api, login cookie, menu link and docs all live under the prefix', async ()
   assert.equal(r.menu_url, `http://test.local/digital-menu/m/${r.slug}`);   // what the QR code encodes
   const menu = await get(`/digital-menu/m/${r.slug}`);
   assert.equal(menu.status, 200);
-  assert.match(await menu.text(), /src="\/digital-menu\/app\.js"/);
+  assert.match(await menu.text(), /src="\/digital-menu\/app\.js(\?v=[0-9a-z]+)?"/);
   assert.equal((await get('/digital-menu/m/nope-nope')).status, 404);
   const spec = await (await get('/digital-menu/api/v1/openapi.json')).json();
   assert.equal(spec.servers[0].url, '/digital-menu/api/v1');

@@ -52,6 +52,7 @@ test('pages are served', async () => {
   assert.match(html, /class="rbtn solid sm lp-loginbtn" href="\/login"/);          // the header Login is a real button
   assert.match(html, /wa\.me\/919840195428\?text=/);                               // Register / Enquiry open WhatsApp (Falfox's enquiry route)
   assert.match(html, /class="ar-photo"/);                                             // the AR "dish on the table" demo
+  assert.match(html, /href="\/style\.css\?v=[0-9a-z]+"/, 'page links carry a version so phones and the CDN fetch a changed file straight away');
   assert.doesNotMatch(html, /A Peek At/);
   assert.match(html, /id="wy-demo"/);                                               // the animated "Why restaurants love it" demo
   assert.match(html, /Why <em>Restaurants<\/em> Love It/);
