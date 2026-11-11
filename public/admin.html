@@ -320,8 +320,11 @@ document.addEventListener('click', async (e) => {
       });
     } else if (id('sticker')) {
       const r = get(id('sticker')), base = `/api/v1/admin/restaurants/${r.id}/sticker.png`;
-      const m = openModal({ title: `QR sticker · ${r.name}`, sub: 'The restaurant\'s menu QR and logo on the approved sticker design.', wide: true, html: `<div class="sticker-prev"><img src="${base}?size=900&v=${Date.now()}" alt="QR sticker for ${esc(r.name)}"></div>
+      const m = openModal({ title: `QR sticker · ${r.name}`, sub: 'The restaurant\'s menu QR and logo on the approved sticker design.', wide: true, html: `<div class="sticker-prev"><div class="sticker-load" data-load><i></i><span>Making the sticker…</span></div><img hidden src="${base}?size=1400&v=${Date.now()}" alt="QR sticker for ${esc(r.name)}"></div>
         <div class="card-foot"><button type="button" class="ghost" data-close>Close</button><button type="button" class="ghost" data-print>Print</button><a class="btn" href="${base}?download=1" download>Download PNG</a></div>` });
+      m.querySelector('.modal-box').style.maxWidth = '860px'; // a big square preview, easy to see and recognise
+      const pic = $('.sticker-prev img', m), done = () => { $('[data-load]', m)?.remove(); pic.hidden = false; };
+      pic.addEventListener('load', done); pic.addEventListener('error', () => { $('[data-load] span', m).textContent = 'Could not make the sticker. Close and try again.'; $('[data-load] i', m).remove(); });
       $('[data-print]', m).addEventListener('click', () => { const w = window.open('', '_blank'); if (!w) return toast('Allow pop-ups to print');
         const d = w.document; d.title = 'QR sticker'; d.body.style.margin = '0'; const im = d.createElement('img'); im.style.cssText = 'width:100%;display:block';
         im.onload = () => setTimeout(() => w.print(), 200); im.src = `${location.origin}${base}?size=1600`; d.body.appendChild(im); });
