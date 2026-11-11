@@ -100,7 +100,7 @@ function render() {
       <td>${r.paid ? '<span class="pill ok">Paid</span>' : '<span class="pill warn">Pending</span>'}</td><td>${r.item_count}</td>
       <td>${r.active ? '<span class="pill ok">Active</span>' : '<span class="pill bad">Inactive</span>'}</td>
       <td><div class="actions" style="flex-wrap:nowrap"><button class="sm" data-menu="${r.id}">Manage menu</button><button class="sm ghost" data-view="${r.id}">View</button><button class="sm ghost" data-edit="${r.id}">Edit</button>
-        <button class="sm ghost" data-reset="${r.id}">Reset password</button><button class="sm ${r.active ? 'danger' : 'ghost'}" data-toggle="${r.id}">${r.active ? 'Deactivate' : 'Activate'}</button><button class="sm danger" data-del="${r.id}">Delete</button></div></td></tr>`).join('')
+        <button class="sm ghost" data-sticker="${r.id}" ${r.logo ? '' : 'disabled title="Upload the restaurant logo first (Edit)"'}>Sticker</button>        <button class="sm ghost" data-reset="${r.id}">Reset password</button><button class="sm ${r.active ? 'danger' : 'ghost'}" data-toggle="${r.id}">${r.active ? 'Deactivate' : 'Activate'}</button><button class="sm danger" data-del="${r.id}">Delete</button></div></td></tr>`).join('')
   }</tbody></table>` : `<p class="empty">${restaurants.length ? 'No restaurants match your search or filter.' : 'No restaurants yet. Use “Onboard restaurant” to add the first one.'}</p>`;
 }
 ['input', 'change'].forEach((ev) => ['#rSearch', '#rStatus'].forEach((id) => $(id).addEventListener(ev, render)));
@@ -299,18 +299,32 @@ document.addEventListener('click', async (e) => {
         <div><label>City</label><select name="city">${cityOptions(r.city)}</select></div><div><label>Onboarding price (₹)</label><input name="price_paid" type="number" min="0" step="1" value="${r.price_paid}" required></div>
         <div><label>Pricing plan</label><select name="plan">${planOptions(r.plan)}</select></div><div><label>Validity</label><select name="plan_type"><option value="one_time" ${r.plan_expires ? '' : 'selected'}>One time</option><option value="limited" ${r.plan_expires ? 'selected' : ''}>Limited</option></select></div>
         <div data-validwrap><label>Valid until</label><input name="plan_expires" type="date" value="${esc(r.plan_expires)}"></div></div>
+        <label>Restaurant logo <span class="muted small">· shown on the menu, and needed for the QR sticker</span></label>
+        <div class="logo-edit"><span class="logo-prev" id="lgPrev">${r.logo ? `<img src="${esc(r.logo)}" alt="">` : '<span class="muted small">No logo</span>'}</span>
+          <input type="file" id="lgFile" accept="image/png,image/jpeg,image/webp"><button type="button" class="ghost sm" id="lgRemove" ${r.logo ? '' : 'hidden'}>Remove</button></div>
         <label>New login password <span class="muted small">· leave blank to keep the current one</span></label>
         <div class="pw-row"><input name="password" minlength="6" placeholder="Unchanged" autocomplete="new-password"><button type="button" class="ghost" data-genpw>Generate</button></div>
         <label class="check"><input type="checkbox" name="paid" ${r.paid ? 'checked' : ''}> Onboarding payment received</label><div class="err" id="editErr" role="alert"></div>
         <div class="card-foot"><button type="button" class="ghost" data-close>Cancel</button><button>Save changes</button></div></form>` });
       const form = $('#editForm', m); planToggle(form); wireGenerate(form);
+      let logoData = null, logoGone = false; // a new logo is resized in the browser; Remove clears the current one
+      $('#lgFile', m).addEventListener('change', async (ev) => { const file = ev.target.files[0]; if (!file) return;
+        try { logoData = await resizeImage(file, { max: 600, type: 'image/png' }); logoGone = false; $('#lgPrev', m).innerHTML = `<img src="${logoData}" alt="">`; $('#lgRemove', m).hidden = false; } catch (er) { $('#editErr', m).textContent = er.message; } });
+      $('#lgRemove', m).addEventListener('click', () => { logoData = null; logoGone = true; $('#lgFile', m).value = ''; $('#lgPrev', m).innerHTML = '<span class="muted small">No logo</span>'; $('#lgRemove', m).hidden = true; });
       form.addEventListener('submit', async (ev) => {
-        ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.target)); f.paid = ev.target.elements.paid.checked; if (!f.password) delete f.password;
+        ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.target)); f.paid = ev.target.elements.paid.checked; if (!f.password) delete f.password; if (logoData) f.logo = logoData; else if (logoGone) f.remove_logo = true;
         try {
           const out = await api(`/api/v1/admin/restaurants/${r.id}`, 'PATCH', f); closeModal(); toast('Restaurant updated'); await load();
           if (f.password) credentialsModal('Password changed', out, f.password);
         } catch (er) { $('#editErr', m).textContent = er.message; }
       });
+    } else if (id('sticker')) {
+      const r = get(id('sticker')), base = `/api/v1/admin/restaurants/${r.id}/sticker.png`;
+      const m = openModal({ title: `QR sticker · ${r.name}`, sub: 'The restaurant\'s menu QR and logo on the approved sticker design.', wide: true, html: `<div class="sticker-prev"><img src="${base}?size=900&v=${Date.now()}" alt="QR sticker for ${esc(r.name)}"></div>
+        <div class="card-foot"><button type="button" class="ghost" data-close>Close</button><button type="button" class="ghost" data-print>Print</button><a class="btn" href="${base}?download=1" download>Download PNG</a></div>` });
+      $('[data-print]', m).addEventListener('click', () => { const w = window.open('', '_blank'); if (!w) return toast('Allow pop-ups to print');
+        const d = w.document; d.title = 'QR sticker'; d.body.style.margin = '0'; const im = d.createElement('img'); im.style.cssText = 'width:100%;display:block';
+        im.onload = () => setTimeout(() => w.print(), 200); im.src = `${location.origin}${base}?size=1600`; d.body.appendChild(im); });
     } else if (id('reset')) {
       const r = get(id('reset'));
       if (await confirmDialog({ title: `Reset password for ${r.name}?`, message: 'A new password is generated. The old one stops working immediately.', confirmText: 'Reset password' })) {

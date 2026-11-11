@@ -216,6 +216,15 @@ admin.get('/standee-orders/:id/qr.png', async (req, res) => {
   res.type('png').set('Content-Disposition', `attachment; filename="${r.slug}-menu-qr.png"`);
   res.send(await QRCode.toBuffer(`${BASE_URL}/m/${r.slug}`, { width: 1600, margin: 2, errorCorrectionLevel: 'H' }));
 });
+// the approved QR sticker for this restaurant (needs its logo): ?size= for a smaller preview, ?download=1 to save it
+admin.get('/restaurants/:id/sticker.png', async (req, res) => {
+  const r = await svc.getRestaurant(id(req));
+  if (!r.logo) throw new HttpError(400, 'Upload the restaurant\'s logo first');
+  const width = Math.min(Math.max(Number(req.query.size) || 2508, 300), 2508);
+  res.type('png').set('Cache-Control', 'no-store');
+  if (req.query.download) res.set('Content-Disposition', `attachment; filename="${r.slug}-qr-sticker.png"`);
+  res.send(await require('../lib/sticker').render({ url: `${BASE_URL}/m/${r.slug}`, logo: r.logo, width }));
+});
 admin.delete('/restaurants/:id', async (req, res) => { await svc.deleteRestaurant(id(req)); res.status(204).end(); });
 // Manage a restaurant's menu on its behalf (what the "Manage menu" button in the admin console uses).
 const adminMenu = express.Router({ mergeParams: true });

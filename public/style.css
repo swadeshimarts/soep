@@ -827,3 +827,10 @@ button.bl-item .bl-nm { padding: 10px 12px 12px; }
 .m-pow { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin: 14px 0 4px; color: var(--muted); font-size: 12px; text-decoration: none; } .m-pow img { height: 22px; width: auto; display: block; }
 
 .sd-foot img { height: 8px; width: auto; display: inline-block; vertical-align: middle; opacity: .9; } .sd-left .sd-foot img { height: 6px; } .sd-standcard .sd-foot img { height: 4px; }
+
+/* admin: restaurant logo field and the QR sticker preview */
+.logo-edit { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.logo-prev { display: grid; place-items: center; width: 120px; height: 64px; border: 1px dashed var(--line, #ccc); border-radius: 10px; background: #fff; overflow: hidden; }
+.logo-prev img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.logo-edit input[type=file] { flex: 1; min-width: 160px; }
+.sticker-prev { text-align: center; } .sticker-prev img { width: 100%; max-width: 520px; border-radius: 14px; box-shadow: 0 10px 30px -14px rgba(0,0,0,.45); }

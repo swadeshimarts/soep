@@ -900,3 +900,25 @@ test('plans: a restaurant on a plan gets exactly that plan\'s features; the admi
   await A('PUT', '/plans', { plans: pl.plans }); // put the starting plans back
   assert.equal((await feats(basic.token)).ordering, false);
 });
+
+test('QR sticker: the admin uploads the logo; the sticker needs it, shows the menu QR and the logo, and is admin only', async () => {
+  const sharp = require('sharp');
+  const admin = await login('admin@test.com', 'AdminPass123');
+  const id = S.b.rest.id, A = (m, u, json) => call(m, '/api/v1/admin' + u, { token: admin, json });
+  assert.equal((await A('GET', `/restaurants/${id}`)).body.logo, null);
+  assert.equal((await A('GET', `/restaurants/${id}/sticker.png`)).status, 400, 'no logo, no sticker');
+  const logo = 'data:image/png;base64,' + (await sharp({ create: { width: 400, height: 200, channels: 4, background: { r: 20, g: 90, b: 60, alpha: 1 } } }).png().toBuffer()).toString('base64');
+  const up = await A('PATCH', `/restaurants/${id}`, { logo });
+  assert.equal(up.status, 200, JSON.stringify(up.body)); assert.match(up.body.logo, /\/uploads\/.+\.png$/);
+  assert.equal((await A('GET', '/restaurants')).body.restaurants.find(r => r.id === id).logo, up.body.logo, 'the list tells the page a logo exists');
+  const full = await A('GET', `/restaurants/${id}/sticker.png?download=1`);
+  assert.equal(full.status, 200); assert.equal(full.headers.get('content-type'), 'image/png'); assert.match(full.headers.get('content-disposition'), /qr-sticker\.png/);
+  const meta = await sharp(full.body).metadata(); assert.equal(meta.width, 2508); assert.equal(meta.height, 2508);
+  const small = await sharp((await A('GET', `/restaurants/${id}/sticker.png?size=600`)).body).metadata(); assert.equal(small.width, 600);
+  // the logo really is drawn at the top left, left of the divider
+  const px = await sharp(full.body).extract({ left: 2 * 300, top: 2 * 105, width: 1, height: 1 }).raw().toBuffer();
+  assert.deepEqual([...px].slice(0, 3), [20, 90, 60]);
+  assert.equal((await call('GET', `/api/v1/admin/restaurants/${id}/sticker.png`, { token: S.a.owner })).status, 403, 'owners cannot use the admin sticker route');
+  const gone = await A('PATCH', `/restaurants/${id}`, { remove_logo: true });
+  assert.equal(gone.body.logo, null); assert.equal((await A('GET', `/restaurants/${id}/sticker.png`)).status, 400);
+});
