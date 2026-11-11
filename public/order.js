@@ -93,7 +93,7 @@ const Ordering = (() => {
     const d = draft || (draft = { mobile: saved.mobile || '', name: saved.name || nameFor(saved.mobile) || '', table: urlTable || saved.table || '' });
     const tableField = n > 0 && !urlTable
       ? `<select name="table" required><option value="">Choose your table</option>${Array.from({ length: n }, (_, k) => `<option value="${k + 1}" ${String(k + 1) === String(d.table) ? 'selected' : ''}>Table ${k + 1}</option>`).join('')}</select>`
-      : `<input name="table" required maxlength="20" placeholder="e.g. 7" value="${esc(d.table)}" ${urlTable ? 'readonly' : ''}>`;
+      : `<input name="table" required maxlength="20" placeholder="e.g. 7" enterkeyhint="next" autocapitalize="characters" autocomplete="off" value="${esc(d.table)}" ${urlTable ? 'readonly' : ''}>`;
     body().innerHTML = `<h2>Your order</h2><p class="muted small">${esc(data.restaurant.name)}</p>
       <div class="o-lines">${ls.map((l) => `<div class="o-line"><div class="nm"><b>${esc(l.item.name)}</b><small>${rupees(l.item.price)} each</small></div>
         <div class="m-step"><button type="button" data-q="-1" data-id="${l.id}" aria-label="One less">−</button><b>${l.qty}</b><button type="button" data-q="1" data-id="${l.id}" aria-label="One more">+</button></div>
@@ -101,10 +101,10 @@ const Ordering = (() => {
       ${charges().service || charges().gst ? `<div class="o-fee"><span>Subtotal</span><b>${rupees(subtotal())}</b></div>${chargeRows()}` : ''}
       <div class="o-sum"><span>Total</span><b>${rupees(charges().total)}</b></div>
       <p class="muted small">${prepay() ? (data.restaurant.pay_online ? 'You pay online when you place the order.' : 'Please pay at the counter when you place the order. The restaurant marks it paid.') : 'You pay after your meal, and can add a tip then.'}</p>
-      <form id="oForm" novalidate><label>Mobile number</label><input name="mobile" required type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="10-digit mobile number" value="${esc(d.mobile)}">
-      <label>Your name</label><input name="name" required maxlength="60" autocomplete="name" value="${esc(d.name)}">
+      <form id="oForm" novalidate><label>Mobile number</label><input name="mobile" required type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" maxlength="16" placeholder="10-digit mobile number" value="${esc(d.mobile)}">
+      <label>Your name</label><input name="name" required maxlength="60" autocomplete="name" autocapitalize="words" enterkeyhint="next" value="${esc(d.name)}">
       ${counter() ? '' : `<label>Table number${urlTable ? ' <span class="muted">(from your QR code)</span>' : ''}</label>${tableField}`}
-      <label for="oNote">Anything for the kitchen? <span class="muted">(optional)</span></label><textarea id="oNote" maxlength="200" rows="2">${esc(LS('dm_ordernote:' + slug) || '')}</textarea>
+      <label for="oNote">Anything for the kitchen? <span class="muted">(optional)</span></label><textarea id="oNote" maxlength="200" rows="2" enterkeyhint="done" autocapitalize="sentences">${esc(LS('dm_ordernote:' + slug) || '')}</textarea>
       <div class="err" id="oErr" role="alert"></div>
       <button class="o-btn" id="oSubmit">${submitLabel()}</button></form>`;
     const b = body(), form = b.querySelector('#oForm'), mob = form.elements.mobile, nm = form.elements.name; let auto = nm.value;
@@ -147,7 +147,7 @@ const Ordering = (() => {
         ${o.status === 'ready' ? `<p class="note">${counter() ? 'Your order is ready! Please collect it at the counter.' : 'Your food is ready!'}</p>` : ''}
         ${mine ? `<button class="o-btn ghost" type="button" data-open="${o.id}">Open full view</button>` : ''}</div>`; };
     body().innerHTML = `<h2>Track your order</h2><p class="muted small">Enter the mobile number you ordered with.</p>
-      <form id="oFind" novalidate><input name="mobile" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="10-digit mobile number" value="${esc(m)}">
+      <form id="oFind" novalidate><input name="mobile" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="search" maxlength="16" placeholder="10-digit mobile number" value="${esc(m)}">
       <div class="err" id="oFErr" role="alert"></div><button class="o-btn" id="oFGo">Check status</button></form>
       ${found ? (found.length ? `<div class="o-results"><div class="o-card-top"><span class="muted small">Orders from the last 24 hours</span><button type="button" class="o-refresh" id="oFRefresh">↻ Refresh</button></div>${found.map(card).join('')}</div>` : '<p class="muted" style="margin-top:14px">No orders found for this number in the last 24 hours.</p>') : ''}`;
     const b = body(), form = b.querySelector('#oFind');
@@ -211,7 +211,7 @@ const Ordering = (() => {
     const sel = chips.find((c) => c.amt === o.tip) ? '' : (o.tip ? 'custom' : '');
     return `<div class="o-pay"><h3>Pay your bill</h3><p class="muted small">Add a tip if you’d like. It goes to the team.</p>
       <div class="o-chips" id="oTips">${chips.map((c) => `<button type="button" class="${o.tip === c.amt ? 'on' : ''}" data-tip="${c.amt}">${c.label}${c.amt ? `<small>${rupees(c.amt)}</small>` : ''}</button>`).join('')}<button type="button" class="${sel}" id="oCustomTip">Other</button></div>
-      <div class="o-custom ${sel ? '' : 'hidden'}" id="oCustomBox"><input id="oTipIn" type="number" min="0" step="1" inputmode="numeric" placeholder="Tip amount (₹)" value="${o.tip || ''}"><button type="button" class="o-btn ghost" id="oTipSet">Set tip</button></div>
+      <div class="o-custom ${sel ? '' : 'hidden'}" id="oCustomBox"><input id="oTipIn" type="number" min="0" step="1" inputmode="numeric" enterkeyhint="done" placeholder="Tip amount (₹)" value="${o.tip || ''}"><button type="button" class="o-btn ghost" id="oTipSet">Set tip</button></div>
       <div class="o-sum"><span>Total to pay</span><b>${rupees(o.total)}</b></div>
       ${data.restaurant.pay_online ? `<button class="o-btn" type="button" id="oPayOnline">Pay ${rupees(o.total)} online</button>` : ''}
       ${o.payment.requested === 'counter' ? '<p class="note">We’ve told the restaurant you’ll pay at the counter. A team member will come to you.</p>' : `<button class="o-btn ${data.restaurant.pay_online ? 'ghost' : ''}" type="button" id="oPayCounter">Pay at the counter</button>`}</div>`;

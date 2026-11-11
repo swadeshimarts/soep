@@ -836,3 +836,41 @@ button.bl-item .bl-nm { padding: 10px 12px 12px; }
 .sticker-prev { display: grid; place-items: center; } .sticker-prev img { display: block; width: min(100%, 70vh); aspect-ratio: 1; border-radius: 16px; box-shadow: 0 14px 36px -16px rgba(0,0,0,.5); }
 .sticker-load { display: grid; place-items: center; align-content: center; gap: 14px; width: min(100%, 70vh); aspect-ratio: 1; border-radius: 16px; background: #f6f6f6; color: #666; font-size: .9rem; }
 .sticker-load i { width: 38px; height: 38px; border-radius: 50%; border: 4px solid #e2e2e2; border-top-color: var(--red, #ff1844); animation: spin .8s linear infinite; }
+
+/* ---- guest menu on phones (Android and iOS): timing pill, bigger touch targets, keyboard-safe sheets, calm scrolling ---- */
+html { -webkit-tap-highlight-color: transparent; }
+body.menu-page button, body.menu-page a, body.menu-page select, body.menu-page summary { touch-action: manipulation; } /* no double-tap zoom or tap delay */
+body.menu-page .m-card, body.menu-page .m-add, body.menu-page .m-step, body.menu-page .chip, body.menu-page .o-bar, body.menu-page .m-open { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body.menu-page .m-card:active { transform: scale(.985); } body.menu-page .m-card { transition: transform .12s ease; }
+body.menu-page .m-add:active, body.menu-page .o-btn:active, body.menu-page .o-bar:active, body.menu-page .chip:active { transform: scale(.97); }
+/* restaurant timing: a tappable pill in the header */
+body.menu-page .m-open { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; padding: 8px 8px 8px 12px; border: 0; font-family: inherit; font-size: 13.5px; cursor: pointer; max-width: 100%; text-align: left; }
+.m-open svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.m-open > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.m-open i { font-style: normal; flex: none; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.75); }
+.m-hsheet { padding-top: 22px; } .m-hsheet h2 { margin: 0 40px 10px 0; } .m-hsheet .m-open { margin: 0 0 12px; pointer-events: none; }
+.m-hlist { display: grid; } .m-hlist div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 4px; border-top: 1px solid var(--line); font-size: 15px; }
+.m-hlist .today { background: #fff5e9; border-radius: 10px; padding-inline: 10px; border-top-color: transparent; font-weight: 700; } .m-hlist .today em { font-style: normal; font-size: 11px; background: #ff1844; color: #fff; padding: 2px 7px; border-radius: 99px; margin-left: 6px; vertical-align: 1px; }
+/* the search and category bar */
+body.menu-page .m-bar { padding-top: max(10px, env(safe-area-inset-top)); padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+body.menu-page .m-sec { scroll-margin-top: calc(var(--barh, 112px) + 6px); }
+body.menu-page .m-chips { scroll-snap-type: x proximity; overscroll-behavior-x: contain; } body.menu-page .chip { scroll-snap-align: center; min-height: 40px; }
+body.menu-page .m-wrap { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+body.menu-page .m-foot { padding-bottom: calc(34px + env(safe-area-inset-bottom)); }
+@media (max-width: 900px) {
+  /* 16px text in a field stops iPhones zooming the page when it is tapped */
+  body.menu-page input, body.menu-page select, body.menu-page textarea { font-size: 16px; }
+  body.menu-page .m-search input { min-height: 46px; }
+  body.menu-page .m-step button { width: 36px; height: 36px; } body.menu-page .m-step b { min-width: 24px; }
+  body.menu-page .m-add { padding: 9px 18px; min-height: 38px; }
+  body.menu-page .sheet-close, body.menu-page .o-x { width: 42px; height: 42px; }
+  body.menu-page .o-sheetctl .m-step button { width: 44px; height: 44px; }
+  body.menu-page .o-btn { min-height: 50px; }
+  body.menu-page .m-act { padding: 11px 18px; }
+}
+/* sheets: sized to what is visible (not under the keyboard or browser bars), contained scrolling, safe areas */
+body.menu-page .sheet-box { max-height: min(92dvh, calc(var(--vvh, 100dvh) * .96)); overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: env(safe-area-inset-bottom); }
+body.menu-page .o-box { max-height: min(92dvh, calc(var(--vvh, 100dvh) * .96)); overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-padding-bottom: 120px; }
+body.menu-page .sheet, body.menu-page .o-sheet { overscroll-behavior: contain; }
+body.kb-open .o-dock { display: none; } /* the bottom order bar steps aside while the keyboard is open */
+@media (prefers-reduced-motion: reduce) { body.menu-page .m-card, body.menu-page .m-card:active { transition: none; transform: none; } .sheet-box { animation: none; } }

@@ -11,6 +11,7 @@
 <script src="/app.js"></script>
 <script src="/order.js"></script>
 <script src="/ar.js"></script>
+<script src="/mobile.js"></script>
 <script>
 const slug = location.pathname.split('/').pop();
 let data;
@@ -75,6 +76,20 @@ function openState(hours) { // { open, text } in the restaurant's time (India), 
   for (let k = 1; k <= 7; k++) { const d = hours[DAYS[(i + k) % 7][0]]; if (d && !d.closed) return { open: false, text: `Closed · opens ${k === 1 ? 'tomorrow' : DAYS[(i + k) % 7][1]} ${t12(d.open)}` }; }
   return { open: false, text: 'Closed' };
 }
+const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+function todayKey() { const w = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', weekday: 'short' }).format(new Date()).toLowerCase().slice(0, 3); return DAYS.find(([k]) => k === w)?.[0]; }
+function openHours(r) { // a sheet with every day's timing, today in bold, and whether the restaurant is open right now
+  const st = openState(r.hours), today = todayKey();
+  const el = document.createElement('div'); el.className = 'sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Opening hours');
+  el.innerHTML = `<div class="sheet-wrap"><button class="sheet-close" aria-label="Close">✕</button><div class="sheet-box"><div class="sheet-body m-hsheet"><h2>Opening hours</h2>
+    ${st ? `<div class="m-open ${st.open ? 'on' : ''}">${esc(st.text)}</div>` : ''}
+    <div class="m-hlist">${DAYS.map(([k, n]) => `<div class="${k === today ? 'today' : ''}"><span>${n}${k === today ? ' <em>Today</em>' : ''}</span><b>${r.hours[k]?.closed || !r.hours[k] ? 'Closed' : `${t12(r.hours[k].open)} – ${t12(r.hours[k].close)}`}</b></div>`).join('')}</div>
+    <p class="muted small">Times are in Indian Standard Time (IST).</p></div></div></div>`;
+  const close = () => { el.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', onKey); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('.sheet-close')) close(); });
+  document.addEventListener('keydown', onKey); document.body.appendChild(el); document.body.style.overflow = 'hidden';
+}
 function infoBlock(r) {
   const wa = r.whatsapp ? r.whatsapp.replace(/\D/g, '') : '', btn = (href, label, ext = true) => `<a class="m-act" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${label}</a>`;
   const acts = [r.phone && btn(`tel:${r.phone}`, 'Call', false), wa && btn(`https://wa.me/${wa}`, 'WhatsApp'), r.maps_url && btn(r.maps_url, 'Directions'), r.instagram && btn(r.instagram, 'Instagram'), r.website && btn(r.website, 'Website'), r.email && btn(`mailto:${r.email}`, 'Email', false)].filter(Boolean).join('');
@@ -89,8 +104,8 @@ function infoBlock(r) {
   const r = data.restaurant;
   document.title = `${r.name} · Menu`;
   $('#app').innerHTML = `
-    <header class="m-hero">${r.logo ? `<img src="${esc(r.logo)}" alt="">` : ''}<h1>${esc(r.name)}</h1>${r.tagline ? `<p>${esc(r.tagline)}</p>` : ''}${r.city ? `<div class="small">${esc(r.city)}</div>` : ''}${(() => { const st = openState(r.hours); return st ? `<div class="m-open ${st.open ? 'on' : ''}">${esc(st.text)}</div>` : ''; })()}</header>
-    <div class="m-bar"><div class="m-search"><input type="search" id="q" placeholder="Search dishes" aria-label="Search dishes" autocomplete="off"><div id="layout"></div></div><div class="m-chips" id="chips" role="tablist"></div></div>
+    <header class="m-hero">${r.logo ? `<img src="${esc(r.logo)}" alt="">` : ''}<h1>${esc(r.name)}</h1>${r.tagline ? `<p>${esc(r.tagline)}</p>` : ''}${r.city ? `<div class="small">${esc(r.city)}</div>` : ''}${(() => { const st = openState(r.hours); return st ? `<button type="button" class="m-open ${st.open ? 'on' : ''}" id="openPill" aria-haspopup="dialog">${CLOCK}<span id="openText">${esc(st.text)}</span><i aria-hidden="true">Timings ›</i></button>` : ''; })()}</header>
+    <div class="m-bar"><div class="m-search"><input type="search" id="q" placeholder="Search dishes" aria-label="Search dishes" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" inputmode="search"><div id="layout"></div></div><div class="m-chips" id="chips" role="tablist"></div></div>
     <main class="m-wrap" id="sections"></main>
     ${infoBlock(r)}
     <footer class="m-foot">${r.address ? esc(r.address) + '<br>' : ''}${r.phone ? `<a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>` : ''}<br><a class="m-pow" href="/" target="_blank" rel="noopener" aria-label="Powered by Food Lens"><span>Powered by</span><img src="/img/food-lens-logo-dark.png" alt="Food Lens" width="720" height="144"></a><br><a class="fx" href="https://falfox.com" target="_blank" rel="noopener">A <b>Falfox</b> Product</a></footer>`;
@@ -104,7 +119,12 @@ function infoBlock(r) {
   addEventListener('scroll', () => { // at the very bottom of a short menu, highlight the last category
     if (Date.now() > lockUntil && innerHeight + scrollY >= document.documentElement.scrollHeight - 4) { const last = [...document.querySelectorAll('.m-sec')].pop(); if (last) setActive(last.dataset.cat, false); }
   }, { passive: true });
-  $('#q').addEventListener('input', (e) => render(e.target.value));
+  if (r.hours) {
+    $('#openPill')?.addEventListener('click', () => openHours(r));
+    setInterval(() => { const st = openState(r.hours), pill = $('#openPill'); if (st && pill) { $('#openText').textContent = st.text; pill.classList.toggle('on', st.open); } }, 60000); // "Open now" stays right while the page is left open
+  }
+  FoodMobile.watchBar();
+  let qt; $('#q').addEventListener('input', (e) => { clearTimeout(qt); const v = e.target.value; qt = setTimeout(() => render(v), 120); }); // one redraw after the typing pauses, easier on low-end phones
   $('#chips').addEventListener('click', (e) => {
     const c = e.target.closest('.chip'); if (!c) return;
     lockUntil = Date.now() + 1000; setActive(c.dataset.cat); document.getElementById('cat-' + c.dataset.cat)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
