@@ -14,9 +14,20 @@
     const hero = document.querySelector('.lp-hero');
     const navH = () => (navbar ? navbar.offsetHeight : 0);
 
+    /* ---- phone header: the menu button opens the links as a card ---- */
+    const burger = document.getElementById('burger'), panel = document.getElementById('panel');
+    if (burger && panel) {
+      const setMenu = (open) => { navbar && navbar.classList.toggle('menu-open', open); panel.classList.toggle('open', open); burger.classList.toggle('on', open); burger.setAttribute('aria-expanded', open); burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); };
+      burger.addEventListener('click', () => setMenu(!panel.classList.contains('open')));
+      document.addEventListener('click', (e) => { if (!e.target.closest('#panel, #burger')) setMenu(false); else if (e.target.closest('#panel a')) setMenu(false); });
+      addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+      addEventListener('scroll', () => { if (panel.classList.contains('open')) setMenu(false); }, { passive: true });
+      matchMedia('(min-width: 821px)').addEventListener?.('change', () => setMenu(false));
+    }
+
     /* ---- soft inertial scrolling (Lenis). Touch keeps the phone's own native momentum. ---- */
     let lenis = null;
-    if (!reduce && window.Lenis) {
+    if (!reduce && window.Lenis && fine) { // phones keep the browser's own momentum scrolling: smoother, and no extra work per frame
       lenis = new window.Lenis({ lerp: .085, wheelMultiplier: .9, smoothWheel: true, syncTouch: false });
       const frame = (t) => { lenis.raf(t); requestAnimationFrame(frame); };
       requestAnimationFrame(frame);
@@ -86,7 +97,7 @@
       const sc = y > 8;
       if (sc !== wasScrolled) { wasScrolled = sc; navbar && navbar.classList.toggle('scrolled', sc); }
       prog && (prog.style.transform = `scaleX(${maxScroll > 0 ? Math.min(1, y / maxScroll).toFixed(4) : 0})`);
-      if (stageEl && !reduce && y < heroH) stageEl.style.transform = `translate3d(0,${(y * -.05).toFixed(1)}px,0)`;
+      if (stageEl && !reduce && fine && y < heroH) stageEl.style.transform = `translate3d(0,${(y * -.05).toFixed(1)}px,0)`;
       spyUpdate(y);
     }
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });

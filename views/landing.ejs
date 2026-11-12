@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Food Lens · QR menus for restaurants · A Falfox Product</title>
 <meta name="description" content="Give your restaurant a digital menu. Guests scan a QR code and browse your full menu with photos and prices on their phone. A Falfox product.">
 <meta name="theme-color" content="#fff5e9">
@@ -64,11 +64,15 @@ const dishes = [
 <div class="lp-navbar" id="navbar"><div class="lp-wrap">
   <div class="lp-nav">
     <a class="lp-logo" href="#top" aria-label="Food Lens"><img class="lg-color" src="/img/food-lens-logo.png" alt="Food Lens" width="720" height="144"><img class="lg-white" src="/img/food-lens-logo-white.png" alt="" aria-hidden="true" width="720" height="144"></a>
-    <nav class="lp-links" id="links" aria-label="Main">
-      <i class="lp-ind" aria-hidden="true"></i>
-      <a href="#top">Home</a><a href="#features">Features</a><a href="#ar">On your table</a><a href="#how">How it works</a><a href="#pricing">Pricing</a>
-    </nav>
-    <div class="lp-auth"><a class="rbtn solid sm lp-loginbtn" href="/login">Login</a><a class="rbtn line sm" href="<%= REGISTER %>" target="_blank" rel="noopener">Register</a></div>
+    <div class="lp-panel" id="panel">
+      <nav class="lp-links" id="links" aria-label="Main">
+        <i class="lp-ind" aria-hidden="true"></i>
+        <a href="#top">Home</a><a href="#features">Features</a><a href="#ar">On your table</a><a href="#how">How it works</a><a href="#pricing">Pricing</a>
+      </nav>
+      <div class="lp-panel-cta"><a class="rbtn solid" href="<%= REGISTER %>" target="_blank" rel="noopener">Register</a><a class="rbtn line" href="<%= ENQUIRY %>" target="_blank" rel="noopener">Enquiry</a></div>
+    </div>
+    <div class="lp-auth"><a class="rbtn solid sm lp-loginbtn" href="/login">Login</a><a class="rbtn line sm lp-reg" href="<%= REGISTER %>" target="_blank" rel="noopener">Register</a></div>
+    <button type="button" class="lp-burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="panel"><i></i><i></i><i></i></button>
   </div>
 </div></div>
 
@@ -341,7 +345,7 @@ const dishes = [
   <div class="pr-ent" data-reveal><div><h3>Several outlets or a restaurant chain?</h3><p>Tell us how many outlets you run and we will quote a price for the whole group, with set-up and training for your team.</p></div><a class="rbtn solid" href="<%= ENQUIRY %>" target="_blank" rel="noopener">Get a quote</a></div>
 
   <div class="pr-faq" data-reveal>
-    <h3>Questions</h3>
+    <h3>FAQ</h3>
     <details><summary>Can I start with the Basic plan?</summary><p>Yes. Basic gives you the digital menu and QR code for ₹99 a month. Upgrade whenever you want billing, online ordering or a POS machine.</p></details>
     <details><summary>What does “per outlet” mean?</summary><p>Each restaurant location has its own menu, QR codes, team logins and settings, and is priced on its own.</p></details>
     <details><summary>Do I pay extra for staff logins or counters?</summary><p>No. Manager, kitchen and waiter logins and your billing counters are included in the plans that have those features.</p></details>
@@ -355,7 +359,8 @@ const dishes = [
 <section class="lp-sec lp-grey lp-grey2"><div class="lp-wrap">
   <div class="lp-banner" data-reveal="scale">
     <div class="lp-plates" aria-hidden="true"><img decoding="async" src="/img/rice.jpg" alt="" loading="lazy" width="640" height="480"><img decoding="async" src="/img/pizza.jpg" alt="" loading="lazy" width="640" height="480"></div>
-    <div class="lp-bt"><h2>Ready to go digital?</h2><p>Register your restaurant, or send us an enquiry and we will set up your menu for you.</p>
+    <div class="lp-bt"><span class="lp-m lp-bt-chip">Get started today</span><h2>Ready to go digital?</h2><p>Register your restaurant, or send us an enquiry and we will set up your menu for you.</p>
+      <ul class="lp-m lp-bt-pts"><li>Set-up help from our team</li><li>Support on phone and WhatsApp</li><li>Start with Basic, upgrade when you grow</li></ul>
       <div class="lp-cta"><a class="rbtn white" href="<%= REGISTER %>" target="_blank" rel="noopener">Register</a><a class="rbtn ghostw" href="<%= ENQUIRY %>" target="_blank" rel="noopener">Enquiry</a></div></div>
     <div class="lp-qrbig" aria-hidden="true"><svg viewBox="0 0 120 60"><path d="M4 50C14 8 60 -4 100 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M92 14l10 11-14 3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b>QR</b></div>
   </div>

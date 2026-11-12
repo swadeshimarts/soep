@@ -493,3 +493,102 @@ html.lenis,html.lenis body{height:auto}
 .ft-card li::before{content:'✓';position:absolute;left:0;top:1px;width:17px;height:17px;border-radius:50%;background:var(--red);color:#fff;font-size:.68rem;font-weight:800;display:grid;place-items:center;line-height:1}
 .ft-note{text-align:center;color:var(--tx2);font-size:.85rem;margin:26px 0 0} .ft-note a{color:var(--red);font-weight:600}
 @media(min-width:1000px){.ft-card:last-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(220px,.6fr) 1.4fr;column-gap:34px;align-items:center}.ft-card:last-child .ft-ico,.ft-card:last-child h3,.ft-card:last-child .ft-sub{grid-column:1}.ft-card:last-child ul{grid-column:2;grid-row:1/4;grid-template-columns:1fr 1fr;gap:12px 26px}}
+
+/* =========================================================================================
+   Phones: a fixed-width page (no zoom, no sideways scroll), a proper header with a menu, aligned sections,
+   a redesigned "Ready to go digital?" card and a footer with Contact and Built by side by side.
+   ========================================================================================= */
+html { touch-action: pan-x pan-y; }                       /* no pinch or double-tap zoom: the page stays fitted */
+html, body { max-width: 100%; overflow-x: clip; }          /* nothing can push the page sideways */
+@supports not (overflow: clip) { body { overflow-x: hidden; } }
+img, svg, video { max-width: 100%; }
+button.lp-burger, .lp-panel-cta, .lp-m { display: none; }
+.lp-panel { display: contents; }                           /* desktop: the links sit in the bar as before */
+
+@media (max-width: 820px) {
+  /* ---- header: logo, Login and a menu button; the links open as a card ---- */
+  .lp-navbar { padding-top: env(safe-area-inset-top); }
+  .lp-nav { flex-wrap: nowrap; align-items: center; gap: 10px; padding: 10px 0; position: relative; }
+  .lp-nav .lp-logo { margin-right: auto; } .lp-logo img { height: 30px; }
+  .lp-auth { gap: 8px; } .lp-auth .lp-reg { display: none; } .lp-auth .rbtn { padding: 9px 20px; font-size: .86rem; min-height: 40px; }
+  .lp-burger { display: grid; place-content: center; gap: 5px; width: 44px; height: 44px; padding: 0; border-radius: 14px; border: 1.5px solid rgba(21,21,21,.18); background: transparent; color: var(--tx); cursor: pointer; flex: none; -webkit-tap-highlight-color: transparent; }
+  .lp-burger i { display: block; width: 20px; height: 2px; border-radius: 2px; background: currentColor; transition: transform .3s, opacity .2s; }
+  .lp-burger.on i:nth-child(1) { transform: translateY(7px) rotate(45deg); } .lp-burger.on i:nth-child(2) { opacity: 0; } .lp-burger.on i:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .lp-navbar:not(.scrolled) .lp-burger { color: #fff; border-color: rgba(255,255,255,.55); }
+  .lp-panel { display: block; position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 5; background: #fff; border-radius: 20px; padding: 8px; box-shadow: 0 24px 60px -18px rgba(40,10,10,.5), 0 0 0 1px rgba(0,0,0,.05);
+    opacity: 0; visibility: hidden; transform: translateY(-8px) scale(.98); transform-origin: 90% 0; pointer-events: none; transition: opacity .22s, transform .28s cubic-bezier(.22,1,.36,1), visibility 0s .28s; }
+  .lp-panel.open { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition-delay: 0s; }
+  .lp-links { order: 0; display: grid; gap: 2px; width: auto; overflow: visible; padding: 0; border-radius: 0; }
+  .lp-ind { display: none; }
+  button.lp-burger { display: grid !important; place-content: center; background: transparent !important; box-shadow: none; transform: none; color: #151515; border-color: rgba(21,21,21,.2); }
+  .lp-navbar:not(.scrolled) button.lp-burger { color: #fff; border-color: rgba(255,255,255,.6); }
+  .lp-navbar.menu-open button.lp-burger { color: #151515; border-color: rgba(21,21,21,.2); background: #fff !important; }
+  button.lp-burger:hover, button.lp-burger:focus-visible { background: rgba(255,255,255,.14) !important; box-shadow: none; transform: none; }
+  .lp-navbar.scrolled button.lp-burger:hover { background: rgba(21,21,21,.06) !important; }
+  .lp-navbar .lp-panel .lp-links a { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; font-size: 1rem; font-weight: 600; color: #151515; border-radius: 12px; }
+  .lp-navbar .lp-panel .lp-links a.on { color: var(--red); }
+  .lp-navbar .lp-panel .lp-panel-cta .rbtn.solid { background: var(--red); color: #fff; border-color: var(--red); }
+  .lp-navbar .lp-panel .lp-panel-cta .rbtn.line { color: var(--red); background: #fff; border-color: var(--red); }
+  .lp-links a::after { content: '›'; color: #b9b2ab; font-size: 1.3rem; line-height: 1; }
+  .lp-links a.on { background: #fff0f2; color: var(--red); } .lp-links a.on::after { color: var(--red); }
+  .lp-panel-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 6px 6px; margin-top: 6px; border-top: 1px solid #f0e6df; }
+  .lp-panel-cta .rbtn { justify-content: center; padding: 12px 10px; font-size: .86rem; min-height: 46px; text-align: center; }
+  .lp-panel-cta .rbtn.line { color: var(--red); border-color: var(--red); background: #fff; }
+  [id] { scroll-margin-top: 70px; }
+}
+
+@media (max-width: 859px) {
+  /* ---- soft scrolling: native momentum, lighter effects, shorter reveals ---- */
+  html { scroll-behavior: auto; -webkit-overflow-scrolling: touch; }
+  [data-reveal] { transition-duration: .55s !important; }
+  .js [data-reveal] { transform: translateY(18px); } .js [data-reveal="scale"] { transform: translateY(14px) scale(.975); } .js [data-reveal].in { transform: none; }
+  .lp-navbar, .lp-navbar.scrolled { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .ing svg { filter: none !important; }
+
+  /* ---- section intros line up: centred headings and text, cards keep their text on the left ---- */
+  .lp-wy-copy h2, .lp-ar-copy h2, .ft-head h2, .pr-head h2, .lp-bt h2 { text-wrap: balance; }   /* no single word left alone on a line */
+  .lp-wy-copy, .lp-ar-copy { text-align: center; }
+  .lp-wy-copy > p, .lp-ar-copy > p { margin-inline: auto; }
+  .lp-wy-copy h2, .lp-ar-copy h2 { font-size: clamp(1.7rem, 7.4vw, 2.2rem); }
+  .wy-features, .ar-steps { margin-inline: auto; text-align: left; }
+  .wy-features li, .ar-steps li { padding: 14px 16px; gap: 14px; }
+  .wy-features li.on, .ar-steps li.on { transform: none; }                       /* the active card no longer slides sideways out of line */
+  .wy-features small { max-height: none; opacity: 1; margin-top: 4px; }         /* every card shows its description on a phone */
+  .ar-cap { display: block; text-align: center; }
+  .ft-head, .pr-head, .pr-faq h3 { text-align: center; }
+  .ft-card, .pr-card { text-align: left; }
+  .pr-ent { text-align: center; justify-content: center; }
+  .pr-note { padding: 0 6px; }
+
+  /* ---- Ready to go digital: its own phone layout ---- */
+  .lp-sec.lp-grey2 { padding: 44px 0 40px; }
+  .lp-banner { margin: 0; padding: 34px 22px 26px; border-radius: 26px; background: linear-gradient(160deg, #ff3a5e 0%, #ff1844 45%, #c20f33 100%); box-shadow: 0 26px 50px -26px rgba(255,24,68,.75); gap: 0; text-align: center; }
+  .lp-banner::before { content: ''; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.22), transparent 70%); pointer-events: none; }
+  .lp-m { display: block; }
+  .lp-bt { position: relative; }
+  .lp-bt-chip { display: inline-block !important; margin: 0 auto 14px; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.4); font: 600 .74rem/1 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+  .lp-bt h2 { font-size: clamp(1.7rem, 8vw, 2.1rem); line-height: 1.15; margin: 0 0 12px; }
+  .lp-bt p { font-size: .98rem; line-height: 1.55; margin: 0 auto 18px; }
+  .lp-bt-pts { list-style: none; margin: 0 0 22px; padding: 14px 16px; display: grid !important; gap: 10px; text-align: left; background: rgba(0,0,0,.14); border-radius: 16px; font-size: .92rem; }
+  .lp-bt-pts li { position: relative; padding-left: 28px; }
+  .lp-bt-pts li::before { content: '✓'; position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; background: #fff; color: var(--red); font-size: .72rem; font-weight: 800; display: grid; place-items: center; }
+  .lp-bt .lp-cta { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .lp-bt .lp-cta .rbtn { width: 100%; justify-content: center; min-height: 52px; font-size: 1rem; }
+
+  /* ---- footer: logo and Restaurant login first, then Contact and Built by side by side ---- */
+  .lp-foot { padding: 96px 0 calc(24px + env(safe-area-inset-bottom)); }
+  .lp-fgrid { grid-template-columns: 1fr 1fr; gap: 28px 0; }
+  .lp-fgrid > .lp-fc { grid-column: 1 / -1; order: -1; }
+  .lp-fl, .lp-fr { text-align: center; padding: 0 10px; min-width: 0; }
+  .lp-fl { border-right: 1px solid rgba(255,255,255,.14); }
+  .lp-foot h4 { margin-bottom: 12px; }
+  .lp-foot .lp-fl a, .lp-foot .lp-fr a { font-size: .86rem; margin-bottom: 8px; overflow-wrap: anywhere; }
+  .lp-copy2 { text-align: center; padding: 0 8px; }
+}
+
+/* sections stay inside the screen on the smallest phones too */
+@media (max-width: 380px) {
+  .lp-wrap { padding-left: 16px; padding-right: 16px; }
+  .lp-auth .rbtn { padding: 8px 16px; }
+  .lp-banner { padding: 30px 16px 22px; }
+}
