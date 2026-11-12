@@ -568,12 +568,9 @@ button.lp-burger, .lp-panel-cta, .lp-m { display: none; }
   .lp-bt { position: relative; }
   .lp-bt-chip { display: inline-block !important; margin: 0 auto 14px; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.4); font: 600 .74rem/1 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; }
   .lp-bt h2 { font-size: clamp(1.1rem, 7vw, 1.9rem); line-height: 1.2; margin: 0 0 12px; white-space: nowrap; }   /* the heading stays on one line */
-  .lp-bt p { font-size: .98rem; line-height: 1.55; margin: 0 auto 18px; }
-  .lp-bt-pts { list-style: none; margin: 0 0 22px; padding: 14px 16px; display: grid !important; gap: 10px; text-align: left; background: rgba(0,0,0,.14); border-radius: 16px; font-size: .92rem; }
-  .lp-bt-pts li { position: relative; padding-left: 28px; }
-  .lp-bt-pts li::before { content: '✓'; position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; background: #fff; color: var(--red); font-size: .72rem; font-weight: 800; display: grid; place-items: center; }
-  .lp-bt .lp-cta { display: grid; grid-template-columns: 1fr; gap: 12px; }
-  .lp-bt .lp-cta .rbtn { width: 100%; justify-content: center; min-height: 52px; font-size: 1rem; }
+  .lp-bt p { font-size: .92rem; line-height: 1.5; margin: 0 auto 22px; max-width: 24em; text-wrap: balance; }
+  .lp-bt .lp-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }          /* Register and Enquiry on one line */
+  .lp-bt .lp-cta .rbtn { width: 100%; justify-content: center; min-height: 50px; padding-inline: 8px; font-size: .96rem; }
 
   /* ---- footer: logo and Restaurant login first, then Contact and Built by side by side ---- */
   .lp-foot { padding: 96px 0 calc(24px + env(safe-area-inset-bottom)); }
