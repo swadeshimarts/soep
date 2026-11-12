@@ -567,7 +567,7 @@ button.lp-burger, .lp-panel-cta, .lp-m { display: none; }
   .lp-m { display: block; }
   .lp-bt { position: relative; }
   .lp-bt-chip { display: inline-block !important; margin: 0 auto 14px; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.4); font: 600 .74rem/1 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; }
-  .lp-bt h2 { font-size: clamp(1.7rem, 8vw, 2.1rem); line-height: 1.15; margin: 0 0 12px; }
+  .lp-bt h2 { font-size: clamp(1.1rem, 7vw, 1.9rem); line-height: 1.2; margin: 0 0 12px; white-space: nowrap; }   /* the heading stays on one line */
   .lp-bt p { font-size: .98rem; line-height: 1.55; margin: 0 auto 18px; }
   .lp-bt-pts { list-style: none; margin: 0 0 22px; padding: 14px 16px; display: grid !important; gap: 10px; text-align: left; background: rgba(0,0,0,.14); border-radius: 16px; font-size: .92rem; }
   .lp-bt-pts li { position: relative; padding-left: 28px; }
