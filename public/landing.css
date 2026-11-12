@@ -644,3 +644,9 @@ button.lp-burger, .lp-panel-cta, .lp-m { display: none; }
 
 /* phones: no Restaurant login button in the footer (Login is in the header) */
 @media (max-width: 859px) { .lp-fc .rbtn { display: none; } .lp-fc p { margin-bottom: 0; } }
+
+/* phones: no Login button in the header bar; the sign-in is the first button inside the menu */
+@media (max-width: 820px) {
+  .lp-auth { display: none; }
+  .lp-navbar .lp-panel .lp-panel-cta .lp-pl { grid-column: 1 / -1; background: #151515; color: #fff; border-color: #151515; }
+}
