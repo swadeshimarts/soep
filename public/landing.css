@@ -607,3 +607,12 @@ button.lp-burger, .lp-panel-cta, .lp-m { display: none; }
   .lp-sec.lp-grey2 { padding: 36px 0 34px; }
   .lp-foot { padding-top: 84px; }
 }
+
+/* "Several outlets" card: one line for the heading and one for the text on phones */
+.pr-ent .mb { display: none; }
+@media (max-width: 859px) {
+  .pr-ent .dt { display: none; } .pr-ent .mb { display: inline; }
+  .pr-ent { flex-direction: column; gap: 14px; }
+  .pr-ent h3 { font-size: clamp(.95rem, 4.6vw, 1.15rem); white-space: nowrap; margin: 0 0 6px; }
+  .pr-ent p { font-size: clamp(.78rem, 3.5vw, .9rem); white-space: nowrap; }
+}
