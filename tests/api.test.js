@@ -450,3 +450,17 @@ test('QR code: error-correction level can be raised for a logo', async () => {
   assert.notDeepEqual(plain, high);                     // level H draws a denser code
   assert.deepEqual(bogus, plain);                       // unknown levels fall back to the default
 });
+
+test('speed: the home page uses small WebP pictures, deferred script, preloads; files are cached the right way', async () => {
+  const html = (await call('GET', '/')).body.toString();
+  assert.doesNotMatch(html, /\/img\/[a-z-]+\.jpg/, 'no big JPEGs on the home page');
+  assert.match(html, /\/img\/hero-pizza\.webp/); assert.match(html, /\/img\/pizza-t\.webp/); assert.match(html, /\/img\/food-lens-logo\.webp/);
+  assert.match(html, /<script src="\/landing\.js[^"]*" defer>/, 'the page script does not block the first paint');
+  assert.match(html, /rel="preload" href="\/fonts\/inter-latin\.woff2"/);
+  const cc = async url => (await call('GET', url)).headers.get('cache-control');
+  assert.match(await cc('/style.css?v=abc'), /max-age=31536000, immutable/, 'a versioned style file is kept for a year');
+  assert.equal(await cc('/style.css'), 'no-cache', 'an unversioned one is always re-checked');
+  assert.match(await cc('/img/hero-pizza.webp'), /max-age=86400/);
+  assert.match(await cc('/fonts/inter-rupee.woff2'), /immutable/);
+  assert.equal((await call('GET', '/img/hero-pizza.webp')).body[0], 0x52, 'a real WebP (RIFF)');
+});

@@ -650,3 +650,6 @@ button.lp-burger, .lp-panel-cta, .lp-m { display: none; }
   .lp-auth { display: none; }
   .lp-navbar .lp-panel .lp-panel-cta .lp-pl { grid-column: 1 / -1; background: #151515; color: #fff; border-color: #151515; }
 }
+
+/* slow connection or Data Saver (set by landing.js): no looping animations */
+.lite .ing svg, .lite .lp-marquee .track, .lite .spin { animation: none !important; }

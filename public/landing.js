@@ -4,6 +4,9 @@
   root.classList.add('js');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  // a slow connection or Data Saver: fetch less (only the dish on screen and the next one), do not rotate by itself, no looping animations
+  const conn = navigator.connection, lite = !!conn && (conn.saveData === true || /(^|-)2g$/.test(conn.effectiveType || ''));
+  if (lite) root.classList.add('lite');
   const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2); // easeInOutCubic
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -139,14 +142,14 @@
       function runBar() { if (!bar) return; bar.classList.remove('run'); void bar.offsetWidth; if (!reduce) bar.classList.add('run'); }
       // the big photos are fetched only when a dish is two steps away, so the page does not download all fourteen up front and a plate never rolls in empty
       const warm = (i) => { const im = heroEl.querySelector(`.h-plate[data-i="${(i + N) % N}"] img`); if (im?.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } };
-      warm(2); warm(3);
+      if (!lite) { warm(2); warm(3); } else warm(1);
       function go(n, dir) {
         n = (n + N) % N;
         if (switching) { queued = [n, dir]; return; }   // a click during a transition plays right after it
         if (n === cur) return;
         switching = true;
         heroEl.style.setProperty('--dir', dir);
-        const from = cur; cur = n; warm(n); warm(n + 1); warm(n + 2);
+        const from = cur; cur = n; warm(n); if (!lite) { warm(n + 1); warm(n + 2); }
         all(from).forEach((e) => { e.classList.remove('on'); e.classList.add('out'); });
         all(n).forEach((e) => { e.classList.remove('out'); e.classList.add('on'); });
         colours.forEach((c) => heroEl.style.setProperty('--' + c, dishes[n].dataset[c]));
@@ -160,7 +163,7 @@
       }
       function schedule() {
         clearTimeout(timer); runBar();
-        if (reduce || !inView || document.hidden) return;
+        if (reduce || lite || !inView || document.hidden) return;
         timer = setTimeout(() => go(cur + 1, 1), DUR);
       }
       thumbs.forEach((t, k) => t.addEventListener('click', () => go(k, k > cur ? 1 : -1)));

@@ -4,7 +4,10 @@
 <meta name="description" content="Give your restaurant a digital menu. Guests scan a QR code and browse your full menu with photos and prices on their phone. A Falfox product.">
 <meta name="theme-color" content="#fff5e9">
 <link rel="icon" type="image/png" href="/img/food-lens-icon-64.png"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/landing.css"><script src="/landing.js"></script><script src="/lenis.min.js" defer></script></head><body class="lp">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preload" href="/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/montserrat-latin-italic.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="/img/hero-pizza.webp" fetchpriority="high"><!-- the first dish in the list below -->
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/landing.css"><script src="/landing.js" defer></script><script src="/lenis.min.js" defer></script></head><body class="lp">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <linearGradient id="g-leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9be07a"/><stop offset="1" stop-color="#2a8a3a"/></linearGradient>
 <radialGradient id="g-tom" cx=".38" cy=".34" r=".8"><stop offset="0" stop-color="#ff7b7b"/><stop offset="1" stop-color="#cf2236"/></radialGradient>
@@ -63,7 +66,7 @@ const dishes = [
 <div class="lp-progress" id="prog" aria-hidden="true"></div>
 <div class="lp-navbar" id="navbar"><div class="lp-wrap">
   <div class="lp-nav">
-    <a class="lp-logo" href="#top" aria-label="Food Lens"><img class="lg-color" src="/img/food-lens-logo.png" alt="Food Lens" width="720" height="144"><img class="lg-white" src="/img/food-lens-logo-white.png" alt="" aria-hidden="true" width="720" height="144"></a>
+    <a class="lp-logo" href="#top" aria-label="Food Lens"><img class="lg-color" src="/img/food-lens-logo.webp" alt="Food Lens" width="720" height="144"><img class="lg-white" src="/img/food-lens-logo-white.webp" alt="" aria-hidden="true" width="720" height="144"></a>
     <div class="lp-panel" id="panel">
       <nav class="lp-links" id="links" aria-label="Main">
         <i class="lp-ind" aria-hidden="true"></i>
@@ -83,7 +86,7 @@ const dishes = [
       <div class="h-title<%= i===0?' on':'' %>" data-i="<%= i %>" data-c1="<%= d.c1 %>" data-c2="<%= d.c2 %>" data-c3="<%= d.c3 %>" style="--n:<%= d.name.length %><%= d.name.length <= 3 ? ';--ls:.22em' : '' %>"><% [...d.name].forEach((ch,k) => { %><span class="l" style="--i:<%= k %>"><%= ch %></span><% }) %></div><% }) %>
     </div>
     <div class="h-plates"><% dishes.forEach((d,i) => { %>
-      <div class="h-plate<%= i===0?' on':'' %>" data-i="<%= i %>"><div class="plate-i"><div class="spin"><% if (i < 2) { %><img decoding="async" src="/img/hero-<%= d.img %>.jpg" alt="" width="900" height="900"><% } else { %><img decoding="async" data-src="/img/hero-<%= d.img %>.jpg" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" alt="" width="900" height="900"><% } %></div></div></div><% }) %>
+      <div class="h-plate<%= i===0?' on':'' %>" data-i="<%= i %>"><div class="plate-i"><div class="spin"><% if (i < 2) { %><img decoding="async"<%- i === 0 ? ' fetchpriority="high"' : '' %> src="/img/hero-<%= d.img %>.webp" alt="" width="640" height="640"><% } else { %><img decoding="async" data-src="/img/hero-<%= d.img %>.webp" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" alt="" width="640" height="640"><% } %></div></div></div><% }) %>
     </div>
     <div class="h-ings"><% dishes.forEach((d,i) => { %>
       <div class="h-ing<%= i===0?' on':'' %>" data-i="<%= i %>"><% d.ing.forEach((g,k) => { %>
@@ -105,13 +108,13 @@ const dishes = [
   </div>
 
   <div class="h-thumbs" role="tablist" aria-label="Choose a dish"><% dishes.forEach((d,i) => { %>
-    <button type="button" role="tab" class="th<%= i===0?' on':'' %>" data-go="<%= i %>" aria-label="<%= d.name.charAt(0)+d.name.slice(1).toLowerCase() %>" aria-selected="<%= i===0 %>"><img decoding="async" src="/img/<%= d.img %>.jpg" alt="" width="64" height="64"<%- i > 5 ? ' loading="lazy"' : '' %>></button><% }) %>
+    <button type="button" role="tab" class="th<%= i===0?' on':'' %>" data-go="<%= i %>" aria-label="<%= d.name.charAt(0)+d.name.slice(1).toLowerCase() %>" aria-selected="<%= i===0 %>"><img decoding="async" src="/img/<%= d.img %>-t.webp" alt="" width="112" height="112"<%- i > 5 ? ' loading="lazy"' : '' %>></button><% }) %>
   </div>
   <div class="h-bar" aria-hidden="true"><i id="hbar"></i></div>
 </section>
 </header>
 
-<section class="lp-marquee" aria-hidden="true"><div class="track"><div class="set"><span><img decoding="async" src="/img/pizza.jpg" alt="" width="640" height="480" loading="lazy">Wood-fired pizza</span><i>✦</i><span><img decoding="async" src="/img/burger.jpg" alt="" width="640" height="480" loading="lazy">Juicy burgers</span><i>✦</i><span><img decoding="async" src="/img/chicken.jpg" alt="" width="640" height="480" loading="lazy">Crispy fried chicken</span><i>✦</i><span><img decoding="async" src="/img/rice.jpg" alt="" width="640" height="480" loading="lazy">Fragrant biryani</span><i>✦</i><span><img decoding="async" src="/img/salad.jpg" alt="" width="640" height="480" loading="lazy">Fresh salads</span><i>✦</i><span><img decoding="async" src="/img/cake.jpg" alt="" width="640" height="480" loading="lazy">Creamy cheesecake</span><i>✦</i><span><img decoding="async" src="/img/fries.jpg" alt="" width="640" height="480" loading="lazy">Golden fries</span><i>✦</i></div><div class="set"><span><img decoding="async" src="/img/pizza.jpg" alt="" width="640" height="480" loading="lazy">Wood-fired pizza</span><i>✦</i><span><img decoding="async" src="/img/burger.jpg" alt="" width="640" height="480" loading="lazy">Juicy burgers</span><i>✦</i><span><img decoding="async" src="/img/chicken.jpg" alt="" width="640" height="480" loading="lazy">Crispy fried chicken</span><i>✦</i><span><img decoding="async" src="/img/rice.jpg" alt="" width="640" height="480" loading="lazy">Fragrant biryani</span><i>✦</i><span><img decoding="async" src="/img/salad.jpg" alt="" width="640" height="480" loading="lazy">Fresh salads</span><i>✦</i><span><img decoding="async" src="/img/cake.jpg" alt="" width="640" height="480" loading="lazy">Creamy cheesecake</span><i>✦</i><span><img decoding="async" src="/img/fries.jpg" alt="" width="640" height="480" loading="lazy">Golden fries</span><i>✦</i></div></div></section>
+<section class="lp-marquee" aria-hidden="true"><div class="track"><div class="set"><span><img decoding="async" src="/img/pizza-t.webp" alt="" width="112" height="112" loading="lazy">Wood-fired pizza</span><i>✦</i><span><img decoding="async" src="/img/burger-t.webp" alt="" width="112" height="112" loading="lazy">Juicy burgers</span><i>✦</i><span><img decoding="async" src="/img/chicken-t.webp" alt="" width="112" height="112" loading="lazy">Crispy fried chicken</span><i>✦</i><span><img decoding="async" src="/img/rice-t.webp" alt="" width="112" height="112" loading="lazy">Fragrant biryani</span><i>✦</i><span><img decoding="async" src="/img/salad-t.webp" alt="" width="112" height="112" loading="lazy">Fresh salads</span><i>✦</i><span><img decoding="async" src="/img/cake-t.webp" alt="" width="112" height="112" loading="lazy">Creamy cheesecake</span><i>✦</i><span><img decoding="async" src="/img/fries-t.webp" alt="" width="112" height="112" loading="lazy">Golden fries</span><i>✦</i></div><div class="set"><span><img decoding="async" src="/img/pizza-t.webp" alt="" width="112" height="112" loading="lazy">Wood-fired pizza</span><i>✦</i><span><img decoding="async" src="/img/burger-t.webp" alt="" width="112" height="112" loading="lazy">Juicy burgers</span><i>✦</i><span><img decoding="async" src="/img/chicken-t.webp" alt="" width="112" height="112" loading="lazy">Crispy fried chicken</span><i>✦</i><span><img decoding="async" src="/img/rice-t.webp" alt="" width="112" height="112" loading="lazy">Fragrant biryani</span><i>✦</i><span><img decoding="async" src="/img/salad-t.webp" alt="" width="112" height="112" loading="lazy">Fresh salads</span><i>✦</i><span><img decoding="async" src="/img/cake-t.webp" alt="" width="112" height="112" loading="lazy">Creamy cheesecake</span><i>✦</i><span><img decoding="async" src="/img/fries-t.webp" alt="" width="112" height="112" loading="lazy">Golden fries</span><i>✦</i></div></div></section>
 
 <section id="why" class="lp-why2"><div class="lp-wrap lp-wy-grid">
   <div class="wy-wrap" data-reveal="scale"><div class="wy" id="wy-demo" data-s="1" aria-hidden="true">
@@ -120,7 +123,7 @@ const dishes = [
       <div class="wy-phone"><i class="wy-notch"></i>
         <div class="wy-app"><b>Spice Garden</b><span>Menu</span></div>
         <div class="wy-tabs"><u class="on">Starters</u><u>Mains</u><u>Desserts</u></div>
-        <div class="wy-feed"><div class="wy-mc"><img src="/img/pizza.jpg" alt="" width="640" height="480" loading="lazy"><b>Pizza</b><i>₹320</i></div><div class="wy-mc"><img src="/img/burger.jpg" alt="" width="640" height="480" loading="lazy"><b>Burger</b><i>₹240</i></div><div class="wy-mc"><img src="/img/rice.jpg" alt="" width="640" height="480" loading="lazy"><b>Biryani</b><i>₹290</i></div><div class="wy-mc"><img src="/img/chicken.jpg" alt="" width="640" height="480" loading="lazy"><b>Fried chicken</b><i>₹349</i></div><div class="wy-mc"><img src="/img/cake.jpg" alt="" width="640" height="480" loading="lazy"><b>Cheesecake</b><i>₹210</i></div><div class="wy-mc"><img src="/img/dosa.jpg" alt="" width="640" height="480" loading="lazy"><b>Masala dosa</b><i>₹180</i></div><div class="wy-mc"><img src="/img/tacos.jpg" alt="" width="640" height="480" loading="lazy"><b>Tacos</b><i>₹220</i></div><div class="wy-mc"><img src="/img/kebab.jpg" alt="" width="640" height="480" loading="lazy"><b>Kebab</b><i>₹350</i></div><div class="wy-mc"><img src="/img/pizza.jpg" alt="" width="640" height="480" loading="lazy"><b>Pizza</b><i>₹320</i></div><div class="wy-mc"><img src="/img/burger.jpg" alt="" width="640" height="480" loading="lazy"><b>Burger</b><i>₹240</i></div><div class="wy-mc"><img src="/img/rice.jpg" alt="" width="640" height="480" loading="lazy"><b>Biryani</b><i>₹290</i></div><div class="wy-mc"><img src="/img/chicken.jpg" alt="" width="640" height="480" loading="lazy"><b>Fried chicken</b><i>₹349</i></div><div class="wy-mc"><img src="/img/cake.jpg" alt="" width="640" height="480" loading="lazy"><b>Cheesecake</b><i>₹210</i></div><div class="wy-mc"><img src="/img/dosa.jpg" alt="" width="640" height="480" loading="lazy"><b>Masala dosa</b><i>₹180</i></div><div class="wy-mc"><img src="/img/tacos.jpg" alt="" width="640" height="480" loading="lazy"><b>Tacos</b><i>₹220</i></div><div class="wy-mc"><img src="/img/kebab.jpg" alt="" width="640" height="480" loading="lazy"><b>Kebab</b><i>₹350</i></div></div>
+        <div class="wy-feed"><div class="wy-mc"><img src="/img/pizza-s.webp" alt="" width="320" height="214" loading="lazy"><b>Pizza</b><i>₹320</i></div><div class="wy-mc"><img src="/img/burger-s.webp" alt="" width="320" height="214" loading="lazy"><b>Burger</b><i>₹240</i></div><div class="wy-mc"><img src="/img/rice-s.webp" alt="" width="320" height="214" loading="lazy"><b>Biryani</b><i>₹290</i></div><div class="wy-mc"><img src="/img/chicken-s.webp" alt="" width="320" height="214" loading="lazy"><b>Fried chicken</b><i>₹349</i></div><div class="wy-mc"><img src="/img/cake-s.webp" alt="" width="320" height="214" loading="lazy"><b>Cheesecake</b><i>₹210</i></div><div class="wy-mc"><img src="/img/dosa-s.webp" alt="" width="320" height="214" loading="lazy"><b>Masala dosa</b><i>₹180</i></div><div class="wy-mc"><img src="/img/tacos-s.webp" alt="" width="320" height="214" loading="lazy"><b>Tacos</b><i>₹220</i></div><div class="wy-mc"><img src="/img/kebab-s.webp" alt="" width="320" height="214" loading="lazy"><b>Kebab</b><i>₹350</i></div><div class="wy-mc"><img src="/img/pizza-s.webp" alt="" width="320" height="214" loading="lazy"><b>Pizza</b><i>₹320</i></div><div class="wy-mc"><img src="/img/burger-s.webp" alt="" width="320" height="214" loading="lazy"><b>Burger</b><i>₹240</i></div><div class="wy-mc"><img src="/img/rice-s.webp" alt="" width="320" height="214" loading="lazy"><b>Biryani</b><i>₹290</i></div><div class="wy-mc"><img src="/img/chicken-s.webp" alt="" width="320" height="214" loading="lazy"><b>Fried chicken</b><i>₹349</i></div><div class="wy-mc"><img src="/img/cake-s.webp" alt="" width="320" height="214" loading="lazy"><b>Cheesecake</b><i>₹210</i></div><div class="wy-mc"><img src="/img/dosa-s.webp" alt="" width="320" height="214" loading="lazy"><b>Masala dosa</b><i>₹180</i></div><div class="wy-mc"><img src="/img/tacos-s.webp" alt="" width="320" height="214" loading="lazy"><b>Tacos</b><i>₹220</i></div><div class="wy-mc"><img src="/img/kebab-s.webp" alt="" width="320" height="214" loading="lazy"><b>Kebab</b><i>₹350</i></div></div>
         <i class="wy-tap"></i>
       </div>
       <div class="wy-chip c1"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Works on every phone</div>
@@ -131,7 +134,7 @@ const dishes = [
     <div class="wy-sc sc2">
       <div class="wy-dash">
         <div class="wy-dh"><span>Menu items</span><em>Dashboard</em></div>
-        <div class="wy-row"><img src="/img/rice.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Chicken Biryani</b><small>Mains</small></div>
+        <div class="wy-row"><img src="/img/rice-s.webp" alt="" width="320" height="214" loading="lazy"><div><b>Chicken Biryani</b><small>Mains</small></div>
           <div class="wy-price"><s>₹290</s><u>₹310</u></div></div>
         <div class="wy-row2"><span>Available</span><div class="wy-sw"><i></i></div></div>
         <div class="wy-save">Saved</div>
@@ -139,17 +142,17 @@ const dishes = [
       <div class="wy-link"><i></i><i></i><em>Live</em></div>
       <div class="wy-phone sm"><i class="wy-notch"></i>
         <div class="wy-app"><b>Spice Garden</b><span>Menu</span></div>
-        <div class="wy-gi"><img src="/img/rice.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Biryani</b><span class="g1">₹290</span><span class="g2">₹310</span></div><em class="so">Sold out</em></div>
-        <div class="wy-gi plain"><img src="/img/pizza.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Pizza</b><span>₹320</span></div></div>
-        <div class="wy-gi plain"><img src="/img/burger.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Burger</b><span>₹240</span></div></div>
-        <div class="wy-gi plain"><img src="/img/dosa.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Masala dosa</b><span>₹180</span></div></div>
+        <div class="wy-gi"><img src="/img/rice-s.webp" alt="" width="320" height="214" loading="lazy"><div><b>Biryani</b><span class="g1">₹290</span><span class="g2">₹310</span></div><em class="so">Sold out</em></div>
+        <div class="wy-gi plain"><img src="/img/pizza-s.webp" alt="" width="320" height="214" loading="lazy"><div><b>Pizza</b><span>₹320</span></div></div>
+        <div class="wy-gi plain"><img src="/img/burger-s.webp" alt="" width="320" height="214" loading="lazy"><div><b>Burger</b><span>₹240</span></div></div>
+        <div class="wy-gi plain"><img src="/img/dosa-s.webp" alt="" width="320" height="214" loading="lazy"><div><b>Masala dosa</b><span>₹180</span></div></div>
       </div>
       <div class="wy-chip c3"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Guests see it instantly</div>
     </div>
     <!-- 3 · photo cards -->
     <div class="wy-sc sc3">
       <div class="wy-cats"><u class="on">Starters</u><u>Mains</u><u>Desserts</u><u>Drinks</u></div>
-      <div class="wy-pgrid"><div class="wy-pc" style="--i:0"><img src="/img/pizza.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Wood-fired pizza</b><i>₹320</i></div></div><div class="wy-pc hl" style="--i:1"><img src="/img/burger.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Smash burger</b><i>₹240</i></div></div><div class="wy-pc" style="--i:2"><img src="/img/rice.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Chicken biryani</b><i>₹290</i></div></div><div class="wy-pc" style="--i:3"><img src="/img/cake.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Cheesecake</b><i>₹210</i></div></div><div class="wy-pc" style="--i:4"><img src="/img/dosa.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Masala dosa</b><i>₹180</i></div></div><div class="wy-pc" style="--i:5"><img src="/img/tacos.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Street tacos</b><i>₹220</i></div></div></div>
+      <div class="wy-pgrid"><div class="wy-pc" style="--i:0"><img src="/img/pizza-s.webp" alt="" width="320" height="214" loading="lazy"><div><b>Wood-fired pizza</b><i>₹320</i></div></div><div class="wy-pc hl" style="--i:1"><img src="/img/burger-s.webp" alt="" width="320" height="214" loading="lazy"><div><b>Smash burger</b><i>₹240</i></div></div><div class="wy-pc" style="--i:2"><img src="/img/rice-s.webp" alt="" width="320" height="214" loading="lazy"><div><b>Chicken biryani</b><i>₹290</i></div></div><div class="wy-pc" style="--i:3"><img src="/img/cake-s.webp" alt="" width="320" height="214" loading="lazy"><div><b>Cheesecake</b><i>₹210</i></div></div><div class="wy-pc" style="--i:4"><img src="/img/dosa-s.webp" alt="" width="320" height="214" loading="lazy"><div><b>Masala dosa</b><i>₹180</i></div></div><div class="wy-pc" style="--i:5"><img src="/img/tacos-s.webp" alt="" width="320" height="214" loading="lazy"><div><b>Street tacos</b><i>₹220</i></div></div></div>
       <div class="wy-chip c4"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Photo, price and description</div>
     </div>
     <!-- 4 · your own login -->
@@ -286,16 +289,16 @@ const dishes = [
       <div class="hw-win2">
         <div class="wy-bar"><i></i><i></i><i></i><span>foodlens.falfox.com/dashboard</span></div>
         <div class="hw-items">
-          <div class="hw-ic"><img src="/img/pizza.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Pizza</b><i>₹320</i></div></div>
-          <div class="hw-ic"><img src="/img/burger.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Burger</b><i>₹240</i></div></div>
-          <div class="hw-ic"><img src="/img/tacos.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Tacos</b><i>₹220</i></div></div>
-          <div class="hw-ic"><img src="/img/dosa.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Masala dosa</b><i>₹180</i></div></div>
-          <div class="hw-ic"><img src="/img/cake.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Cheesecake</b><i>₹210</i></div></div>
-          <div class="hw-ic new"><img src="/img/rice.jpg" alt="" width="640" height="480" loading="lazy"><div><b>Chicken Biryani</b><i>₹290</i></div></div>
+          <div class="hw-ic"><img src="/img/pizza-s.webp" alt="" width="320" height="214" loading="lazy"><div><b>Pizza</b><i>₹320</i></div></div>
+          <div class="hw-ic"><img src="/img/burger-s.webp" alt="" width="320" height="214" loading="lazy"><div><b>Burger</b><i>₹240</i></div></div>
+          <div class="hw-ic"><img src="/img/tacos-s.webp" alt="" width="320" height="214" loading="lazy"><div><b>Tacos</b><i>₹220</i></div></div>
+          <div class="hw-ic"><img src="/img/dosa-s.webp" alt="" width="320" height="214" loading="lazy"><div><b>Masala dosa</b><i>₹180</i></div></div>
+          <div class="hw-ic"><img src="/img/cake-s.webp" alt="" width="320" height="214" loading="lazy"><div><b>Cheesecake</b><i>₹210</i></div></div>
+          <div class="hw-ic new"><img src="/img/rice-s.webp" alt="" width="320" height="214" loading="lazy"><div><b>Chicken Biryani</b><i>₹290</i></div></div>
         </div>
         <div class="hw-modal"><div class="hw-mc">
           <div class="hw-mh"><b>Add item</b><span>✕</span></div>
-          <div class="hw-photo"><span>Add a photo</span><img src="/img/rice.jpg" alt="" width="640" height="480" loading="lazy"></div>
+          <div class="hw-photo"><span>Add a photo</span><img src="/img/rice-s.webp" alt="" width="320" height="214" loading="lazy"></div>
           <div class="hw-fl">Item name</div><div class="wy-in"><span class="ty a">Chicken Biryani</span></div>
           <div class="hw-row2"><div><div class="hw-fl">Price (₹)</div><div class="wy-in"><span class="ty b">290</span></div></div><div><div class="hw-fl">Category</div><div class="wy-in"><span>Mains</span></div></div></div>
           <div class="wy-btn hw-add">Add item</div>
@@ -357,7 +360,7 @@ const dishes = [
 
 <section class="lp-sec lp-grey lp-grey2"><div class="lp-wrap">
   <div class="lp-banner" data-reveal="scale">
-    <div class="lp-plates" aria-hidden="true"><img decoding="async" src="/img/rice.jpg" alt="" loading="lazy" width="640" height="480"><img decoding="async" src="/img/pizza.jpg" alt="" loading="lazy" width="640" height="480"></div>
+    <div class="lp-plates" aria-hidden="true"><img decoding="async" src="/img/rice-s.webp" alt="" loading="lazy" width="320" height="214"><img decoding="async" src="/img/pizza-s.webp" alt="" loading="lazy" width="320" height="214"></div>
     <div class="lp-bt"><span class="lp-m lp-bt-chip">Get started today</span><h2>Ready to go digital?</h2><p>Register your restaurant or send an enquiry. We will set up your menu.</p>
       <div class="lp-cta"><a class="rbtn white" href="<%= REGISTER %>" target="_blank" rel="noopener">Register</a><a class="rbtn ghostw" href="<%= ENQUIRY %>" target="_blank" rel="noopener">Enquiry</a></div></div>
     <div class="lp-qrbig" aria-hidden="true"><svg viewBox="0 0 120 60"><path d="M4 50C14 8 60 -4 100 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M92 14l10 11-14 3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b>QR</b></div>
@@ -371,7 +374,7 @@ const dishes = [
         <% if (contact) { %><a href="mailto:<%= contact %>"><%= contact %></a><% } %>
         <a href="<%= ENQUIRY %>" target="_blank" rel="noopener">Enquiry on WhatsApp</a>
         <a href="/login">Restaurant login</a></div>
-      <div class="lp-fc"><a class="lp-logo" href="/" aria-label="Food Lens"><img src="/img/food-lens-logo-dark.png" alt="Food Lens" width="720" height="144"></a>
+      <div class="lp-fc"><a class="lp-logo" href="/" aria-label="Food Lens"><img src="/img/food-lens-logo-dark.webp" alt="Food Lens" width="720" height="144"></a>
         <p>Give your restaurant a digital menu. Guests scan a QR code and browse your dishes with photos and prices.</p>
         <a class="rbtn solid" href="/login">Restaurant login</a>
         <div class="lp-m lp-ico" aria-label="Contact us">
