@@ -591,3 +591,19 @@ button.lp-burger, .lp-panel-cta, .lp-m { display: none; }
   .lp-auth .rbtn { padding: 8px 16px; }
   .lp-banner { padding: 30px 16px 22px; }
 }
+
+/* ---- spacing between sections: tighter, even gaps (no big empty bands between dark sections) ---- */
+.lp-why2, .lp-ar { padding: 84px 0; }
+.ft { padding: 76px 0 70px; }
+.lp-price { padding: 76px 0 64px; }
+.lp-sec.lp-grey2 { padding-top: 56px; padding-bottom: 72px; }
+@media (max-width: 859px) {
+  .lp-why2, .lp-ar { padding: 48px 0; }
+  .lp-wy-grid, .lp-ar-grid { gap: 28px; }
+  .wy-features { margin-top: 22px; } .ar-steps { margin: 22px auto 12px; }
+  .ft { padding: 48px 0 40px; } .ft-head { margin-bottom: 24px; }
+  .lp-price { padding: 48px 0 36px; } .pr-head { margin-bottom: 22px; }
+  .pr-faq { margin-top: 32px; } .pr-ent { margin-top: 24px; padding: 20px; }
+  .lp-sec.lp-grey2 { padding: 36px 0 34px; }
+  .lp-foot { padding-top: 84px; }
+}
