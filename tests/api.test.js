@@ -58,7 +58,7 @@ test('pages are served', async () => {
   assert.match(html, /Why <em>Restaurants<\/em> Love It/);
   assert.match(html, /Everything a menu needs, with nothing for you to install or print\./);
   assert.equal((html.match(/data-wy="/g) || []).length, 4);                         // the four features
-  assert.match(html, /id="hw-demo"/);                                               // the animated "How it works" demo
+  assert.match(html, /id="hw-pics"/); assert.match(html, /\/img\/how-1\.webp[\s\S]*\/img\/how-2\.webp[\s\S]*\/img\/how-3\.webp/);  // the three "How it works" phone pictures, in step order
   assert.match(html, /Up And Running In <em>Three<\/em> Steps/);
   assert.match(html, /From sign-up to a printed QR code in one sitting\./);
   assert.equal((html.match(/data-hw="/g) || []).length, 3);                         // the three steps                                           // the old sample-dish cards are gone

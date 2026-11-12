@@ -193,11 +193,12 @@
       if (!wy || !sec) return;
       const items = [...document.querySelectorAll(sel)]; let k = 1, timer = 0, running = false;
       // the stage is built at 540px; it is scaled to fit its wrapper on narrower screens
+      const anim = wy.classList.contains('wy');   // the animated scenes are built at 540px and scaled; a plain picture stack is not
       const wrap = wy.parentElement;
       const fit = () => { const f = Math.min(1, wrap.clientWidth / 540); wy.style.transform = f < 1 ? `scale(${f.toFixed(4)})` : ''; };
-      fit(); addEventListener('resize', fit);
+      if (anim) { fit(); addEventListener('resize', fit); }
       const show = (n) => { k = n; wy.dataset.s = n; items.forEach((l) => l.classList.toggle('on', Number(l.dataset[attr]) === n)); };
-      const replay = () => { wy.dataset.s = 0; void wy.offsetWidth; wy.dataset.s = k; };   // restarts the scene's own animation (the forced reflow makes the browser see the change)
+      const replay = () => { if (!anim) return; wy.dataset.s = 0; void wy.offsetWidth; wy.dataset.s = k; };   // restarts the scene's own animation (the forced reflow makes the browser see the change)
       const stop = () => clearInterval(timer), start = () => { stop(); timer = setInterval(() => show(k % count + 1), 5600); };
       items.forEach((l) => {
         const go = () => { show(Number(l.dataset[attr])); replay(); if (running) start(); };
@@ -213,7 +214,7 @@
       } else { running = true; start(); }
     }
     carousel({ stage: 'wy-demo', section: 'why', items: '#wyList li', attr: 'wy', count: 4, still: 3 });
-    carousel({ stage: 'hw-demo', section: 'how', items: '#hwList li', attr: 'hw', count: 3, still: 3 });
+    carousel({ stage: 'hw-pics', section: 'how', items: '#hwList li', attr: 'hw', count: 3, still: 1 });
 
     /* ---- AR "on your table" demo: scan -> surface found -> the dish lands on the table -> add to order -> next dish ---- */
     const arEl = document.getElementById('ar-demo'), arSec = document.getElementById('ar');
