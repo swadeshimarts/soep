@@ -633,3 +633,8 @@ button.lp-burger, .lp-panel-cta, .lp-m { display: none; }
   .ft-card li { font-size: .88rem; }
   .ft-note { font-size: .8rem; margin-top: 20px; }
 }
+
+/* How it works: each step's text stays within two lines on phones */
+@media (max-width: 859px) {
+  #hwList small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+}
