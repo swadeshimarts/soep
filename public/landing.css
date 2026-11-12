@@ -616,3 +616,20 @@ button.lp-burger, .lp-panel-cta, .lp-m { display: none; }
   .pr-ent h3 { font-size: clamp(.95rem, 4.6vw, 1.15rem); white-space: nowrap; margin: 0 0 6px; }
   .pr-ent p { font-size: clamp(.78rem, 3.5vw, .9rem); white-space: nowrap; }
 }
+
+/* all features: short, evenly aligned points */
+.ft-card ul { gap: 10px; }
+.ft-card li { display: flex; align-items: flex-start; gap: 11px; padding-left: 0; line-height: 1.4; }
+.ft-card li::before { position: static; flex: none; margin-top: 1px; }
+@media (max-width: 859px) {
+  .ft-grid { gap: 14px; }
+  .ft-card { padding: 20px 18px 18px; }
+  .ft-card { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; }
+  .ft-ico { width: 40px; height: 40px; margin: 0; grid-column: 1; } .ft-ico svg { width: 21px; height: 21px; }
+  .ft-card h3 { margin: 0; font-size: 1.08rem; grid-column: 2; }
+  .ft-card ul { grid-column: 1 / -1; margin-top: 14px; }
+  .ft-sub { display: none; }
+  .ft-card ul { gap: 9px; }
+  .ft-card li { font-size: .88rem; }
+  .ft-note { font-size: .8rem; margin-top: 20px; }
+}
