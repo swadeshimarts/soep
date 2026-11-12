@@ -638,3 +638,6 @@ button.lp-burger, .lp-panel-cta, .lp-m { display: none; }
 @media (max-width: 859px) {
   #hwList small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 }
+
+/* FAQ: every question on one line on phones */
+@media (max-width: 859px) { .pr-faq summary { font-size: clamp(.86rem, 4.2vw, .97rem); align-items: center; } }
