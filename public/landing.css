@@ -70,7 +70,7 @@ html.js{scroll-behavior:auto} html:not(.js){scroll-behavior:smooth} [id]{scroll-
 .lp-fx{display:inline-block!important;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 16px;font-size:.8rem!important;margin-bottom:12px!important}
 .lp-fx b,.lp-copy2 b{color:var(--red);font-family:'Montserrat',sans-serif}
 .lp-copy2{margin:34px 0 0;padding-top:20px;border-top:1px solid #1b1d1e;text-align:center;color:#d9d9d9;font-size:.85rem}
-.lp-copy2 a{display:inline;margin:0}
+.lp-copy2 a{display:inline;margin:0;font-size:inherit}
 
 @media(prefers-reduced-motion:reduce){.rbtn{transition:none}}
 
@@ -582,7 +582,7 @@ button.lp-burger, .lp-panel-cta, .lp-m { display: none; }
   .lp-foot .lp-ico a:first-child { background: #25d366; border-color: #25d366; }
   .lp-foot .lp-ico a:active { transform: scale(.94); }
   .lp-foot .lp-ico svg { width: 26px; height: 26px; fill: currentColor; }
-  .lp-copy2 { text-align: center; padding: 0 8px; }
+  .lp-copy2 { text-align: center; padding: 0; white-space: nowrap; font-size: min(.8rem, 2.9vw); }   /* the copyright stays on one line */
 }
 
 /* sections stay inside the screen on the smallest phones too */
