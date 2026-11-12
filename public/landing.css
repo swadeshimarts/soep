@@ -579,10 +579,13 @@ button.lp-burger, .lp-panel-cta, .lp-m { display: none; }
   .lp-foot { padding: 96px 0 calc(24px + env(safe-area-inset-bottom)); }
   .lp-fgrid { grid-template-columns: 1fr 1fr; gap: 28px 0; }
   .lp-fgrid > .lp-fc { grid-column: 1 / -1; order: -1; }
-  .lp-fl, .lp-fr { text-align: center; padding: 0 10px; min-width: 0; }
-  .lp-fl { border-right: 1px solid rgba(255,255,255,.14); }
-  .lp-foot h4 { margin-bottom: 12px; }
-  .lp-foot .lp-fl a, .lp-foot .lp-fr a { font-size: .86rem; margin-bottom: 8px; overflow-wrap: anywhere; }
+  .lp-fl, .lp-fr { display: none; }                         /* phones: just the WhatsApp and email icons */
+  .lp-fgrid { grid-template-columns: 1fr; gap: 0; }
+  .lp-foot .lp-ico { display: flex; justify-content: center; gap: 16px; margin-top: 22px; }
+  .lp-foot .lp-ico a { display: grid; place-items: center; width: 52px; height: 52px; margin: 0; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.28); color: #fff; background: rgba(255,255,255,.06); transition: background .2s, transform .2s; }
+  .lp-foot .lp-ico a:first-child { background: #25d366; border-color: #25d366; }
+  .lp-foot .lp-ico a:active { transform: scale(.94); }
+  .lp-foot .lp-ico svg { width: 26px; height: 26px; fill: currentColor; }
   .lp-copy2 { text-align: center; padding: 0 8px; }
 }
 
