@@ -225,6 +225,14 @@ admin.get('/restaurants/:id/sticker.png', async (req, res) => {
   if (req.query.download) res.set('Content-Disposition', `attachment; filename="${r.slug}-qr-sticker.png"`);
   res.send(await require('../lib/sticker').render({ url: `${BASE_URL}/m/${r.slug}`, logo: r.logo, width }));
 });
+// ---- demo team: marketing members who show the restaurant dashboard (see lib/demo.js) ----
+const demo = require('../lib/demo');
+admin.get('/demo-members', async (req, res) => res.json({ members: await demo.list(), staff_password: demo.STAFF_PASSWORD }));
+admin.post('/demo-members', async (req, res) => res.status(201).json(await demo.create(req.body)));
+admin.patch('/demo-members/:id', async (req, res) => res.json(await demo.update(id(req), req.body)));
+admin.post('/demo-members/:id/reset', async (req, res) => res.json(await demo.reset(id(req))));
+admin.post('/demo-members/:id/reveal-password', async (req, res) => res.json({ password: await demo.revealPassword(id(req)) }));
+admin.delete('/demo-members/:id', async (req, res) => { await demo.remove(id(req)); res.status(204).end(); });
 admin.delete('/restaurants/:id', async (req, res) => { await svc.deleteRestaurant(id(req)); res.status(204).end(); });
 // Manage a restaurant's menu on its behalf (what the "Manage menu" button in the admin console uses).
 const adminMenu = express.Router({ mergeParams: true });
@@ -240,6 +248,13 @@ router.use(require('./orders')(auth));
 const owner = express.Router();
 owner.use(auth('owner'));
 owner.get('/restaurant', async (req, res) => { const r = await svc.getRestaurant(rid(req)); res.json({ ...svc.restaurantOut(r), plan_name: r.plan ? (await require('../lib/plans').load()).find(p => p.id === r.plan)?.name || '' : '', features: await features.effective(await require('../lib/db').cols.restaurants.findOne({ _id: rid(req) })) }); });
+// the presenter puts their own demo restaurant back to the sample information before a demo
+owner.post('/demo/reset', async (req, res) => {
+  if (!(await demo.isDemo(rid(req)))) throw new HttpError(403, 'Only a demo restaurant can be reset');
+  const u = await require('../lib/db').cols.users.findOne({ restaurant_id: rid(req), role: 'owner', marketing: true });
+  if (!u) throw new HttpError(403, 'Only a demo restaurant can be reset');
+  await demo.reset(u._id); res.json({ ok: true });
+});
 owner.patch('/restaurant', async (req, res) => res.json(svc.restaurantOut(await svc.updateProfile(rid(req), req.body))));
 
 menuRoutes(owner, rid);

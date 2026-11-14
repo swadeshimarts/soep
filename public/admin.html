@@ -7,6 +7,7 @@
   <div class="brand"><img class="brand-logo" src="/img/food-lens-logo.png" alt="Food Lens" width="720" height="144"><small class="brand-sub">Admin console</small></div>
   <nav class="tabs" id="tabs">
     <button class="on" data-tab="restaurants" data-ico="store" data-sub="Every onboarded restaurant, its onboarding price and status"><span>Restaurants</span></button>
+    <button data-tab="demo" data-ico="eye" data-title="Demo team" data-sub="Marketing members who show the restaurant dashboard to customers, in a practice restaurant"><span>Demo team</span></button>
     <button data-tab="standees" data-ico="qr" data-title="QR standee requests" data-sub="Standees restaurants have ordered and paid for: print, then mark them sent"><span>Standee requests</span></button>
     <button data-tab="setup" data-ico="sliders" data-title="Setup control" data-sub="Every restaurant and customer menu feature, switched on or off for all restaurants or for one"><span>Setup control</span></button>
     <button data-tab="password" data-ico="key" data-title="Change password" data-sub="Update the password you use to log in"><span>Change password</span></button>
@@ -48,6 +49,13 @@
     </div>
     <div class="card" id="suLimits"></div>
     <div class="card" id="suCities"></div>
+  </section>
+
+  <section data-panel="demo" class="hidden">
+    <div class="card">
+      <div class="toolbar"><div><h3 style="margin:0">Demo team</h3><p class="small muted" style="margin:4px 0 0;max-width:62em">Marketing members who show the restaurant dashboard to customers. Each member gets a practice restaurant, filled with sample information: a menu with photos, orders in every stage, a week of bills, tables, hours and a team. They sign in at the normal login page. Whatever they add, edit or delete stays inside their practice restaurant: no real restaurant is touched, and practice restaurants never appear in your restaurant list or revenue.</p></div><button id="dmAdd" data-ico="plus">Add member</button></div>
+      <div class="table-wrap" id="dmList"><p class="empty">Loading…</p></div>
+    </div>
   </section>
 
   <section data-panel="standees" class="hidden">
@@ -403,10 +411,64 @@ $('#pwf').addEventListener('submit', async (e) => {
   try { await api('/api/v1/auth/password', 'POST', f); e.target.reset(); toast('Password updated'); } catch (er) { $('#pwErr').textContent = er.message; }
 });
 
+
+// ---------- demo team ----------
+let demoMembers = [], demoStaffPw = '';
+async function loadDemo() {
+  const out = await api('/api/v1/admin/demo-members'); demoMembers = out.members; demoStaffPw = out.staff_password; renderDemo();
+}
+function renderDemo() {
+  $('#dmList').innerHTML = demoMembers.length ? `<table><thead><tr><th>Member</th><th>Mobile (login)</th><th>Email</th><th>Practice restaurant</th><th>Last reset</th><th>Status</th><th>Action</th></tr></thead><tbody>${demoMembers.map((m) => `<tr>
+    <td><b>${esc(m.name)}</b></td><td>${esc(m.mobile) || '—'}</td><td>${esc(m.email) || '—'}</td>
+    <td>${m.counts ? `${m.counts.items} dishes · ${m.counts.orders} orders · ${m.counts.bills} bills<br><a href="${esc(m.menu_url)}" target="_blank" rel="noopener" class="small">Open its menu</a>` : '—'}</td>
+    <td class="small">${m.reset_at ? esc(new Date(m.reset_at.replace(' ', 'T') + 'Z').toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })) : '—'}</td>
+    <td>${m.active ? '<span class="pill ok">Active</span>' : '<span class="pill bad">Inactive</span>'}</td>
+    <td><div class="actions" style="flex-wrap:nowrap"><button class="sm ghost" data-dmview="${m.id}">Logins</button><button class="sm ghost" data-dmedit="${m.id}">Edit</button><button class="sm ghost" data-dmreset="${m.id}" title="Put the sample information back">Reset data</button><button class="sm ${m.active ? 'danger' : 'ghost'}" data-dmtoggle="${m.id}">${m.active ? 'Deactivate' : 'Activate'}</button><button class="sm danger" data-dmdel="${m.id}">Delete</button></div></td></tr>`).join('')}</tbody></table>`
+    : '<p class="empty">No demo members yet. Use “Add member” to give a marketing person a demo.</p>';
+}
+function demoLogins(m, password) { // what the marketing member needs for a demo
+  const login = location.origin + '/login', staff = m.staff.map((s) => `${s.label}: ${s.email}`).join('\n');
+  const text = `Food Lens demo\nLogin: ${login}\nMobile: ${m.mobile}${password ? `\nPassword: ${password}` : ''}\nYour demo menu: ${m.menu_url}\n\nDemo staff logins (password ${demoStaffPw}):\n${staff}`;
+  const mm = openModal({ title: `Demo logins · ${m.name}`, sub: 'Share these with the marketing member.', html: `<div class="kv-grid">${kv('Login page', esc(login))}${kv('Mobile', esc(m.mobile))}${password ? kv('Password', `<span class="secret">${esc(password)}</span>`) : ''}${kv('Demo menu', esc(m.menu_url))}</div>
+    <h4 style="margin:16px 0 6px">Demo staff logins <span class="muted small">· open the staff screens (manager, kitchen, table supplier) · password ${esc(demoStaffPw)}</span></h4>
+    <div class="kv-grid">${m.staff.map((s) => kv(esc(s.label), esc(s.email))).join('')}</div>
+    <div class="card-foot"><button class="ghost" data-close>Close</button>${password ? '' : '<button class="ghost" id="dmShowPw">Show password</button>'}<button id="dmCopy">Copy details</button></div>` });
+  $('#dmCopy', mm).addEventListener('click', () => copyText(text));
+  $('#dmShowPw', mm)?.addEventListener('click', async (e) => { try { const { password: p } = await api(`/api/v1/admin/demo-members/${m.id}/reveal-password`, 'POST'); closeModal(); demoLogins(m, p); } catch (er) { toast(er.message); } });
+}
+function demoForm(m) {
+  const mo = openModal({ title: m ? `Edit ${m.name}` : 'Add a demo member', sub: m ? '' : 'Their practice restaurant is created and filled with sample information.', html: `<form id="dmForm" autocomplete="off"><div class="row">
+    <div><label style="margin-top:0">Name</label><input name="name" required maxlength="60" value="${esc(m?.name || '')}"></div><div><label style="margin-top:0">Mobile number (their login)</label><input name="mobile" type="tel" inputmode="tel" required value="${esc(m?.mobile || '')}"></div>
+    <div><label>Email <span class="muted small">· optional</span></label><input name="email" type="email" value="${esc(m?.email || '')}"></div></div>
+    <label>${m ? 'New password <span class="muted small">· leave blank to keep the current one</span>' : 'Password <span class="muted small">· leave blank to make one'}</span></label>
+    <div class="pw-row"><input name="password" minlength="6" placeholder="${m ? 'Unchanged' : 'Generated for you'}" autocomplete="new-password"><button type="button" class="ghost" data-genpw>Generate</button></div>
+    <div class="err" id="dmErr" role="alert"></div><div class="card-foot"><button type="button" class="ghost" data-close>Cancel</button><button>${m ? 'Save changes' : 'Add member'}</button></div></form>` });
+  const form = $('#dmForm', mo); wireGenerate(form);
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.target)); if (!f.password) delete f.password; const btn = ev.submitter; if (btn) btn.disabled = true;
+    try {
+      const out = m ? await api(`/api/v1/admin/demo-members/${m.id}`, 'PATCH', f) : await api('/api/v1/admin/demo-members', 'POST', f);
+      closeModal(); toast(m ? 'Member updated' : 'Demo member added'); await loadDemo();
+      if (!m) demoLogins(out, out.password); else if (f.password) demoLogins(out, f.password);
+    } catch (er) { $('#dmErr', mo).textContent = er.message; if (btn) btn.disabled = false; }
+  });
+}
+$('#dmAdd').addEventListener('click', () => demoForm(null));
+$('#dmList').addEventListener('click', async (e) => {
+  const id = (k) => e.target.closest(`[data-${k}]`)?.dataset[k], get = (v) => demoMembers.find((x) => x.id == v);
+  try {
+    if (id('dmview')) demoLogins(get(id('dmview')), null);
+    else if (id('dmedit')) demoForm(get(id('dmedit')));
+    else if (id('dmreset')) { const m = get(id('dmreset')); if (await confirmDialog({ title: `Reset ${m.name}'s demo data?`, message: 'Everything they added or changed in the practice restaurant is removed and the sample information is put back. No real restaurant is affected.', confirmText: 'Reset demo data' })) { toast('Resetting the demo…'); await api(`/api/v1/admin/demo-members/${m.id}/reset`, 'POST'); toast('Demo data reset'); loadDemo(); } }
+    else if (id('dmtoggle')) { const m = get(id('dmtoggle')); await api(`/api/v1/admin/demo-members/${m.id}`, 'PATCH', { active: !m.active }); toast(m.active ? 'Member deactivated' : 'Member activated'); loadDemo(); }
+    else if (id('dmdel')) { const m = get(id('dmdel')); if (await confirmDialog({ title: `Delete ${m.name}?`, message: 'Their login and their practice restaurant (with its sample data) are removed. Real restaurants are not affected.', confirmText: 'Delete member', danger: true })) { await api(`/api/v1/admin/demo-members/${m.id}`, 'DELETE'); toast('Member deleted'); loadDemo(); } }
+  } catch (er) { toast(er.message); }
+});
+
 (async () => {
   await requireRole('admin'); await load();
   const deep = /^#menu-(\d+)$/.exec(location.hash); // read before the tabs reset the address: a reload keeps you on the same menu
-  showTab = tabs($('#tabs'), (n) => { if (location.hash.startsWith('#menu-')) history.replaceState(null, '', location.pathname); if (n === 'standees') loadStandees(); if (n === 'setup') loadSetup(); });
+  showTab = tabs($('#tabs'), (n) => { if (location.hash.startsWith('#menu-')) history.replaceState(null, '', location.pathname); if (n === 'standees') loadStandees(); if (n === 'setup') loadSetup(); if (n === 'demo') loadDemo().catch((er) => toast(er.message)); });
   const r = deep && restaurants.find((x) => x.id == deep[1]);
   if (r) openMenu(r);
 })();

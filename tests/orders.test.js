@@ -958,3 +958,46 @@ test('UPI payment: the owner saves a UPI ID and QR code; the menu offers it; "Pa
   assert.equal((await call('POST', `/api/v1/public/orders/${placed2.body.order.id}/pay/upi`, { headers: { 'x-order-token': placed2.body.token } })).status, 409, 'not set up: pay at the counter');
   await call('PUT', '/api/v1/ordering/settings', { token: o, json: { pay_mode: 'later' } });
 });
+
+test('demo team: the admin adds a marketing member; their practice restaurant is full of sample data, edits stay inside it, and it is hidden from real numbers', async () => {
+  const admin = await login('admin@test.com', 'AdminPass123');
+  const A = (m, u, json) => call(m, '/api/v1/admin' + u, { token: admin, json });
+  const realBefore = (await A('GET', '/restaurants')).body.restaurants.length, sumBefore = (await A('GET', '/summary')).body;
+  const libBefore = (await call('GET', '/api/v1/library/items?limit=1', { token: S.a.owner })).body.total;
+  assert.equal((await A('POST', '/demo-members', { name: '', mobile: '9876500001' })).status, 400);
+  const made = await A('POST', '/demo-members', { name: 'Marketing Meera', mobile: '9876500001', email: 'meera@falfox.test' });
+  assert.equal(made.status, 201, JSON.stringify(made.body));
+  const m = made.body; assert.ok(m.password.length >= 6); assert.equal(m.name, 'Marketing Meera'); assert.ok(m.counts.items >= 25, 'a menu with photos'); assert.ok(m.counts.orders >= 10, 'orders'); assert.ok(m.counts.bills >= 10, 'bills');
+  assert.equal(m.staff.length, 3); assert.equal((await A('POST', '/demo-members', { name: 'Dup', mobile: '9876500001' })).status, 409, 'the mobile is already used');
+  // signs in like any restaurant owner, and sees a full dashboard
+  const t = await login('9876500001', m.password); assert.ok(t, 'the marketing member can sign in');
+  const prof = (await call('GET', '/api/v1/restaurant', { token: t })).body; assert.equal(prof.demo, true); assert.match(prof.name, /Demo/);
+  const items = (await call('GET', '/api/v1/items', { token: t })).body.items; assert.ok(items.length >= 25); assert.ok(items.filter(i => i.image).length >= 25, 'dishes come with photos');
+  const cats = (await call('GET', '/api/v1/categories', { token: t })).body.categories; assert.ok(cats.length >= 8);
+  const staffTok = await login(m.staff[0].email, 'demo1234'); assert.ok(staffTok, 'a demo staff login works (manager)');
+  const desk = (await call('GET', '/api/v1/staff/orders', { token: staffTok })).body.orders; assert.ok(desk.some(o => o.status === 'placed') && desk.some(o => o.status === 'ready') && desk.some(o => o.status === 'served'), 'orders at every stage');
+  assert.ok((await call('GET', '/api/v1/billing/bills', { token: t })).body.bills.length >= 5, 'the bill history is not empty');
+  // edits stay inside the practice restaurant
+  const added = await call('POST', '/api/v1/items', { token: t, json: { name: 'Presenter Special', price: 99, category_id: cats[0].id } }); assert.equal(added.status, 201, JSON.stringify(added.body));
+  assert.equal((await call('GET', '/api/v1/items', { token: S.a.owner })).body.items.some(i => i.name === 'Presenter Special'), false, 'a real restaurant never sees it');
+  // hidden from the real numbers and from the Add menu library
+  assert.equal((await A('GET', '/restaurants')).body.restaurants.length, realBefore); assert.deepEqual((await A('GET', '/summary')).body, sumBefore);
+  assert.equal((await call('GET', '/api/v1/library/items?limit=1', { token: S.a.owner })).body.total, libBefore, 'the demo menu is not offered to real restaurants');
+  // nothing that costs money or reaches the admin runs from a practice restaurant
+  assert.equal((await call('POST', '/api/v1/standee/orders', { token: t, json: { design: 'x', qty: 1 } })).status, 403);
+  // reset puts the sample information back
+  const again = await A('POST', `/demo-members/${m.id}/reset`); assert.equal(again.status, 200, JSON.stringify(again.body));
+  assert.equal((await call('GET', '/api/v1/items', { token: t })).body.items.some(i => i.name === 'Presenter Special'), false, 'reset removes what the presenter added');
+  assert.ok(again.body.counts.items >= 25 && again.body.counts.orders >= 10);
+  assert.equal((await call('POST', '/api/v1/demo/reset', { token: S.a.owner })).status, 403, 'only a demo restaurant can be reset');
+  assert.equal((await call('POST', '/api/v1/demo/reset', { token: t })).status, 200, 'the presenter can reset their own demo');
+  // admin controls: edit, deactivate, delete
+  const ed = await A('PATCH', `/demo-members/${m.id}`, { name: 'Meera K', password: 'NewPass123' }); assert.equal(ed.status, 200); assert.equal(ed.body.name, 'Meera K');
+  assert.ok(await login('9876500001', 'NewPass123'), 'the new password works');
+  assert.equal((await A('PATCH', `/demo-members/${m.id}`, { active: false })).body.active, false);
+  assert.equal((await call('POST', '/api/v1/auth/login', { json: { identifier: '9876500001', password: 'NewPass123' } })).status, 403, 'a deactivated member cannot sign in');
+  assert.equal((await A('DELETE', `/demo-members/${m.id}`)).status, 204);
+  assert.equal((await A('GET', '/demo-members')).body.members.some(x => x.id === m.id), false);
+  assert.equal((await call('POST', '/api/v1/auth/login', { json: { identifier: '9876500001', password: 'NewPass123' } })).status, 401);
+  assert.equal((await call('GET', '/api/v1/admin/demo-members', { token: S.a.owner })).status, 403, 'admin only');
+});

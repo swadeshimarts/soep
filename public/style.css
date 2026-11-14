@@ -889,3 +889,7 @@ body.kb-open .o-dock { display: none; } /* the bottom order bar steps aside whil
 .o-upi-box p { margin: 4px 0; }
 .o-upi-id { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; font-size: 14.5px; } .o-upi-id b { word-break: break-all; }
 .o-copy { padding: 5px 12px; min-height: 32px; font-size: 13px; border-radius: 999px; background: #fff; color: #151515; border: 1px solid #ddd; box-shadow: none; } .o-copy:hover { background: #f0f0f0; }
+
+/* demo restaurant banner (a marketing member's practice restaurant) */
+.demo-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px 18px; flex-wrap: wrap; margin: 0 0 14px; padding: 12px 16px; border-radius: 14px; background: #fff4dd; border: 1px solid #f3d9a0; color: #7a4a00; }
+.demo-bar > div { display: grid; gap: 2px; min-width: 0; } .demo-bar b { font-size: 14px; letter-spacing: .02em; text-transform: uppercase; } .demo-bar span { font-size: 13.5px; }

@@ -19,6 +19,7 @@
   <a class="fx" href="https://falfox.com" target="_blank" rel="noopener">A <b>Falfox</b> Product</a>
 </aside>
 <main class="main">
+  <div class="demo-bar hidden" id="demoBar" role="note"><div><b>Demo restaurant</b><span>This is a practice restaurant with sample information. Add, edit and delete as you like: no real restaurant is affected.</span></div><button type="button" class="sm" id="demoReset">Reset demo data</button></div>
   <div class="page-head"><h1 id="pageTitle">Menu items</h1><p id="pageSub">Add dishes with a photo, price and category</p></div>
 
   <!-- MENU ITEMS -->
@@ -758,6 +759,14 @@ let showTab;
 (async () => {
   await requireRole('owner');
   profile = await api('/api/v1/restaurant'); fillProfile(); renderQr();
+  if (profile.demo) { // a marketing member's practice restaurant: say so, and let them put the sample information back before a demo
+    $('#demoBar').classList.remove('hidden');
+    $('#demoReset').addEventListener('click', async () => {
+      if (!(await confirmDialog({ title: 'Reset the demo data?', message: 'Everything you added or changed here is removed and the sample information is put back.', confirmText: 'Reset demo data' }))) return;
+      const b = $('#demoReset'); b.disabled = true; b.textContent = 'Resetting…';
+      try { await api('/api/v1/demo/reset', 'POST'); location.reload(); } catch (er) { toast(er.message); b.disabled = false; b.textContent = 'Reset demo data'; }
+    });
+  }
   subTabs(); await loadAll();
   showTab = tabs($('#tabs'), (n) => { if (n === 'payment') loadPayment().catch((er) => toast(er.message)); if (n === 'qr') renderQr(); if (n === 'orders') loadOrdering().catch((er) => toast(er.message)); if (n === 'billing') openBilling(); });
 })();
