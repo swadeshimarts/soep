@@ -200,6 +200,7 @@ setInterval(() => { if (!document.hidden) resync(); }, 30000); // safety net if 
   role = me.user.role === 'owner' ? 'manager' : me.user.role;
   $('#stName').textContent = me.restaurant.name; $('#stRole').textContent = ROLE_NAME[me.user.role] || 'Order desk';
   if (me.user.role === 'owner') $('#stBack').hidden = false;
+  try { const { user } = await api('/api/v1/auth/me'); mountProfile(user, { before: document.querySelector('.st-tools .ghost[onclick]') }); } catch {}
   try { soundOn = localStorage.getItem('dm_staff_sound') === '1'; } catch {}
   $('#stSound').textContent = soundOn ? 'Sound on' : 'Sound off'; $('#stSound').classList.toggle('on', soundOn);
   document.addEventListener('pointerdown', () => { if (soundOn && audio?.state === 'suspended') audio.resume(); }, { once: true }); // browsers need one tap before sound may play

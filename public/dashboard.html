@@ -757,10 +757,11 @@ function openBilling() { loadPine(); blRenderItems(); blRenderBill(); blLoadHold
 
 let showTab;
 (async () => {
-  await requireRole('owner');
+  const me = await requireRole('owner'); mountProfile(me, { before: document.querySelector('.side .logout') });
   profile = await api('/api/v1/restaurant'); fillProfile(); renderQr();
   if (profile.demo) { // a marketing member's practice restaurant: say so, and let them put the sample information back before a demo
     $('#demoBar').classList.remove('hidden');
+    $('#pf').insertAdjacentHTML('afterbegin', '<p class="demo-note"><b>Demo:</b> change the logo and any detail here to show how it works. It only changes this practice restaurant and is cleared by “Reset demo data”.</p>');
     $('#demoReset').addEventListener('click', async () => {
       if (!(await confirmDialog({ title: 'Reset the demo data?', message: 'Everything you added or changed here is removed and the sample information is put back.', confirmText: 'Reset demo data' }))) return;
       const b = $('#demoReset'); b.disabled = true; b.textContent = 'Resetting…';

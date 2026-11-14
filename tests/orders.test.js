@@ -980,6 +980,15 @@ test('demo team: the admin adds a marketing member; their practice restaurant is
   // edits stay inside the practice restaurant
   const added = await call('POST', '/api/v1/items', { token: t, json: { name: 'Presenter Special', price: 99, category_id: cats[0].id } }); assert.equal(added.status, 201, JSON.stringify(added.body));
   assert.equal((await call('GET', '/api/v1/items', { token: S.a.owner })).body.items.some(i => i.name === 'Presenter Special'), false, 'a real restaurant never sees it');
+  // the profile menu: name + designation for the presenter, demo staff and admin
+  const me1 = (await call('GET', '/api/v1/auth/me', { token: t })).body.user; assert.equal(me1.name, 'Marketing Meera'); assert.match(me1.designation, /Marketing/);
+  const me2 = (await call('GET', '/api/v1/auth/me', { token: staffTok })).body.user; assert.ok(me2.name); assert.equal(me2.designation, 'Restaurant manager'); assert.match(me2.restaurant_name, /Demo/);
+  assert.equal((await call('GET', '/api/v1/auth/me', { token: S.a.owner })).body.user.designation, 'Owner');
+  // the presenter can change the logo and the details; it only shows in the practice restaurant
+  const PNGD = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const edit = await call('PATCH', '/api/v1/restaurant', { token: t, json: { name: 'Presenter Bistro', city: 'Goa', logo: PNGD } });
+  assert.equal(edit.status, 200, JSON.stringify(edit.body)); assert.ok(edit.body.logo, 'the demo restaurant takes a logo');
+  assert.notEqual((await call('GET', '/api/v1/restaurant', { token: S.a.owner })).body.name, 'Presenter Bistro');
   // hidden from the real numbers and from the Add menu library
   assert.equal((await A('GET', '/restaurants')).body.restaurants.length, realBefore); assert.deepEqual((await A('GET', '/summary')).body, sumBefore);
   assert.equal((await call('GET', '/api/v1/library/items?limit=1', { token: S.a.owner })).body.total, libBefore, 'the demo menu is not offered to real restaurants');

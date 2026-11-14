@@ -45,6 +45,30 @@ async function requireRole(role) {
 }
 async function logout() { try { await api('/api/v1/auth/session', 'DELETE'); } catch {} location.href = '/login'; }
 
+// Profile menu: who is signed in (name + designation); tapping it opens a popup with the details, Change password and Log out.
+function mountProfile(user, { before, into } = {}) {
+  const ini = (user.name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'profile-btn'; btn.setAttribute('aria-label', `Profile: ${user.name}`);
+  btn.innerHTML = `<i class="pf-av">${esc(ini)}</i><span class="pf-tx"><b>${esc(user.name || 'Profile')}</b><small>${esc(user.designation || '')}</small></span>`;
+  if (before) before.parentNode.insertBefore(btn, before); else into.appendChild(btn);
+  btn.addEventListener('click', () => {
+    const login = user.email || user.mobile || '';
+    const m = openModal({ title: 'My profile', html: `<div class="pf-card"><i class="pf-av big">${esc(ini)}</i><div><b>${esc(user.name || '')}</b><span>${esc(user.designation || '')}</span>${user.restaurant_name ? `<small>${esc(user.restaurant_name)}</small>` : ''}${login ? `<small>Login: ${esc(login)}</small>` : ''}</div></div>
+      <form id="pfPw" autocomplete="off"><h4 style="margin:18px 0 6px">Change password</h4>
+        <label>Current password</label><input type="password" name="current_password" required autocomplete="current-password">
+        <label>New password</label><input type="password" name="new_password" minlength="8" required autocomplete="new-password">
+        <label>Confirm new password</label><input type="password" name="confirm_password" minlength="8" required autocomplete="new-password">
+        <div class="err" id="pfErr" role="alert"></div>
+        <div class="pf-act"><button type="button" class="ghost" id="pfOut">Log out</button><button>Update password</button></div></form>` });
+    $('#pfOut', m).addEventListener('click', logout);
+    $('#pfPw', m).addEventListener('submit', async (e) => {
+      e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)), err = $('#pfErr', m); err.textContent = '';
+      if (f.new_password !== f.confirm_password) { err.textContent = 'New passwords do not match'; return; }
+      try { await api('/api/v1/auth/password', 'POST', f); closeModal(); toast('Password updated'); } catch (er) { err.textContent = er.message; }
+    });
+  });
+}
+
 function tabs(root, onChange) {
   const buttons = [...root.querySelectorAll('[data-tab]')];
   const show = (name) => {

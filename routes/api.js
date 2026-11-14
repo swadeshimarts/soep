@@ -97,7 +97,7 @@ router.delete('/auth/session', (req, res) => {
   const done = () => { res.clearCookie('sid', { path: BASE_PATH || '/' }); res.status(204).end(); };
   req.session ? req.session.destroy(done) : done();
 });
-router.get('/auth/me', auth(), (req, res) => res.json({ user: svc.publicUser(req.user) }));
+router.get('/auth/me', auth(), async (req, res) => res.json({ user: await svc.profileOut(req.user) }));
 router.post('/auth/password', auth(), async (req, res) => {
   await svc.changePassword(req.user.id, req.body.current_password, req.body.new_password);
   res.status(204).end();

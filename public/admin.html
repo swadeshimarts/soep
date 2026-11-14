@@ -466,7 +466,7 @@ $('#dmList').addEventListener('click', async (e) => {
 });
 
 (async () => {
-  await requireRole('admin'); await load();
+  const me = await requireRole('admin'); mountProfile(me, { before: document.querySelector('.side .logout') }); await load();
   const deep = /^#menu-(\d+)$/.exec(location.hash); // read before the tabs reset the address: a reload keeps you on the same menu
   showTab = tabs($('#tabs'), (n) => { if (location.hash.startsWith('#menu-')) history.replaceState(null, '', location.pathname); if (n === 'standees') loadStandees(); if (n === 'setup') loadSetup(); if (n === 'demo') loadDemo().catch((er) => toast(er.message)); });
   const r = deep && restaurants.find((x) => x.id == deep[1]);

@@ -893,3 +893,14 @@ body.kb-open .o-dock { display: none; } /* the bottom order bar steps aside whil
 /* demo restaurant banner (a marketing member's practice restaurant) */
 .demo-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px 18px; flex-wrap: wrap; margin: 0 0 14px; padding: 12px 16px; border-radius: 14px; background: #fff4dd; border: 1px solid #f3d9a0; color: #7a4a00; }
 .demo-bar > div { display: grid; gap: 2px; min-width: 0; } .demo-bar b { font-size: 14px; letter-spacing: .02em; text-transform: uppercase; } .demo-bar span { font-size: 13.5px; }
+
+/* profile menu: name + designation of whoever is signed in */
+.profile-btn { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: #fff; color: var(--ink, #1b1b1f); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px; font-weight: 600; }
+.profile-btn:hover { background: var(--brand-50); }
+.pf-av { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 13px/1 inherit; font-style: normal; color: #fff; background: linear-gradient(135deg, #ff1844, #ff6b81); } .pf-av.big { width: 56px; height: 56px; font-size: 19px; }
+.pf-tx { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; } .pf-tx b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pf-tx small { font-size: 11px; font-weight: 500; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-card { display: flex; align-items: center; gap: 14px; } .pf-card div { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .pf-card b { font-size: 17px; } .pf-card span { color: var(--brand-600); font-weight: 600; font-size: 13px; } .pf-card small { color: var(--muted); overflow-wrap: anywhere; }
+.pf-act { display: flex; gap: 10px; justify-content: space-between; margin-top: 14px; }
+.st-tools .profile-btn { width: auto; max-width: 210px; padding: 5px 10px 5px 6px; }
+@media (max-width: 860px) { .side .profile-btn { width: auto; padding: 4px; border-radius: 50%; } .side .profile-btn .pf-tx { display: none; } .st-tools .profile-btn .pf-tx small { display: none; } }
+.demo-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #fff7e0; color: #6b4a00; font-size: 13px; }
