@@ -922,3 +922,39 @@ test('QR sticker: the admin uploads the logo; the sticker needs it, shows the me
   const gone = await A('PATCH', `/restaurants/${id}`, { remove_logo: true });
   assert.equal(gone.body.logo, null); assert.equal((await A('GET', `/restaurants/${id}/sticker.png`)).status, 400);
 });
+
+test('UPI payment: the owner saves a UPI ID and QR code; the menu offers it; "Paying by UPI" alerts the manager and the team marks it paid by UPI', async () => {
+  const sharp = require('sharp');
+  const o = S.a.owner, m = S.a.staff.manager;
+  const get = () => call('GET', '/api/v1/payment/settings', { token: o }), put = json => call('PUT', '/api/v1/payment/settings', { token: o, json });
+  assert.deepEqual((await get()).body, { upi_id: '', qr: null, payee: S.a.rest.name });
+  assert.equal((await call('GET', `/api/v1/public/menu/${S.a.slug}`)).body.restaurant.upi, null, 'nothing set up: the menu offers no UPI');
+  assert.equal((await put({ upi_id: 'not a upi id' })).status, 400); assert.equal((await put({ upi_id: 'cafe@' })).status, 400);
+  assert.equal((await put({ qr: 'data:text/html;base64,PGI+' })).status, 400, 'only pictures');
+  const png = 'data:image/png;base64,' + (await sharp({ create: { width: 200, height: 200, channels: 3, background: '#fff' } }).png().toBuffer()).toString('base64');
+  const saved = await put({ upi_id: ' ordercafe@okhdfcbank ', qr: png });
+  assert.equal(saved.status, 200, JSON.stringify(saved.body)); assert.equal(saved.body.upi_id, 'ordercafe@okhdfcbank'); assert.match(saved.body.qr, /\/uploads\/.+\.png$/);
+  const guest = (await call('GET', `/api/v1/public/menu/${S.a.slug}`)).body.restaurant;
+  assert.equal(guest.upi.id, 'ordercafe@okhdfcbank'); assert.equal(guest.upi.qr, saved.body.qr);
+  assert.equal((await call('GET', `/api/v1/payment/settings`, { token: S.a.staff.manager })).status, 403, 'only the owner sets it up');
+  // a guest orders (paying with the order, so the bill can be paid at once), then says they are paying by UPI
+  assert.equal((await call('PUT', '/api/v1/ordering/settings', { token: o, json: { pay_mode: 'now' } })).status, 200);
+  const placed = await place(S.a, { idem_key: 'upi-1' }); assert.equal(placed.status, 201, JSON.stringify(placed.body));
+  const id = placed.body.order.id, H = { headers: { 'x-order-token': placed.body.token } };
+  const mgr = await sse('/api/v1/staff/stream', { authorization: `Bearer ${m}` });
+  try {
+    await until(() => mgr.events.length);
+    const req = await call('POST', `/api/v1/public/orders/${id}/pay/upi`, H);
+    assert.equal(req.status, 200, JSON.stringify(req.body)); assert.equal(req.body.order.payment.requested, 'upi'); assert.equal(req.body.order.payment.status, 'unpaid');
+    assert.ok(await until(() => mgr.events.some(e => e.ev === 'attention' && e.data.kind === 'pay-upi')), 'the manager is told');
+  } finally { mgr.close(); }
+  assert.ok([401, 403, 404].includes((await call('POST', `/api/v1/public/orders/${id}/pay/upi`, { headers: { 'x-order-token': 'wrong' } })).status), 'a wrong order token is refused');
+  const paid = await call('POST', `/api/v1/staff/orders/${id}/paid`, { token: m, json: { method: 'upi' } });
+  assert.equal(paid.status, 200, JSON.stringify(paid.body)); assert.equal(paid.body.order.payment.method, 'upi'); assert.equal(paid.body.order.payment.status, 'paid');
+  // removing the QR and the ID takes the option off the menu; the admin switch hides it too
+  assert.equal((await put({ upi_id: '', remove_qr: true })).body.qr, null);
+  assert.equal((await call('GET', `/api/v1/public/menu/${S.a.slug}`)).body.restaurant.upi, null);
+  const placed2 = await place(S.a, { idem_key: 'upi-2' });
+  assert.equal((await call('POST', `/api/v1/public/orders/${placed2.body.order.id}/pay/upi`, { headers: { 'x-order-token': placed2.body.token } })).status, 409, 'not set up: pay at the counter');
+  await call('PUT', '/api/v1/ordering/settings', { token: o, json: { pay_mode: 'later' } });
+});

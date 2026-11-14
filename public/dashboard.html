@@ -11,6 +11,7 @@
     <button data-tab="categories" data-ico="tag" data-sub="Group your dishes, for example Starters or Drinks"><span>Categories</span></button>
     <button data-tab="qr" data-ico="qr" data-title="QR code" data-sub="Guests scan this to open your menu on their phone"><span>QR code</span></button>
     <button data-tab="orders" data-ico="key" data-title="Orders &amp; staff" data-sub="Online ordering, your team's logins and payments"><span>Orders &amp; staff</span></button>
+    <button data-tab="payment" data-feature="upi_pay" data-ico="wallet" data-title="Payment" data-sub="Your UPI ID and QR code, so guests can pay you from their phone"><span>Payment</span></button>
     <button data-tab="details" data-ico="store" data-title="Restaurant details" data-sub="Branding, business information and password"><span>Restaurant details</span></button>
   </nav>
   <div class="spacer"></div>
@@ -177,6 +178,25 @@
       </div>
       <div class="stats plain" id="blStats"></div>
       <div class="card"><div id="blList"></div></div>
+    </div>
+  </section>
+
+  <!-- PAYMENT (UPI) -->
+  <section data-panel="payment" class="hidden">
+    <div class="card">
+      <h3>UPI payment</h3>
+      <p class="small muted">Guests who order from your menu can pay you directly. When they tap <b>Pay</b>, their UPI app (Google Pay, PhonePe, Paytm and others) opens with your UPI ID and the bill amount already filled in. The money goes straight to your own bank account.</p>
+      <label for="upiId">UPI ID</label>
+      <input id="upiId" maxlength="80" inputmode="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="for example spicegarden@okhdfcbank">
+      <label>UPI QR code <span class="muted">· optional</span></label>
+      <div class="upi-qr">
+        <div class="upi-prev" id="upiPrev"><span class="muted small">No QR code yet</span></div>
+        <div class="upi-side"><input type="file" id="upiFile" accept="image/png,image/jpeg,image/webp"><button type="button" class="ghost sm" id="upiRemove" hidden>Remove QR code</button>
+          <p class="small muted">Upload the QR code from your UPI app (open it and look for <b>My QR</b> or <b>QR code</b>). Guests on a computer, or whose app does not open, scan it instead.</p></div>
+      </div>
+      <p class="small muted">Payments reach your bank account directly. Your team confirms the money arrived and marks the order paid; guests see “Paying by UPI” until then. Guests can pay this way once <b>Online ordering</b> is switched on in Orders &amp; staff.</p>
+      <div class="err" id="upiErr" role="alert"></div>
+      <div class="card-foot"><button type="button" id="upiSave">Save payment details</button></div>
     </div>
   </section>
 
@@ -415,6 +435,18 @@ $('#copyUrl').addEventListener('click', () => copyText(profile.menu_url));
 $('#reqStandeeMain').addEventListener('click', () => window.Standee ? Standee.open({ profile, fixed: true }) : toast('Please refresh the page and try again'));
 $('#reqStandee').addEventListener('click', () => window.Standee ? Standee.open({ profile, qty: Math.min(200, Math.max(1, Math.floor(Number($('#ordTables').value)) || 10)) }) : toast('Please refresh the page and try again'));
 $('#dlPoster').addEventListener('click', () => window.Poster ? Poster.open({ profile, makeQr, loadImg }).catch((er) => toast(er.message)) : toast('Please refresh the page and try again'));
+
+// ---------- payment (UPI) ----------
+let upiQr = null, upiQrGone = false;   // a newly chosen QR picture (data URL) / the saved one removed
+const showUpiQr = (src) => { $('#upiPrev').innerHTML = src ? `<img src="${esc(src)}" alt="UPI QR code">` : '<span class="muted small">No QR code yet</span>'; $('#upiRemove').hidden = !src; };
+async function loadPayment() { const st = await api('/api/v1/payment/settings'); $('#upiId').value = st.upi_id || ''; upiQr = null; upiQrGone = false; showUpiQr(st.qr); }
+$('#upiFile').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; try { upiQr = await resizeImage(f, { max: 900, type: 'image/png' }); upiQrGone = false; showUpiQr(upiQr); } catch (er) { $('#upiErr').textContent = er.message; } });
+$('#upiRemove').addEventListener('click', () => { upiQr = null; upiQrGone = true; $('#upiFile').value = ''; showUpiQr(null); });
+$('#upiSave').addEventListener('click', async () => {
+  $('#upiErr').textContent = ''; const body = { upi_id: $('#upiId').value }; if (upiQr) body.qr = upiQr; else if (upiQrGone) body.remove_qr = true;
+  try { const st = await api('/api/v1/payment/settings', 'PUT', body); upiQr = null; upiQrGone = false; $('#upiId').value = st.upi_id; showUpiQr(st.qr); $('#upiFile').value = ''; toast('Payment details saved'); }
+  catch (er) { $('#upiErr').textContent = er.message; }
+});
 
 // ---------- details ----------
 // What the admin has switched off in Setup control disappears from this dashboard.
@@ -727,7 +759,7 @@ let showTab;
   await requireRole('owner');
   profile = await api('/api/v1/restaurant'); fillProfile(); renderQr();
   subTabs(); await loadAll();
-  showTab = tabs($('#tabs'), (n) => { if (n === 'qr') renderQr(); if (n === 'orders') loadOrdering().catch((er) => toast(er.message)); if (n === 'billing') openBilling(); });
+  showTab = tabs($('#tabs'), (n) => { if (n === 'payment') loadPayment().catch((er) => toast(er.message)); if (n === 'qr') renderQr(); if (n === 'orders') loadOrdering().catch((er) => toast(er.message)); if (n === 'billing') openBilling(); });
 })();
 </script>
 </body></html>

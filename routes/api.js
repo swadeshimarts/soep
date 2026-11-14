@@ -71,7 +71,7 @@ router.get('/public/menu/:slug', async (req, res) => {
       wifi_name: f.menu_wifi ? r.wifi_name || '' : '', wifi_password: f.menu_wifi ? r.wifi_password || '' : '',
       gst_number: f.menu_legal ? r.gst_number || '' : '', fssai_number: f.menu_legal ? r.fssai_number || '' : '', hours: f.menu_hours ? r.hours || null : null,
       gst_percent: f.bills_tax ? r.gst_percent || 0 : 0, service_percent: f.bills_tax ? r.service_percent || 0 : 0,
-      ordering: !!r.ordering_enabled && f.ordering, table_count: r.table_count || 0, pay_online: !!(r.rzp_key_id && r.rzp_secret_enc) && f.online_payments && f.ordering, pay_mode: r.pay_mode === 'now' ? 'now' : 'later', order_type: r.order_type === 'counter' ? 'counter' : 'table',
+      ordering: !!r.ordering_enabled && f.ordering, table_count: r.table_count || 0, pay_online: !!(r.rzp_key_id && r.rzp_secret_enc) && f.online_payments && f.ordering, upi: f.ordering && f.upi_pay ? require('../lib/upi').forGuest(r) : null, pay_mode: r.pay_mode === 'now' ? 'now' : 'later', order_type: r.order_type === 'counter' ? 'counter' : 'table',
       features: { search: f.menu_search, layout: f.menu_layout, ar: f.menu_ar, track: f.menu_track && f.ordering },
     },
     categories: m.sections.map(s => ({ id: s.id, name: s.name, items: s.items.map(i => { const o = svc.itemOut(i); return f.menu_ar ? o : { ...o, model: null }; }) })),

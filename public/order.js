@@ -131,7 +131,7 @@ const Ordering = (() => {
       active = { order: r.order, token: r.token }; LS(K.order(), { id: r.order.id, token: r.token });
       cart.clear(); save(); LS('dm_ordernote:' + slug, null); document.querySelectorAll('[data-octl]').forEach((el) => { const i = byId(Number(el.dataset.octl)); if (i) el.innerHTML = ctl(i); });
       lastStatus = r.order.status; openStream(); dock(); showTrack();
-      if (needsPrepay(r.order)) { if (data.restaurant.pay_online) payOnline({ target: document.createElement('button') }); else call('pay/counter', 'POST').then((x) => apply(x.order)).catch(() => {}); } // "pay with the order": start the payment now
+      if (needsPrepay(r.order)) { if (data.restaurant.pay_online) payOnline({ target: document.createElement('button') }); else if (!data.restaurant.upi) call('pay/counter', 'POST').then((x) => apply(x.order)).catch(() => {}); } // "pay with the order": start the payment now
     } catch (er) { err.textContent = er.message; btn.disabled = false; btn.innerHTML = submitLabel(); if (er.status === 409) { cart.forEach((l, id) => { if (!byId(id)) cart.delete(id); }); save(); } }
   }
 
@@ -203,10 +203,28 @@ const Ordering = (() => {
 
   /* ---------- tip and payment ---------- */
   const needsPrepay = (o) => o.pay_when === 'now' && o.payment.status === 'unpaid' && ['placed', 'confirmed', 'ready'].includes(o.status);
+  // ---- UPI: the guest's own payment app opens with the restaurant's UPI ID and the bill amount ----
+  const phoneUa = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const upiLink = (o) => { const u = data.restaurant.upi, q = new URLSearchParams({ pa: u.id, pn: data.restaurant.name, am: Number(o.total).toFixed(2), cu: 'INR', tn: `Order ${o.number}` }); return 'upi://pay?' + q.toString().replace(/\+/g, '%20'); };
+  function upiBlock(o) {
+    const u = data.restaurant.upi; if (!u) return '';
+    const app = !!u.id && phoneUa;                                   // phones: a button that opens the payment app; computers: the QR code and UPI ID
+    return `<div class="o-upi">
+      ${app ? `<button class="o-btn" type="button" id="oPayUpi">Pay ${rupees(o.total)} with a UPI app</button>` : ''}
+      ${u.qr && app ? '<button class="o-btn ghost" type="button" id="oUpiQr">Show QR code</button>' : ''}
+      <div class="o-upi-box ${app ? 'hidden' : ''}" id="oUpiBox">
+        ${u.qr ? `<img src="${esc(u.qr)}" alt="UPI QR code" width="240" height="240">` : ''}
+        <p class="small">${u.qr ? 'Scan with any UPI app' : 'Pay by UPI'} and pay <b>${rupees(o.total)}</b>.</p>
+        ${u.id ? `<p class="o-upi-id">UPI ID <b>${esc(u.id)}</b><button type="button" class="o-copy" id="oUpiCopy">Copy</button></p>` : ''}
+      </div>
+      ${o.payment.requested === 'upi' ? '<p class="note">We’ve told the restaurant you are paying by UPI. They will mark your order paid once the money reaches them.</p>' : ''}
+    </div>`;
+  }
   function payBlock(o) {
     if (o.status !== 'served') return `<div class="o-pay"><h3>Pay for your order</h3><div class="o-sum"><span>Total to pay</span><b>${rupees(o.total)}</b></div>
       ${data.restaurant.pay_online ? `<button class="o-btn" type="button" id="oPayOnline">Pay ${rupees(o.total)} online</button>` : ''}
-      ${o.payment.requested === 'counter' ? '<p class="note">We’ve told the restaurant you’ll pay at the counter. Please pay there; they will mark your order paid.</p>' : `<button class="o-btn ${data.restaurant.pay_online ? 'ghost' : ''}" type="button" id="oPayCounter">Pay at the counter</button>`}</div>`;
+      ${upiBlock(o)}
+      ${o.payment.requested === 'counter' ? '<p class="note">We’ve told the restaurant you’ll pay at the counter. Please pay there; they will mark your order paid.</p>' : `<button class="o-btn ${data.restaurant.pay_online || data.restaurant.upi ? 'ghost' : ''}" type="button" id="oPayCounter">Pay at the counter</button>`}</div>`;
     const sub = o.subtotal, pct = (p) => Math.round(sub * p / 100), chips = [0, 5, 10, 15].map((p) => ({ label: p ? `${p}%` : 'No tip', amt: pct(p) }));
     const sel = chips.find((c) => c.amt === o.tip) ? '' : (o.tip ? 'custom' : '');
     return `<div class="o-pay"><h3>Pay your bill</h3><p class="muted small">Add a tip if you’d like. It goes to the team.</p>
@@ -214,7 +232,8 @@ const Ordering = (() => {
       <div class="o-custom ${sel ? '' : 'hidden'}" id="oCustomBox"><input id="oTipIn" type="number" min="0" step="1" inputmode="numeric" enterkeyhint="done" placeholder="Tip amount (₹)" value="${o.tip || ''}"><button type="button" class="o-btn ghost" id="oTipSet">Set tip</button></div>
       <div class="o-sum"><span>Total to pay</span><b>${rupees(o.total)}</b></div>
       ${data.restaurant.pay_online ? `<button class="o-btn" type="button" id="oPayOnline">Pay ${rupees(o.total)} online</button>` : ''}
-      ${o.payment.requested === 'counter' ? '<p class="note">We’ve told the restaurant you’ll pay at the counter. A team member will come to you.</p>' : `<button class="o-btn ${data.restaurant.pay_online ? 'ghost' : ''}" type="button" id="oPayCounter">Pay at the counter</button>`}</div>`;
+      ${upiBlock(o)}
+      ${o.payment.requested === 'counter' ? '<p class="note">We’ve told the restaurant you’ll pay at the counter. A team member will come to you.</p>' : `<button class="o-btn ${data.restaurant.pay_online || data.restaurant.upi ? 'ghost' : ''}" type="button" id="oPayCounter">Pay at the counter</button>`}</div>`;
   }
   function bindPay() {
     const b = body();
@@ -223,6 +242,14 @@ const Ordering = (() => {
     b.querySelector('#oTipSet')?.addEventListener('click', () => setTip(Number(b.querySelector('#oTipIn').value) || 0));
     b.querySelector('#oPayCounter')?.addEventListener('click', async (e) => { e.target.disabled = true; try { apply((await call('pay/counter', 'POST')).order); } catch (er) { toast(er.message); e.target.disabled = false; } });
     b.querySelector('#oPayOnline')?.addEventListener('click', payOnline);
+    b.querySelector('#oUpiQr')?.addEventListener('click', () => b.querySelector('#oUpiBox').classList.toggle('hidden'));
+    b.querySelector('#oUpiCopy')?.addEventListener('click', (e) => { navigator.clipboard?.writeText(data.restaurant.upi.id).then(() => { e.target.textContent = 'Copied ✓'; }).catch(() => toast('Long-press the UPI ID to copy it')); });
+    b.querySelector('#oPayUpi')?.addEventListener('click', async (e) => {
+      e.currentTarget.disabled = true;
+      try { const o2 = (await call('pay/upi', 'POST')).order; apply(o2); location.href = upiLink(o2); }   // tells the team, then opens the payment app
+      catch (er) { toast(er.message); e.currentTarget.disabled = false; return; }
+      setTimeout(() => { if (!document.hidden) { body().querySelector('#oUpiBox')?.classList.remove('hidden'); toast('No payment app opened? Scan the QR code or copy the UPI ID.'); } }, 2500);
+    });
   }
   async function setTip(v) { try { apply((await call('tip', 'PATCH', { tip: v })).order); } catch (e) { toast(e.message); } }
   const loadRzp = () => window.Razorpay ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = ok; s.onerror = () => no(new Error('Could not load the payment window. Please pay at the counter.')); document.head.appendChild(s); });

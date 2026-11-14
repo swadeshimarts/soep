@@ -58,7 +58,7 @@ async function resync() {
 const lines = (o, big) => `<ul class="st-lines ${big ? 'big' : ''}">${o.items.map((i) => `<li><b>${i.qty}×</b> <span>${esc(i.name)}</span>${i.note ? `<em>${esc(i.note)}</em>` : ''}</li>`).join('')}</ul>`;
 const changes = (o) => (o.kot?.rev > 0 && o.kot.changes?.length ? `<div class="st-upd"><b>Updated</b> ${o.kot.changes.map((c) => c.type === 'added' ? `+ ${esc(c.name)} ×${c.to}` : c.type === 'removed' ? `− ${esc(c.name)}` : `${esc(c.name)} ${c.from}→${c.to}`).join(' · ')}</div>` : '');
 const where = (o) => (o.table ? `Table ${esc(o.table)}` : 'Pickup');
-const payBadge = (o) => (o.payment?.status === 'paid' && o.status !== 'paid' ? `<span class="pill ok">Paid ${o.payment.method ? `· ${esc(o.payment.method)}` : ''}</span>` : o.payment?.requested === 'counter' ? '<span class="pill warn">Pays at counter</span>' : o.pay_when === 'now' && o.payment?.status === 'unpaid' ? '<span class="pill warn">Pay with order · unpaid</span>' : '');
+const payBadge = (o) => (o.payment?.status === 'paid' && o.status !== 'paid' ? `<span class="pill ok">Paid ${o.payment.method ? `· ${esc(o.payment.method)}` : ''}</span>` : o.payment?.requested === 'counter' ? '<span class="pill warn">Pays at counter</span>' : o.payment?.requested === 'upi' ? '<span class="pill warn">Paying by UPI</span>' : o.pay_when === 'now' && o.payment?.status === 'unpaid' ? '<span class="pill warn">Pay with order · unpaid</span>' : '');
 const prepay = (o, id) => (o.pay_when === 'now' && o.payment?.status === 'unpaid' && ['placed', 'confirmed', 'ready'].includes(o.status) ? `<button class="ghost sm" data-act="paid" ${id}>Take payment</button>` : '');
 function card(o) {
   const head = `<div class="st-head"><b class="st-no">${esc(o.number)}</b><span class="st-tbl">${where(o)}</span><time class="st-age ${role === 'kitchen' ? tone(o.confirmed_at || o.created_at) : role === 'waiter' ? tone(o.ready_at || o.created_at, 3, 6) : tone(o.created_at)}" data-since="${esc(role === 'kitchen' ? o.confirmed_at || o.created_at : role === 'waiter' ? o.ready_at || o.created_at : o.created_at)}">${ago(role === 'kitchen' ? o.confirmed_at || o.created_at : role === 'waiter' ? o.ready_at || o.created_at : o.created_at)}</time></div>`;
@@ -122,13 +122,14 @@ function rejectDialog(o) {
 }
 
 async function payDialog(o) {
-  let method = 'cash';
+  const methods = o.payment?.requested === 'upi' ? ['upi', 'cash', 'pos'] : ['cash', 'pos'];   // a UPI payer: UPI is already selected
+  let method = methods[0];
   const m = openModal({ title: `Payment · ${o.number}`, sub: `${where(o)} · ${o.customer?.name || ''}`, html: `
     <div class="st-bill">${o.items.map((i) => `<div><span>${i.qty}× ${esc(i.name)}</span><b>${rupees(i.price * i.qty)}</b></div>`).join('')}<div class="sum"><span>Subtotal</span><b>${rupees(o.subtotal)}</b></div>${o.service ? `<div><span>Service charge (${o.service_percent}%)</span><b>${rupees(o.service)}</b></div>` : ''}${o.gst ? `<div><span>GST (${o.gst_percent}%)</span><b>${rupees(o.gst)}</b></div>` : ''}</div>
     <label>Tip (₹)</label><input id="pyTip" type="number" min="0" step="1" inputmode="numeric" value="${o.tip || 0}">
     <p class="st-total big"><span>Total to collect</span><b id="pyTotal">${rupees(o.total)}</b></p>
-    ${o.payment?.requested === 'counter' ? '<p class="note">The customer asked to pay at the counter.</p>' : ''}
-    <label>Received by</label><div class="st-methods" id="pyMethods">${['cash', 'pos'].map((x, i) => `<button type="button" class="${i ? 'ghost' : ''}" data-m="${x}">${x.toUpperCase()}</button>`).join('')}</div>
+    ${o.payment?.requested === 'counter' ? '<p class="note">The customer asked to pay at the counter.</p>' : ''}${o.payment?.requested === 'upi' ? '<p class="note">The customer is paying by UPI. Check that the money has arrived in your bank or UPI app, then mark it paid.</p>' : ''}
+    <label>Received by</label><div class="st-methods" id="pyMethods">${methods.map((x, i) => `<button type="button" class="${i ? 'ghost' : ''}" data-m="${x}">${x.toUpperCase()}</button>`).join('')}</div>
     <div class="err" id="pyErr" role="alert"></div>
     <div class="card-foot"><button class="ghost" type="button" data-close>Close</button><button id="pyGo" type="button">Mark as paid</button></div>` });
   const upd = () => { $('#pyTotal', m).textContent = rupees(o.subtotal + (o.service || 0) + (o.gst || 0) + Math.max(0, Number($('#pyTip', m).value) || 0)); };
@@ -188,7 +189,7 @@ function connect() {
   const es = new EventSource('/api/v1/staff/stream');
   es.addEventListener('hello', () => { setLive(true); resync(); }); // every (re)connect reloads the truth, so nothing missed while offline stays missed
   es.addEventListener('order', (e) => upsert(JSON.parse(e.data).order));
-  es.addEventListener('attention', (e) => { const a = JSON.parse(e.data); if (a.kind === 'new-order') alertUser(`New order ${a.number} · ${where(a)}`); else if (a.kind === 'pay-counter') alertUser(`${where(a)} will pay at the counter (${a.number})`); });
+  es.addEventListener('attention', (e) => { const a = JSON.parse(e.data); if (a.kind === 'new-order') alertUser(`New order ${a.number} · ${where(a)}`); else if (a.kind === 'pay-upi') alertUser(`${where(a)} is paying by UPI (${a.number}). Check your bank app.`); else if (a.kind === 'pay-counter') alertUser(`${where(a)} will pay at the counter (${a.number})`); });
   es.onerror = () => setLive(false);
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) resync(); });

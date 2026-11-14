@@ -10,6 +10,7 @@ const team = require('../lib/team');
 const realtime = require('../lib/realtime');
 const { cols } = require('../lib/db');
 const features = require('../lib/features');
+const upi = require('../lib/upi');
 const gate = features.gate;
 
 module.exports = function ordersRoutes(auth) {
@@ -48,6 +49,7 @@ module.exports = function ordersRoutes(auth) {
   router.post('/public/orders/:id/cancel', noStore, cust(async (req, res) => res.json({ order: orders.customerView(await orders.cancelByCustomer(req.params.id, tokenOf(req))) })));
   router.patch('/public/orders/:id/tip', noStore, cust(async (req, res) => res.json({ order: orders.customerView(await orders.setTip(req.params.id, tokenOf(req), req.body.tip)) })));
   router.post('/public/orders/:id/pay/counter', noStore, cust(async (req, res) => res.json({ order: orders.customerView(await orders.requestCounterPayment(req.params.id, tokenOf(req))) })));
+  router.post('/public/orders/:id/pay/upi', noStore, cust(async (req, res) => res.json({ order: orders.customerView(await orders.requestUpiPayment(req.params.id, tokenOf(req))) })));
   router.post('/public/orders/:id/pay/online', noStore, cust(async (req, res) => res.json(await orders.startOnlinePayment(req.params.id, tokenOf(req)))));
   router.post('/public/orders/:id/pay/online/confirm', noStore, cust(async (req, res) => res.json({ order: orders.customerView(await orders.confirmOnlinePayment(req.params.id, tokenOf(req), req.body || {})) })));
 
@@ -91,6 +93,8 @@ module.exports = function ordersRoutes(auth) {
   const OWNER = auth('owner');
   router.get('/ordering/settings', OWNER, noStore, async (req, res) => res.json(await team.getSettings(rid(req))));
   router.put('/ordering/settings', OWNER, gate('ordering'), async (req, res) => res.json(await team.updateSettings(rid(req), req.body)));
+  router.get('/payment/settings', OWNER, gate('upi_pay'), noStore, async (req, res) => res.json(await upi.getSettings(rid(req))));
+  router.put('/payment/settings', OWNER, gate('upi_pay'), async (req, res) => res.json(await upi.saveSettings(rid(req), req.body)));
   router.get('/billing/bills', OWNER, gate('billing'), noStore, async (req, res) => {
     const r = await cols.restaurants.findOne({ _id: rid(req) });
     res.json({ ...(await orders.listBills(rid(req), req.query.from, req.query.to)), restaurant: { name: r.name, address: r.address || '', phone: r.contact_phone || '', city: r.city || '' } });
