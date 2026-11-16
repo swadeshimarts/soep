@@ -904,3 +904,5 @@ body.kb-open .o-dock { display: none; } /* the bottom order bar steps aside whil
 .st-tools .profile-btn { width: auto; max-width: 210px; padding: 5px 10px 5px 6px; }
 @media (max-width: 860px) { .side .profile-btn { width: auto; padding: 4px; border-radius: 50%; } .side .profile-btn .pf-tx { display: none; } .st-tools .profile-btn .pf-tx small { display: none; } }
 .demo-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #fff7e0; color: #6b4a00; font-size: 13px; }
+
+.st-cat { margin: 18px 0 6px; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; } .st-dish { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); } .st-dish button { min-width: 84px; }

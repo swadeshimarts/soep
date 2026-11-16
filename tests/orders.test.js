@@ -153,7 +153,8 @@ test('roles: each person sees and does only their part', async () => {
   const mo = m.body.orders.find(o => o.id === id);
   assert.equal(mo.customer.mobile, '9876543210'); assert.equal(mo.total, 700.5);
   assert.deepEqual((await call('GET', '/api/v1/staff/orders', { token: kitchen })).body.orders, []);
-  assert.deepEqual((await call('GET', '/api/v1/staff/orders', { token: waiter })).body.orders, []);
+  // the table supplier takes new orders to the kitchen: he sees the dishes, never the customer or the money
+  const wo = (await call('GET', '/api/v1/staff/orders', { token: waiter })).body.orders; assert.ok(wo.length >= 1 && wo.every(x => x.status === 'placed' && x.customer === undefined && x.total === undefined), 'new orders only, no customer and no money');
   // wrong role -> 403
   assert.equal((await call('POST', `/api/v1/staff/orders/${id}/confirm`, { token: kitchen, json: {} })).status, 403);
   assert.equal((await call('POST', `/api/v1/staff/orders/${id}/ready`, { token: waiter, json: {} })).status, 403);
@@ -340,7 +341,8 @@ test('live updates: staff screens get only what their role may see', async () =>
   assert.ok(await until(() => mgr.events.some(e => e.ev === 'order' && e.data.order.id === o.order.id && e.data.order.customer)), 'manager not told');
   assert.ok(mgr.events.some(e => e.ev === 'attention' && e.data.kind === 'new-order'));
   await new Promise(r => setTimeout(r, 150));
-  assert.equal(ktc.events.filter(e => e.ev === 'order').length + wtr.events.filter(e => e.ev === 'order').length, 0, 'kitchen/waiter must not see an order the manager has not confirmed');
+  assert.equal(ktc.events.filter(e => e.ev === 'order').length, 0, 'the kitchen must not see an order that is not confirmed');
+  assert.ok(wtr.events.some(e => e.ev === 'order' && e.data.order.id === o.order.id && !e.data.order.customer), 'the table supplier is told of the new order, without customer details');
   assert.equal(other.events.some(e => e.ev === 'order'), false, 'another restaurant must see nothing');
   await call('POST', `/api/v1/staff/orders/${o.order.id}/confirm`, { token: S.a.staff.manager, json: {} });
   assert.ok(await until(() => ktc.events.some(e => e.ev === 'order' && e.data.order.id === o.order.id)));
@@ -1009,4 +1011,38 @@ test('demo team: the admin adds a marketing member; their practice restaurant is
   assert.equal((await A('GET', '/demo-members')).body.members.some(x => x.id === m.id), false);
   assert.equal((await call('POST', '/api/v1/auth/login', { json: { identifier: '9876500001', password: 'NewPass123' } })).status, 401);
   assert.equal((await call('GET', '/api/v1/admin/demo-members', { token: S.a.owner })).status, 403, 'admin only');
+});
+
+test('final flow: the table supplier confirms and edits, the guest adds to the same bill, the manager hides a dish', async () => {
+  const { manager, kitchen, waiter } = S.a.staff;
+  const o = (await place(S.a)).body, id = o.order.id, tok = o.token;
+  const A = (path, body) => call('POST', `/api/v1/public/orders/${id}/${path}`, { json: { ...body, token: tok } });
+  // the table supplier edits the new order (no prices), then confirms it to the kitchen
+  const menu = (await call('GET', '/api/v1/staff/menu', { token: waiter })); assert.equal(menu.status, 200);
+  const ed = await call('PATCH', `/api/v1/staff/orders/${id}/items`, { token: waiter, json: { version: o.order.version, items: [{ item_id: S.a.cola.id, qty: 2 }] } });
+  assert.equal(ed.status, 200, JSON.stringify(ed.body)); assert.equal(ed.body.order.total, undefined); assert.equal(ed.body.order.items.length, 1);
+  assert.equal((await call('POST', `/api/v1/staff/orders/${id}/reject`, { token: waiter, json: {} })).status, 403, 'rejecting stays with the manager');
+  const cf = await call('POST', `/api/v1/staff/orders/${id}/confirm`, { token: waiter, json: {} }); assert.equal(cf.status, 200, JSON.stringify(cf.body)); assert.equal(cf.body.order.status, 'confirmed');
+  assert.ok((await call('GET', '/api/v1/staff/orders', { token: kitchen })).body.orders.some(x => x.id === id), 'the kitchen has the KOT');
+  assert.equal((await call('GET', '/api/v1/staff/orders', { token: waiter })).body.orders.some(x => x.id === id), false, 'it leaves the supplier until the food is ready');
+  // the guest adds a dish to the same bill: the kitchen sees what changed
+  const more = await A('items', { items: [{ item_id: S.a.pizza.id, qty: 1 }, { item_id: S.a.cola.id, qty: 1 }] });
+  assert.equal(more.status, 200, JSON.stringify(more.body)); assert.equal(more.body.order.items.length, 2); assert.equal(more.body.order.items.find(i => i.item_id === S.a.cola.id).qty, 3);
+  assert.equal(more.body.order.id, id, 'the same bill');
+  const kv = (await call('GET', '/api/v1/staff/orders', { token: kitchen })).body.orders.find(x => x.id === id); assert.equal(kv.kot.rev, 1); assert.ok(kv.kot.changes.some(c => c.type === 'added'));
+  assert.equal((await A('items', { items: [] })).status, 400);
+  assert.equal((await call('POST', `/api/v1/public/orders/${id}/items`, { json: { token: 'nope', items: [{ item_id: S.a.cola.id, qty: 1 }] } })).status, 404);
+  // food was ready: more dishes send it back to the kitchen; once paid the bill is closed
+  await call('POST', `/api/v1/staff/orders/${id}/ready`, { token: kitchen, json: {} });
+  const again = await A('items', { items: [{ item_id: S.a.pizza.id, qty: 1 }] }); assert.equal(again.status, 200); assert.equal(again.body.order.status, 'confirmed');
+  await call('POST', `/api/v1/staff/orders/${id}/ready`, { token: kitchen, json: {} }); await call('POST', `/api/v1/staff/orders/${id}/served`, { token: waiter, json: {} });
+  await call('POST', `/api/v1/staff/orders/${id}/paid`, { token: manager, json: { method: 'cash' } });
+  assert.equal((await A('items', { items: [{ item_id: S.a.cola.id, qty: 1 }] })).status, 409, 'a paid bill takes no more dishes');
+  // the manager hides a dish the kitchen has run out of, and shows it again; others cannot
+  const d = await call('GET', '/api/v1/staff/dishes', { token: manager }); assert.equal(d.status, 200);
+  assert.equal((await call('GET', '/api/v1/staff/dishes', { token: kitchen })).status, 403);
+  assert.equal((await call('PATCH', `/api/v1/staff/dishes/${S.a.cola.id}`, { token: waiter, json: { available: false } })).status, 403);
+  assert.equal((await call('PATCH', `/api/v1/staff/dishes/${S.a.cola.id}`, { token: manager, json: { available: false } })).status, 200);
+  assert.equal((await place(S.a, { items: [{ item_id: S.a.cola.id, qty: 1 }] })).status, 409, 'a hidden dish cannot be ordered');
+  assert.equal((await call('PATCH', `/api/v1/staff/dishes/${S.a.cola.id}`, { token: manager, json: { available: true } })).status, 200);
 });

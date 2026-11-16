@@ -6,13 +6,17 @@ const COLUMNS = {
     { key: 'ready', title: 'Ready to serve', empty: 'Nothing waiting', statuses: ['ready'] },
     { key: 'served', title: 'Bill & payment', empty: 'No open bills', statuses: ['served'] },
     { key: 'done', title: 'Done (last 12 h)', empty: 'Nothing yet', statuses: ['paid', 'cancelled'], newestFirst: true },
+    { key: 'dishes', title: 'Hide / show dishes', statuses: [], dishes: true },
   ],
   kitchen: [{ key: 'confirmed', title: 'Kitchen orders (KOT)', empty: 'No orders to cook right now', statuses: ['confirmed'] }],
-  waiter: [{ key: 'ready', title: 'Ready to deliver', empty: 'Nothing to deliver right now', statuses: ['ready'] }],
+  waiter: [
+    { key: 'placed', title: 'New orders', empty: 'No new orders', statuses: ['placed'] },
+    { key: 'ready', title: 'Ready to deliver', empty: 'Nothing to deliver right now', statuses: ['ready'] },
+  ],
 };
 const ROLE_NAME = { owner: 'Owner', manager: 'Restaurant manager', kitchen: 'Kitchen in-charge', waiter: 'Table supplier' };
 
-let me, role, orders = new Map(), menu = null, activeCol = null, soundOn = false, audio;
+let dishes = null, me, role, orders = new Map(), menu = null, activeCol = null, soundOn = false, audio;
 const main = $('#stMain');
 const clock = (iso) => new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
 const ago = (iso) => { const s = Math.max(0, Math.floor((Date.now() - new Date(iso)) / 1000)), m = Math.floor(s / 60); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : m ? `${m}m ${String(s % 60).padStart(2, '0')}s` : `${s}s`; };
@@ -64,6 +68,7 @@ function card(o) {
   const head = `<div class="st-head"><b class="st-no">${esc(o.number)}</b><span class="st-tbl">${where(o)}</span><time class="st-age ${role === 'kitchen' ? tone(o.confirmed_at || o.created_at) : role === 'waiter' ? tone(o.ready_at || o.created_at, 3, 6) : tone(o.created_at)}" data-since="${esc(role === 'kitchen' ? o.confirmed_at || o.created_at : role === 'waiter' ? o.ready_at || o.created_at : o.created_at)}">${ago(role === 'kitchen' ? o.confirmed_at || o.created_at : role === 'waiter' ? o.ready_at || o.created_at : o.created_at)}</time></div>`;
   const id = `data-id="${o.id}"`;
   if (role === 'kitchen') return `<article class="st-card" ${id}>${head}${changes(o)}${lines(o, true)}${o.note ? `<p class="st-note">${esc(o.note)}</p>` : ''}<button class="st-go lg" data-act="ready" ${id}>Food Ready</button></article>`;
+  if (role === 'waiter' && o.status === 'placed') return `<article class="st-card s-placed" ${id}>${head}${lines(o, true)}${o.note ? `<p class="st-note">${esc(o.note)}</p>` : ''}<button class="st-go lg" data-act="confirm" ${id}>Confirm &amp; send to kitchen</button><div class="st-row"><button class="ghost sm" data-act="edit" ${id}>Add / remove items</button></div></article>`;
   if (role === 'waiter') return `<article class="st-card" ${id}>${head}${lines(o, true)}<button class="st-go lg" data-act="served" ${id}>${o.table ? 'Delivered to table' : 'Handed over'}</button></article>`;
   const who = `<div class="st-who">${esc(o.customer?.name || '')} · <a href="tel:${esc(o.customer?.mobile || '')}">${esc(o.customer?.mobile || '')}</a></div>`;
   const total = `<div class="st-total"><span>${o.edited ? 'Edited · ' : ''}Total</span><b>${rupees(o.total)}</b></div>`;
@@ -79,16 +84,26 @@ function card(o) {
 function render() {
   const cols = COLUMNS[role], list = [...orders.values()];
   activeCol ??= cols[0].key;
-  $('#stTabs').innerHTML = cols.length > 1 ? cols.map((c) => `<button type="button" data-col="${c.key}" class="${c.key === activeCol ? 'on' : ''}">${c.title}<b>${list.filter((o) => c.statuses.includes(o.status)).length}</b></button>`).join('') : '';
+  $('#stTabs').innerHTML = cols.length > 1 ? cols.map((c) => `<button type="button" data-col="${c.key}" class="${c.key === activeCol ? 'on' : ''}">${c.title}${c.dishes ? '' : `<b>${list.filter((o) => c.statuses.includes(o.status)).length}</b>`}</button>`).join('') : '';
   main.className = 'st-main ' + (cols.length > 1 ? 'multi' : 'single');
   main.innerHTML = `<div class="st-cols">${cols.map((c) => {
     const items = list.filter((o) => c.statuses.includes(o.status)).sort((a, b) => (c.newestFirst ? -1 : 1) * (new Date(a.created_at) - new Date(b.created_at)));
-    return `<section class="st-col ${c.key === activeCol ? 'show' : ''}" data-col="${c.key}"><h2>${c.title}<span>${items.length}</span></h2>${items.length ? items.map(card).join('') : `<p class="st-empty">${c.empty}</p>`}</section>`;
+    return `<section class="st-col ${c.key === activeCol ? 'show' : ''}" data-col="${c.key}"><h2>${c.title}${c.dishes ? '' : `<span>${items.length}</span>`}</h2>${c.dishes ? dishesHtml() : items.length ? items.map(card).join('') : `<p class="st-empty">${c.empty}</p>`}</section>`;
   }).join('')}</div>`;
-  const urgent = role === 'kitchen' ? list.filter((o) => o.status === 'confirmed').length : role === 'waiter' ? list.filter((o) => o.status === 'ready').length : list.filter((o) => o.status === 'placed').length;
+  const urgent = role === 'kitchen' ? list.filter((o) => o.status === 'confirmed').length : role === 'waiter' ? list.filter((o) => o.status === 'ready' || o.status === 'placed').length : list.filter((o) => o.status === 'placed').length;
   document.title = (urgent ? `(${urgent}) ` : '') + 'Order desk · Food Lens';
 }
-$('#stTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-col]'); if (b) { activeCol = b.dataset.col; render(); } });
+$('#stTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-col]'); if (b) { activeCol = b.dataset.col; render(); if (activeCol === 'dishes') loadDishes(); } });
+// the manager hides a dish that has run out (the kitchen tells them) and shows it again when it is back
+const dishesHtml = () => (!dishes ? '<p class="st-empty">Loading…</p>' : `<p class="muted small">Hidden dishes disappear from the customer menu straight away.</p>` + dishes.map((c) => `<h3 class="st-cat">${esc(c.name)}</h3>${c.items.map((i) => `<div class="st-dish"><span>${esc(i.name)}</span><button type="button" class="sm ${i.available ? '' : 'ghost'}" data-dish="${i.id}">${i.available ? 'Shown' : 'Hidden'}</button></div>`).join('')}`).join(''));
+async function loadDishes() { try { dishes = (await api('/api/v1/staff/dishes')).categories; } catch (e) { toast(e.message); } render(); }
+main.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-dish]'); if (!b) return;
+  const d = dishes?.flatMap((c) => c.items).find((i) => i.id === Number(b.dataset.dish)); if (!d) return;
+  b.disabled = true;
+  try { await api(`/api/v1/staff/dishes/${d.id}`, 'PATCH', { available: !d.available }); d.available = !d.available; menu = null; toast(`${d.name} is now ${d.available ? 'shown' : 'hidden'}`); } catch (er) { toast(er.message); }
+  render();
+});
 setInterval(() => document.querySelectorAll('[data-since]').forEach((t) => { t.textContent = ago(t.dataset.since); }), 1000);
 setInterval(() => render(), 30000); // refreshes the "late" colours
 
@@ -151,12 +166,12 @@ async function editDialog(o) {
   const m = openModal({ title: `Edit order ${o.number}`, sub: `${where(o)}${o.status === 'confirmed' ? ' · already in the kitchen, they will be told' : ''}`, wide: true, html: `
     <div id="edLines"></div>
     <label>Add an item</label>
-    <div class="st-add"><select id="edPick"><option value="">Choose a dish…</option>${menu.map((c) => `<optgroup label="${esc(c.name)}">${c.items.map((i) => `<option value="${i.id}">${esc(i.name)} — ${rupees(i.price)}</option>`).join('')}</optgroup>`).join('')}</select><button type="button" class="ghost" id="edAdd">Add</button></div>
-    <p class="st-total big"><span>Total</span><b id="edTotal"></b></p>
+    <div class="st-add"><select id="edPick"><option value="">Choose a dish…</option>${menu.map((c) => `<optgroup label="${esc(c.name)}">${c.items.map((i) => `<option value="${i.id}">${esc(i.name)}${role === 'waiter' ? '' : ` — ${rupees(i.price)}`}</option>`).join('')}</optgroup>`).join('')}</select><button type="button" class="ghost" id="edAdd">Add</button></div>
+    <p class="st-total big" ${role === 'waiter' ? 'hidden' : ''}><span>Total</span><b id="edTotal"></b></p>
     <div class="err" id="edErr" role="alert"></div>
     <div class="card-foot"><button class="ghost" type="button" data-close>Close</button><button id="edSave" type="button">Save changes</button></div>` });
   const paint = () => {
-    $('#edLines', m).innerHTML = lines.length ? lines.map((l, i) => `<div class="st-line"><div class="nm">${esc(l.name)}<small>${rupees(l.price)}</small></div>
+    $('#edLines', m).innerHTML = lines.length ? lines.map((l, i) => `<div class="st-line"><div class="nm">${esc(l.name)}<small>${role === 'waiter' ? '' : rupees(l.price)}</small></div>
       <div class="qty"><button type="button" class="ghost sm" data-d="-1" data-i="${i}" aria-label="Less">−</button><b>${l.qty}</b><button type="button" class="ghost sm" data-d="1" data-i="${i}" aria-label="More">+</button></div>
       <input class="line-note" data-n="${i}" maxlength="140" placeholder="Note" value="${esc(l.note)}"><button type="button" class="danger sm" data-rm="${i}" aria-label="Remove">✕</button></div>`).join('') : '<p class="muted">No items. Add one below, or reject the order instead.</p>';
     { const sub = Math.round(lines.reduce((s, l) => s + l.price * l.qty, 0) * 100), sv = Math.round(sub * Math.round((cur.service_percent || 0) * 100) / 10000), gs = Math.round((sub + sv) * Math.round((cur.gst_percent || 0) * 100) / 10000); $('#edTotal', m).textContent = rupees((sub + sv + gs) / 100 + (cur.tip || 0)); } // same rounding as the server
@@ -206,4 +221,5 @@ setInterval(() => { if (!document.hidden) resync(); }, 30000); // safety net if 
   document.addEventListener('pointerdown', () => { if (soundOn && audio?.state === 'suspended') audio.resume(); }, { once: true }); // browsers need one tap before sound may play
   if (!me.restaurant.ordering_enabled) { main.innerHTML = '<div class="card empty">Ordering is switched off for this restaurant. The owner can switch it on in the dashboard under “Orders &amp; staff”.</div>'; setLive(false); $('#stLive span').textContent = 'Off'; return; }
   await resync(); connect();
+  if (role === 'manager') loadDishes(); // the Hide / show dishes list is a column on wide screens and a tab on phones
 })();

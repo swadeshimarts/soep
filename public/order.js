@@ -89,6 +89,7 @@ const Ordering = (() => {
   function showCart() {
     view = 'cart'; const ls = lineList();
     if (!ls.length) { body().innerHTML = '<h2>Your order</h2><p class="muted">Your order is empty. Tap “+ Add” on a dish to start.</p><button class="o-btn ghost" type="button" data-close>Browse the menu</button>'; body().querySelector('[data-close]').onclick = closeSheet; return; }
+    if (canAdd(active?.order)) return showAddMore(ls);
     const saved = LS(K.cust) || {}, urlTable = counter() ? '' : lockedTable(), n = data.restaurant.table_count;
     const d = draft || (draft = { mobile: saved.mobile || '', name: saved.name || nameFor(saved.mobile) || '', table: urlTable || saved.table || '' });
     const tableField = n > 0 && !urlTable
@@ -113,6 +114,25 @@ const Ordering = (() => {
     form.addEventListener('input', () => { d.mobile = mob.value; d.name = nm.value; if (form.elements.table) d.table = form.elements.table.value; });
     b.querySelector('#oNote').oninput = (e) => LS('dm_ordernote:' + slug, e.target.value);
     form.onsubmit = submitOrder;
+  }
+  // More dishes after the order was sent: they join the same bill (no name, mobile or table to type again)
+  const canAdd = (o) => !!o && ['placed', 'confirmed', 'ready', 'served'].includes(o.status) && o.payment.status === 'unpaid';
+  function showAddMore(ls) {
+    view = 'cart'; const o = active.order;
+    body().innerHTML = `<h2>Add to order ${esc(o.number)}</h2><p class="muted small">These dishes are added to the same bill. ${o.status === 'placed' ? '' : 'The kitchen is told about them.'}</p>
+      <div class="o-lines">${ls.map((l) => `<div class="o-line"><div class="nm"><b>${esc(l.item.name)}</b><small>${rupees(l.item.price)} each</small></div>
+        <div class="m-step"><button type="button" data-q="-1" data-id="${l.id}" aria-label="One less">−</button><b>${l.qty}</b><button type="button" data-q="1" data-id="${l.id}" aria-label="One more">+</button></div>
+        <div class="amt">${rupees(l.qty * l.item.price)}</div></div>`).join('')}</div>
+      <div class="o-sum"><span>Added to the bill</span><b>${rupees(subtotal())}</b></div><p class="muted small">Service charge and tax are added to the bill.</p>
+      <div class="err" id="oErr" role="alert"></div><button class="o-btn" type="button" id="oAddGo">Add to my order</button><button class="o-btn ghost" type="button" id="oAddBack">Back to my order</button>`;
+    const b = body();
+    b.querySelectorAll('[data-q]').forEach((x) => x.onclick = () => setQty(Number(x.dataset.id), (cart.get(Number(x.dataset.id))?.qty || 0) + Number(x.dataset.q)));
+    b.querySelector('#oAddBack').onclick = showTrack;
+    b.querySelector('#oAddGo').onclick = async (e) => {
+      e.target.disabled = true; e.target.textContent = 'Adding…';
+      try { const r = await call('items', 'POST', { items: lineList().map((l) => ({ item_id: l.id, qty: l.qty })) }); cart.clear(); save(); document.querySelectorAll('[data-octl]').forEach((el) => { const i = byId(Number(el.dataset.octl)); if (i) el.innerHTML = ctl(i); }); apply(r.order); showTrack(); toast('Added to your bill'); }
+      catch (er) { b.querySelector('#oErr').textContent = er.message; e.target.disabled = false; e.target.textContent = 'Add to my order'; if (er.status === 409) { cart.forEach((l, id) => { if (!byId(id)) cart.delete(id); }); save(); } }
+    };
   }
   async function submitOrder(e) {
     e.preventDefault();
@@ -189,8 +209,10 @@ const Ordering = (() => {
     if (o.status === 'served' || needsPrepay(o)) extra = payBlock(o);
     else if (o.pay_when === 'now' && o.payment.status === 'paid' && o.status !== 'paid') extra += '<p class="note">Paid. Thank you! Your food is on its way.</p>';
     if (o.status === 'paid' || o.status === 'cancelled') extra = '<button class="o-btn" type="button" id="oAgain">Order something else</button>';
+    if (canAdd(o)) extra = `<button class="o-btn ghost" type="button" id="oMore">+ Add more dishes to this bill</button>` + extra;
     body().innerHTML = `<p class="o-meta">Order <b>${esc(o.number)}</b> · ${where(o)} <button type="button" class="o-refresh" id="oRefresh">↻ Refresh</button></p>${head}${steps}${edited}${lines}${extra}`;
     const b = body(); b.querySelector('#oCancel')?.addEventListener('click', cancelOrder);
+    b.querySelector('#oMore')?.addEventListener('click', () => { closeSheet(); toast('Choose more dishes, then tap “View order”'); });
     b.querySelector('#oRefresh').onclick = async (e) => { e.target.textContent = 'Checking…'; await refresh(); if (sheet && view === 'track') showTrack(); };
     b.querySelector('#oNotify')?.addEventListener('click', async () => { try { await Notification.requestPermission(); } catch {} showTrack(); });
     b.querySelector('#oAgain')?.addEventListener('click', () => { closeSheet(); scrollTo({ top: 0, behavior: 'smooth' }); });
