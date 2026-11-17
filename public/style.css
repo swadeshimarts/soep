@@ -921,7 +921,7 @@ body.kb-open .o-dock { display: none; } /* the bottom order bar steps aside whil
 .rw-m { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; } .rw-m b { font-size: 15px; } .rw-m b em { font-style: normal; font-weight: 500; color: var(--muted); font-size: 13px; margin-left: 4px; } .rw-m small { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rw-f { display: flex; flex-wrap: wrap; gap: 5px; } .rw-f u { text-decoration: none; font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: var(--bg-2); color: var(--ink); } .rw-f u.new { background: var(--brand); color: #fff; } .rw-f u.warn { background: var(--warn-bg); color: var(--warn); } .rw-f u.ok { background: #dcfce7; color: var(--ok); } .rw-f u.bad { background: #fee2e2; color: var(--bad); } .rw-f u.ready { background: #dcfce7; color: var(--ok); } .rw-f u.confirmed { background: #e0ecff; color: #1d4ed8; }
 .rw-r { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; } .rw-amt { font-size: 16px; }
-.st-dishes { max-width: 760px; } .st-pop .st-card { margin: 0; box-shadow: none; border: 0; padding: 0; }
+.st-dishes { width: 100%; } .st-pop .st-card { margin: 0; box-shadow: none; border: 0; padding: 0; }
 @media (max-width: 560px) { .rw-t { width: 48px; height: 48px; font-size: 18px; } }
 
 .embed .st-bar { display: none; }

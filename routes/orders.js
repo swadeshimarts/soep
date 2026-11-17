@@ -87,7 +87,7 @@ module.exports = function ordersRoutes(auth) {
   // the kitchen in-charge (or the owner) hides a dish that has run out and shows it again later
   router.get('/staff/dishes', STAFF, need('owner', 'kitchen'), noStore, async (req, res) => {
     const cats = await svc.listCategories(rid(req)), items = await svc.listItems(rid(req));
-    res.json({ categories: cats.map(c => ({ id: c.id, name: c.name, items: items.filter(i => i.category_id === c.id).map(i => ({ id: i.id, name: i.name, price: i.price, image: i.image || null, available: !!i.available })) })).filter(c => c.items.length) });
+    res.json({ categories: cats.map(c => ({ id: c.id, name: c.name, items: items.filter(i => i.category_id === c.id).map(i => ({ id: i.id, name: i.name, price: i.price, image: svc.itemOut(i).image, available: !!i.available })) })).filter(c => c.items.length) });
   });
   router.patch('/staff/dishes/:id', STAFF, need('owner', 'kitchen'), noStore, async (req, res) => {
     if (typeof req.body.available !== 'boolean') throw new HttpError(400, 'Say whether to show or hide the dish');

@@ -144,6 +144,7 @@ function render() {
     main.innerHTML = items.length ? `<div class="st-list">${items.map(row).join('')}</div>` : `<p class="st-empty">${q || tableF ? 'No orders match your search.' : cur.empty || 'Nothing right now'}</p>`;
   }
   main.className = 'st-main list';
+  { const qi = $('#stQ'); if (qi) qi.placeholder = cur.dishes ? 'Search dishes by name' : 'Search table, order number or dish'; const ts = $('#stTable'); if (ts) ts.style.display = cur.dishes ? 'none' : ''; }
   const urgent = role === 'kitchen' ? all.filter((o) => o.status === 'confirmed').length : role === 'waiter' ? all.filter((o) => o.status === 'ready' || o.status === 'placed' || o.pending || o.bill).length : all.filter((o) => o.status === 'placed').length;
   document.title = (urgent ? `(${urgent}) ` : '') + 'Order desk · Food Lens';
 }
