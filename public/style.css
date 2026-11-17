@@ -926,3 +926,15 @@ body.kb-open .o-dock { display: none; } /* the bottom order bar steps aside whil
 
 .embed .st-bar { display: none; }
 .to-frame { display: block; width: 100%; height: calc(100vh - 200px); min-height: 560px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); }
+
+/* the search, filter and chips stay in view while the list scrolls */
+.st-fix { position: sticky; top: var(--sth, 0); z-index: 15; background: var(--bg); padding-bottom: 10px; box-shadow: 0 8px 14px -14px rgba(0,0,0,.35); }
+/* hide / show dishes: image cards like the menu */
+.dc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; } .dc-top p { margin: 0; }
+.st-dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 12px; }
+button.dc { display: flex !important; flex-direction: column !important; align-items: stretch !important; justify-content: flex-start !important; gap: 0 !important; text-align: left; padding: 0 !important; overflow: hidden; background: var(--card) !important; color: var(--ink) !important; border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); font-weight: 500; }
+.dc-img { position: relative; display: block; aspect-ratio: 4 / 3; background: var(--brand-50); } .dc-img img { width: 100%; height: 100%; object-fit: cover; display: block; } .dc-img > i { position: absolute; inset: 0; display: grid; place-items: center; font: 700 34px 'Montserrat', sans-serif; font-style: normal; color: var(--brand-600); }
+.dc-img u { position: absolute; top: 8px; left: 8px; text-decoration: none; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: #dcfce7; color: var(--ok); }
+.dc.off .dc-img img { filter: grayscale(1); opacity: .45; } .dc.off .dc-img u { background: #fee2e2; color: var(--bad); } .dc.off .dc-b b { color: var(--muted); text-decoration: line-through; }
+.dc-b { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; } .dc-b b { font-size: 14px; line-height: 1.25; } .dc-b small { color: var(--muted); font-size: 13px; }
+.st-dgrid.as-list { grid-template-columns: 1fr; gap: 8px; } .st-dgrid.as-list button.dc { flex-direction: row !important; align-items: center !important; } .st-dgrid.as-list .dc-img { width: 84px; flex: none; aspect-ratio: 1; } .st-dgrid.as-list .dc-b { flex: 1; padding: 8px 14px; }

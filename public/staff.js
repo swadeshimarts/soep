@@ -97,7 +97,8 @@ const pass = (o) => (!tableF || String(o.table || '') === tableF) && (!q || [o.n
 function mountFilters() {
   const bar = document.createElement('div'); bar.className = 'st-filter';
   bar.innerHTML = `<input type="search" id="stQ" placeholder="Search table, order number or dish" aria-label="Search orders" enterkeyhint="search"><select id="stTable" aria-label="Filter by table"><option value="">All tables</option></select>`;
-  $('#stTabs').before(bar);
+  const fix = document.createElement('div'); fix.className = 'st-fix'; $('#stTabs').before(fix); fix.append(bar, $('#stTabs'));
+  const place = () => document.documentElement.style.setProperty('--sth', `${document.querySelector('.st-bar')?.offsetHeight || 0}px`); place(); addEventListener('resize', place);
   $('#stQ').addEventListener('input', (e) => { q = e.target.value.trim().toLowerCase(); render(); });
   $('#stTable').addEventListener('change', (e) => { tableF = e.target.value; render(); });
 }
@@ -148,7 +149,15 @@ function render() {
 }
 $('#stTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-col]'); if (b) { colF = b.dataset.col; render(); if (colF === 'dishes') loadDishes(); } });
 // the manager hides a dish that has run out (the kitchen tells them) and shows it again when it is back
-const dishesHtml = () => (!dishes ? '<p class="st-empty">Loading…</p>' : `<p class="muted small">Hidden dishes disappear from the customer menu straight away.</p>` + dishes.map((c) => [c, c.items.filter((i) => !q || i.name.toLowerCase().includes(q))]).filter(([, it]) => it.length).map(([c, it]) => `<h3 class="st-cat">${esc(c.name)}</h3>${it.map((i) => `<div class="st-dish"><span>${esc(i.name)}</span><button type="button" class="sm ${i.available ? '' : 'ghost'}" data-dish="${i.id}">${i.available ? 'Shown' : 'Hidden'}</button></div>`).join('')}`).join(''));
+let dishView = 'grid'; try { dishView = localStorage.getItem('dm_staff_dishview') === 'list' ? 'list' : 'grid'; } catch {}
+const dishesHtml = () => {
+  if (!dishes) return '<p class="st-empty">Loading…</p>';
+  const shown = dishes.map((c) => [c, c.items.filter((i) => !q || i.name.toLowerCase().includes(q))]).filter(([, it]) => it.length);
+  const card = (i) => `<button type="button" class="dc ${i.available ? '' : 'off'}" data-dish="${i.id}" aria-pressed="${i.available}" aria-label="${esc(i.name)}: ${i.available ? 'shown, tap to hide' : 'hidden, tap to show'}"><span class="dc-img">${i.image ? `<img src="${esc(i.image)}" alt="" loading="lazy">` : `<i>${esc(i.name.charAt(0).toUpperCase())}</i>`}<u>${i.available ? 'Shown' : 'Hidden'}</u></span><span class="dc-b"><b>${esc(i.name)}</b><small>${rupees(i.price)}</small></span></button>`;
+  return `<div class="dc-top"><p class="muted small">Tap a dish to hide or show it. Hidden dishes leave the customer menu straight away.</p><span class="vtoggle"><button type="button" data-dview="grid" class="${dishView === 'grid' ? 'on' : ''}" aria-label="Grid view">${ico('grid')}</button><button type="button" data-dview="list" class="${dishView === 'list' ? 'on' : ''}" aria-label="List view">${ico('list')}</button></span></div>`
+    + (shown.length ? shown.map(([c, it]) => `<h3 class="st-cat">${esc(c.name)}</h3><div class="st-dgrid ${dishView === 'list' ? 'as-list' : ''}">${it.map(card).join('')}</div>`).join('') : '<p class="st-empty">No dishes match your search.</p>');
+};
+main.addEventListener('click', (e) => { const v = e.target.closest('[data-dview]'); if (!v) return; dishView = v.dataset.dview; try { localStorage.setItem('dm_staff_dishview', dishView); } catch {} render(); });
 async function loadDishes() { try { dishes = (await api('/api/v1/staff/dishes')).categories; } catch (e) { toast(e.message); } render(); }
 main.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-dish]'); if (!b) return;
