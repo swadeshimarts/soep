@@ -6,7 +6,8 @@
 <aside class="side">
   <div class="brand"><div class="mark"><img class="fl-mark" src="/img/food-lens-icon-white.png" alt="Food Lens"></div><div><span id="brandName">Restaurant</span><small>Menu dashboard</small></div></div>
   <nav class="tabs" id="tabs">
-    <button data-tab="billing" data-feature="billing" data-ico="receipt" data-title="Billing" data-sub="Make bills at the counter and see every bill you have paid"><span>Billing</span></button>
+    <button data-tab="billing" data-feature="billing" data-ico="receipt" data-title="Live billing" data-sub="Make bills at the counter and see every bill you have paid"><span>Live billing</span></button>
+    <button data-tab="tablebill" data-feature="ordering" data-ico="list" data-title="Table billing" data-sub="Bills of the tables that order from their phone: who will pay at the counter or has paid by UPI"><span>Table billing</span></button>
     <button class="on" data-tab="items" data-ico="list" data-title="Menu items" data-sub="Add dishes with a photo, price and category"><span>Menu items</span></button>
     <button data-tab="categories" data-ico="tag" data-sub="Group your dishes, for example Starters or Drinks"><span>Categories</span></button>
     <button data-tab="qr" data-ico="qr" data-title="QR code" data-sub="Guests scan this to open your menu on their phone"><span>QR code</span></button>
@@ -142,6 +143,12 @@
 
   <!-- DETAILS -->
   <!-- BILLING -->
+  <!-- TABLE BILLING -->
+  <section data-panel="tablebill" class="hidden">
+    <div class="stats" id="tbStats"></div>
+    <div id="tbBody"><div class="skel skel-card"></div></div>
+  </section>
+
   <section data-panel="billing" class="hidden">
     <div class="subtabs" id="blSubs" role="tablist"><button type="button" class="on" data-bl="new">Counter billing</button><button type="button" data-bl="history">Bills &amp; history</button></div>
 
@@ -756,6 +763,48 @@ function blFit() {
 addEventListener('resize', blFit);
 function openBilling() { loadPine(); blRenderItems(); blRenderBill(); blLoadHolds(); blFit(); requestAnimationFrame(blFit); }
 
+/* ---------- table billing: the bills of tables that order from their phone ---------- */
+const tb = { orders: new Map(), es: null };
+function tbCard(o) {
+  const p = o.payment || {}, claimed = p.requested === 'upi' && p.claimed, id = `data-id="${o.id}"`;
+  const tag = o.status === 'paid' ? `<span class="pill ok">Paid${p.method ? ` · ${esc(p.method.toUpperCase())}` : ''}</span>`
+    : claimed ? '<span class="pill ok">Paid by UPI · approve</span>' : p.requested === 'counter' ? '<span class="pill warn">Will pay at the counter</span>' : p.requested === 'upi' ? '<span class="pill warn">Paying by UPI</span>' : `<span class="pill">${esc(o.status_label)}</span>`;
+  let acts = '';
+  if (o.status !== 'paid' && o.status !== 'cancelled') {
+    acts = claimed ? `<button data-tb="upiok" ${id}>Approve payment</button><button class="danger sm" data-tb="upino" ${id}>Not received</button>`
+      : `<span class="muted small">Received:</span><button class="ghost sm" data-tb="cash" ${id}>Cash</button><button class="ghost sm" data-tb="upi" ${id}>UPI</button><button class="ghost sm" data-tb="pos" ${id}>Card / POS</button>`;
+  }
+  return `<div class="card tb-card"><div class="tb-top"><b>${o.table ? `Table ${esc(o.table)}` : 'Pickup'}</b><span class="muted small">Order ${esc(o.number)} · ${esc(o.customer?.name || '')} ${o.customer?.mobile ? `· ${esc(o.customer.mobile)}` : ''}</span>${tag}</div>
+    <p class="muted small" style="margin:6px 0">${o.items.map((i) => `${i.qty} × ${esc(i.name)}`).join(', ')}</p>
+    <div class="tb-bot"><b>${rupees(o.total)}</b><div class="tb-acts">${acts}</div></div></div>`;
+}
+function tbRender() {
+  const all = [...tb.orders.values()], need = all.filter((o) => o.status !== 'paid' && o.status !== 'cancelled' && o.payment?.status === 'unpaid' && o.payment.requested);
+  const open = all.filter((o) => o.status === 'served' && o.payment?.status === 'unpaid' && !o.payment.requested), paid = all.filter((o) => o.status === 'paid').sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
+  $('#tbStats').innerHTML = `<div class="stat"><span>Waiting for you</span><b>${need.length}</b></div><div class="stat"><span>Open table bills</span><b>${open.length}</b></div><div class="stat"><span>Paid (last 12 hours)</span><b>${rupees(paid.reduce((t, o) => t + o.total, 0))}</b></div>`;
+  const sec = (title, list, empty) => `<h3 style="margin:18px 0 8px">${title} <span class="muted small">${list.length}</span></h3>${list.length ? list.map(tbCard).join('') : `<p class="muted">${empty}</p>`}`;
+  $('#tbBody').innerHTML = sec('Pay at counter and UPI payments', need, 'No guest is waiting to pay.') + sec('Served, not paid yet', open, 'No open table bills.') + sec('Paid recently', paid, 'Nothing paid yet.');
+}
+async function tbLoad() { try { tb.orders = new Map((await api('/api/v1/staff/orders')).orders.map((o) => [o.id, o])); } catch (e) { toast(e.message); } tbRender(); }
+function openTableBilling() {
+  tbLoad();
+  if (tb.es || !('EventSource' in window)) return;
+  tb.es = new EventSource('/api/v1/staff/stream');
+  tb.es.addEventListener('order', (e) => { const o = JSON.parse(e.data).order; tb.orders.set(o.id, o); if (!document.querySelector('[data-panel="tablebill"]').classList.contains('hidden')) tbRender(); });
+  tb.es.addEventListener('attention', (e) => { const a = JSON.parse(e.data); if (a.kind === 'pay-counter') toast(`Table ${a.table || ''} will pay at the counter`); else if (a.kind === 'pay-upi-claim') toast(`Table ${a.table || ''} paid ${a.total} by UPI. Approve it in Table billing.`); });
+  tb.es.addEventListener('hello', tbLoad);
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-tb]'); if (!b) return;
+  const o = tb.orders.get(Number(b.dataset.id)); if (!o) return;
+  const base = `/api/v1/staff/orders/${o.id}`, k = b.dataset.tb; b.disabled = true;
+  try {
+    const r = k === 'upino' ? await api(`${base}/pay/reject`, 'POST', {}) : await api(`${base}/paid`, 'POST', { method: k === 'upiok' ? 'upi' : k });
+    tb.orders.set(r.order.id, r.order); toast(k === 'upino' ? 'The guest is told it was not received' : 'Payment recorded');
+  } catch (er) { toast(er.message); await tbLoad(); }
+  tbRender();
+});
+
 let showTab;
 (async () => {
   const me = await requireRole('owner'); mountProfile(me, { before: document.querySelector('.side .logout') });
@@ -770,7 +819,7 @@ let showTab;
     });
   }
   subTabs(); await loadAll();
-  showTab = tabs($('#tabs'), (n) => { if (n === 'payment') loadPayment().catch((er) => toast(er.message)); if (n === 'qr') renderQr(); if (n === 'orders') loadOrdering().catch((er) => toast(er.message)); if (n === 'billing') openBilling(); });
+  showTab = tabs($('#tabs'), (n) => { if (n === 'payment') loadPayment().catch((er) => toast(er.message)); if (n === 'qr') renderQr(); if (n === 'orders') loadOrdering().catch((er) => toast(er.message)); if (n === 'billing') openBilling(); if (n === 'tablebill') openTableBilling(); });
 })();
 </script>
 </body></html>

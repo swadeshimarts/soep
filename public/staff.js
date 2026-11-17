@@ -12,6 +12,7 @@ const COLUMNS = {
     { key: 'placed', title: 'New orders', empty: 'No new orders', statuses: ['placed'] },
     { key: 'adds', title: 'Customer wants more', empty: 'No extra dishes asked for', statuses: [], match: (o) => !!o.pending },
     { key: 'ready', title: 'Ready to deliver', empty: 'Nothing to deliver right now', statuses: ['ready'] },
+    { key: 'bills', title: 'Table bills to collect', empty: 'No bills waiting', statuses: [], match: (o) => !!o.bill },
   ],
 };
 const ROLE_NAME = { owner: 'Owner', manager: 'Restaurant manager', kitchen: 'Kitchen in-charge', waiter: 'Table supplier' };
@@ -69,13 +70,15 @@ const prepay = (o, id) => (o.pay_when === 'now' && o.payment?.status === 'unpaid
 const askBlock = (o, id) => (o.pending ? `<div class="st-ask"><b>Customer wants to add</b><span>${o.pending.map((i) => `${i.qty}× ${esc(i.name)}`).join(', ')}</span><div class="st-row"><button class="st-go" data-act="addok" ${id}>Send to kitchen</button><button class="ghost sm" data-act="addno" ${id}>Not available</button></div></div>` : '');
 // the guest says they paid by UPI: it waits here until the team has seen the money arrive, then approving completes the order
 const upiBlock = (o, id) => (o.payment?.requested === 'upi' && o.payment.claimed && o.payment.status !== 'paid' ? `<div class="st-ask pay"><b>Payment to approve</b><span>${esc(o.customer?.name || 'The guest')} says they paid ${rupees(o.total)} by UPI. Check the money in your bank or UPI app.</span><div class="st-row"><button class="st-go" data-act="upiok" ${id}>Approve payment</button><button class="danger sm" data-act="upino" ${id}>Not received</button></div></div>` : '');
+// the guest pressed "Pay at counter" or says they paid by UPI: the table supplier sees which table and how much
+const billBlock = (o) => (o.bill ? `<div class="st-ask pay"><b>${o.bill.claimed ? 'Paid by UPI · waiting for approval' : o.bill.method === 'counter' ? 'Will pay at the counter' : 'Paying by UPI'}</b><span>${where(o)} · ${rupees(o.bill.total)}</span></div>` : '');
 function card(o) {
   const head = `<div class="st-head"><b class="st-no">${esc(o.number)}</b><span class="st-tbl">${where(o)}</span><time class="st-age ${role === 'kitchen' ? tone(o.confirmed_at || o.created_at) : role === 'waiter' ? tone(o.ready_at || o.created_at, 3, 6) : tone(o.created_at)}" data-since="${esc(role === 'kitchen' ? o.confirmed_at || o.created_at : role === 'waiter' ? o.ready_at || o.created_at : o.created_at)}">${ago(role === 'kitchen' ? o.confirmed_at || o.created_at : role === 'waiter' ? o.ready_at || o.created_at : o.created_at)}</time></div>`;
   const id = `data-id="${o.id}"`;
   if (role === 'kitchen') return `<article class="st-card" ${id}>${head}${changes(o)}${lines(o, true)}${o.note ? `<p class="st-note">${esc(o.note)}</p>` : ''}<button class="st-go lg" data-act="ready" ${id}>Food Ready</button></article>`;
-  if (role === 'waiter' && o.pending && !['placed', 'ready'].includes(o.status)) return `<article class="st-card" ${id}>${head}${lines(o, true)}${askBlock(o, id)}</article>`;
+  if (role === 'waiter' && !['placed', 'ready'].includes(o.status)) return `<article class="st-card" ${id}>${head}${lines(o, true)}${askBlock(o, id)}${billBlock(o)}</article>`;
   if (role === 'waiter' && o.status === 'placed') return `<article class="st-card s-placed" ${id}>${head}${lines(o, true)}${o.note ? `<p class="st-note">${esc(o.note)}</p>` : ''}<button class="st-go lg" data-act="confirm" ${id}>Confirm &amp; send to kitchen</button><div class="st-row"><button class="ghost sm" data-act="edit" ${id}>Add / remove items</button></div></article>`;
-  if (role === 'waiter') return `<article class="st-card" ${id}>${head}${lines(o, true)}${askBlock(o, id)}<button class="st-go lg" data-act="served" ${id}>${o.table ? 'Delivered to table' : 'Handed over'}</button></article>`;
+  if (role === 'waiter') return `<article class="st-card" ${id}>${head}${lines(o, true)}${askBlock(o, id)}${billBlock(o)}<button class="st-go lg" data-act="served" ${id}>${o.table ? 'Delivered to table' : 'Handed over'}</button></article>`;
   const who = `<div class="st-who">${esc(o.customer?.name || '')} · <a href="tel:${esc(o.customer?.mobile || '')}">${esc(o.customer?.mobile || '')}</a></div>`;
   const total = `<div class="st-total"><span>${o.edited ? 'Edited · ' : ''}Total</span><b>${rupees(o.total)}</b></div>`;
   let acts = '';
@@ -96,7 +99,7 @@ function render() {
     const items = list.filter((o) => inCol(c, o)).sort((a, b) => (c.newestFirst ? -1 : 1) * (new Date(a.created_at) - new Date(b.created_at)));
     return `<section class="st-col ${c.key === activeCol ? 'show' : ''}" data-col="${c.key}"><h2>${c.title}${c.dishes ? '' : `<span>${items.length}</span>`}</h2>${c.dishes ? dishesHtml() : items.length ? items.map(card).join('') : `<p class="st-empty">${c.empty}</p>`}</section>`;
   }).join('')}</div>`;
-  const urgent = role === 'kitchen' ? list.filter((o) => o.status === 'confirmed').length : role === 'waiter' ? list.filter((o) => o.status === 'ready' || o.status === 'placed' || o.pending).length : list.filter((o) => o.status === 'placed').length;
+  const urgent = role === 'kitchen' ? list.filter((o) => o.status === 'confirmed').length : role === 'waiter' ? list.filter((o) => o.status === 'ready' || o.status === 'placed' || o.pending || o.bill).length : list.filter((o) => o.status === 'placed').length;
   document.title = (urgent ? `(${urgent}) ` : '') + 'Order desk · Food Lens';
 }
 $('#stTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-col]'); if (b) { activeCol = b.dataset.col; render(); if (activeCol === 'dishes') loadDishes(); } });

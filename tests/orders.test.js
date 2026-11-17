@@ -1083,3 +1083,20 @@ test('UPI approval: "I have paid" waits in the order desk; approving completes t
   const ok = await call('POST', `/api/v1/staff/orders/${id}/paid`, { token: manager, json: { method: 'upi' } }); assert.equal(ok.status, 200); assert.equal(ok.body.order.status, 'paid');
   assert.equal((await call('GET', `/api/v1/public/orders/${id}?t=${tok}`)).body.order.status, 'paid', 'process completed');
 });
+
+test('table billing: pay at the counter and "paid by UPI" show to the table supplier (table and amount) and to the owner', async () => {
+  const { manager, waiter } = S.a.staff;
+  await call('PUT', '/api/v1/payment/settings', { token: S.a.owner, json: { upi_id: 'ordercafe@okhdfcbank' } });
+  const o = (await place(S.a)).body, id = o.order.id, tok = o.token;
+  const G = (path) => call('POST', `/api/v1/public/orders/${id}/${path}`, { json: { token: tok } });
+  const desk = async (t) => (await call('GET', '/api/v1/staff/orders', { token: t })).body.orders.find(x => x.id === id);
+  await call('POST', `/api/v1/staff/orders/${id}/confirm`, { token: waiter, json: {} }); await call('POST', `/api/v1/staff/orders/${id}/ready`, { token: S.a.staff.kitchen, json: {} }); await call('POST', `/api/v1/staff/orders/${id}/served`, { token: waiter, json: {} });
+  assert.equal((await desk(waiter)), undefined, 'served and unpaid with no request: nothing for the supplier to collect');
+  await G('pay/counter');
+  const w1 = await desk(waiter); assert.equal(w1.bill.method, 'counter'); assert.equal(w1.bill.total, 700.5); assert.equal(w1.customer, undefined, 'still no customer details');
+  await G('pay/upi'); await G('pay/upi/claim');
+  assert.equal((await desk(waiter)).bill.claimed, true);
+  assert.equal((await desk(S.a.owner)).payment.claimed, true, 'the owner sees it too');
+  await call('POST', `/api/v1/staff/orders/${id}/paid`, { token: manager, json: { method: 'upi' } });
+  assert.equal((await desk(waiter)), undefined, 'paid: it leaves the supplier\'s list');
+});
