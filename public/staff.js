@@ -90,16 +90,34 @@ function card(o) {
   else if (o.status === 'cancelled') acts = `<div class="st-done bad">Cancelled${o.cancel_reason ? ` · ${esc(o.cancel_reason)}` : ''}</div>`;
   return `<article class="st-card s-${o.status}" ${id}>${head}${changes(o)}${lines(o)}${o.note ? `<p class="st-note">${esc(o.note)}</p>` : ''}${askBlock(o, id)}${upiBlock(o, id)}${who}${total}${payBadge(o)}${prepay(o, id)}${acts}</article>`;
 }
+// search and filter (table supplier): by table, order number, dish or guest name; by table; by what needs doing
+let q = '', tableF = '', colF = '';
+const pass = (o) => (!tableF || String(o.table || '') === tableF) && (!q || [o.number, o.table ? `table ${o.table}` : 'pickup', o.customer?.name, ...o.items.map((i) => i.name)].join(' ').toLowerCase().includes(q));
+function mountFilters() {
+  const bar = document.createElement('div'); bar.className = 'st-filter';
+  bar.innerHTML = `<input type="search" id="stQ" placeholder="Search table, order number or dish" aria-label="Search orders" enterkeyhint="search"><select id="stTable" aria-label="Filter by table"><option value="">All tables</option></select><select id="stWhat" aria-label="Filter by what needs doing"><option value="">Everything</option>${COLUMNS[role].map((c) => `<option value="${c.key}">${esc(c.title)}</option>`).join('')}</select>`;
+  $('#stTabs').before(bar);
+  $('#stQ').addEventListener('input', (e) => { q = e.target.value.trim().toLowerCase(); render(); });
+  $('#stTable').addEventListener('change', (e) => { tableF = e.target.value; render(); });
+  $('#stWhat').addEventListener('change', (e) => { colF = e.target.value; render(); });
+}
+function tableOptions() {
+  const sel = $('#stTable'); if (!sel) return;
+  const tables = [...new Set([...orders.values()].map((o) => String(o.table || '')).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const sig = tables.join('|'); if (sel.dataset.sig === sig) return; sel.dataset.sig = sig;
+  sel.innerHTML = '<option value="">All tables</option>' + tables.map((t) => `<option value="${esc(t)}">Table ${esc(t)}</option>`).join(''); sel.value = tables.includes(tableF) ? tableF : (tableF = '');
+}
 function render() {
-  const cols = COLUMNS[role], list = [...orders.values()];
-  activeCol ??= cols[0].key;
+  const cols = colF ? COLUMNS[role].filter((c) => c.key === colF) : COLUMNS[role], all = [...orders.values()], list = all.filter(pass);
+  tableOptions();
+  if (!cols.some((c) => c.key === activeCol)) activeCol = cols[0].key;
   $('#stTabs').innerHTML = cols.length > 1 ? cols.map((c) => `<button type="button" data-col="${c.key}" class="${c.key === activeCol ? 'on' : ''}">${c.title}${c.dishes ? '' : `<b>${list.filter((o) => inCol(c, o)).length}</b>`}</button>`).join('') : '';
   main.className = 'st-main ' + (cols.length > 1 ? 'multi' : 'single');
   main.innerHTML = `<div class="st-cols" style="--n:${cols.length}">${cols.map((c) => {
     const items = list.filter((o) => inCol(c, o)).sort((a, b) => (c.newestFirst ? -1 : 1) * (new Date(a.created_at) - new Date(b.created_at)));
     return `<section class="st-col ${c.key === activeCol ? 'show' : ''}" data-col="${c.key}"><h2>${c.title}${c.dishes ? '' : `<span>${items.length}</span>`}</h2>${c.dishes ? dishesHtml() : items.length ? items.map(card).join('') : `<p class="st-empty">${c.empty}</p>`}</section>`;
   }).join('')}</div>`;
-  const urgent = role === 'kitchen' ? list.filter((o) => o.status === 'confirmed').length : role === 'waiter' ? list.filter((o) => o.status === 'ready' || o.status === 'placed' || o.pending || o.bill).length : list.filter((o) => o.status === 'placed').length;
+  const urgent = role === 'kitchen' ? all.filter((o) => o.status === 'confirmed').length : role === 'waiter' ? all.filter((o) => o.status === 'ready' || o.status === 'placed' || o.pending || o.bill).length : all.filter((o) => o.status === 'placed').length;
   document.title = (urgent ? `(${urgent}) ` : '') + 'Order desk · Food Lens';
 }
 $('#stTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-col]'); if (b) { activeCol = b.dataset.col; render(); if (activeCol === 'dishes') loadDishes(); } });
@@ -228,6 +246,7 @@ setInterval(() => { if (!document.hidden) resync(); }, 30000); // safety net if 
   role = me.user.role === 'owner' ? 'manager' : me.user.role;
   $('#stName').textContent = me.restaurant.name; $('#stRole').textContent = ROLE_NAME[me.user.role] || 'Order desk';
   if (me.user.role === 'owner') $('#stBack').hidden = false;
+  if (role === 'waiter') mountFilters();
   try { const { user } = await api('/api/v1/auth/me'); mountProfile(user, { before: document.querySelector('.st-tools .ghost[onclick]') }); } catch {}
   try { soundOn = localStorage.getItem('dm_staff_sound') === '1'; } catch {}
   $('#stSound').textContent = soundOn ? 'Sound on' : 'Sound off'; $('#stSound').classList.toggle('on', soundOn);
