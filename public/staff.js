@@ -90,16 +90,15 @@ function card(o) {
   else if (o.status === 'cancelled') acts = `<div class="st-done bad">Cancelled${o.cancel_reason ? ` · ${esc(o.cancel_reason)}` : ''}</div>`;
   return `<article class="st-card s-${o.status}" ${id}>${head}${changes(o)}${lines(o)}${o.note ? `<p class="st-note">${esc(o.note)}</p>` : ''}${askBlock(o, id)}${upiBlock(o, id)}${who}${total}${payBadge(o)}${prepay(o, id)}${acts}</article>`;
 }
-// search and filter (table supplier): by table, order number, dish or guest name; by table; by what needs doing
+// ---- the list: one simple scrolling list of orders (search, table filter, status chips); tapping an order opens it in a popup ----
 let q = '', tableF = '', colF = '';
 const pass = (o) => (!tableF || String(o.table || '') === tableF) && (!q || [o.number, o.table ? `table ${o.table}` : 'pickup', o.customer?.name, ...o.items.map((i) => i.name)].join(' ').toLowerCase().includes(q));
 function mountFilters() {
   const bar = document.createElement('div'); bar.className = 'st-filter';
-  bar.innerHTML = `<input type="search" id="stQ" placeholder="Search table, order number or dish" aria-label="Search orders" enterkeyhint="search"><select id="stTable" aria-label="Filter by table"><option value="">All tables</option></select><select id="stWhat" aria-label="Filter by what needs doing"><option value="">Everything</option>${COLUMNS[role].map((c) => `<option value="${c.key}">${esc(c.title)}</option>`).join('')}</select>`;
+  bar.innerHTML = `<input type="search" id="stQ" placeholder="Search table, order number or dish" aria-label="Search orders" enterkeyhint="search"><select id="stTable" aria-label="Filter by table"><option value="">All tables</option></select>`;
   $('#stTabs').before(bar);
   $('#stQ').addEventListener('input', (e) => { q = e.target.value.trim().toLowerCase(); render(); });
   $('#stTable').addEventListener('change', (e) => { tableF = e.target.value; render(); });
-  $('#stWhat').addEventListener('change', (e) => { colF = e.target.value; render(); });
 }
 function tableOptions() {
   const sel = $('#stTable'); if (!sel) return;
@@ -107,22 +106,48 @@ function tableOptions() {
   const sig = tables.join('|'); if (sel.dataset.sig === sig) return; sel.dataset.sig = sig;
   sel.innerHTML = '<option value="">All tables</option>' + tables.map((t) => `<option value="${esc(t)}">Table ${esc(t)}</option>`).join(''); sel.value = tables.includes(tableF) ? tableF : (tableF = '');
 }
+const PRIORITY = (o) => (o.status === 'placed' ? 0 : o.pending || o.bill || (o.payment?.claimed && o.payment.status !== 'paid') ? 1 : o.status === 'ready' ? 2 : o.status === 'confirmed' ? 3 : o.status === 'served' ? 4 : 5);
+// what an order row says in a few words
+function flags(o) {
+  const f = [];
+  if (o.status === 'placed') f.push(['New', 'new']); else if (o.status !== 'paid' && o.status !== 'cancelled') f.push([ROLE_STATUS[role]?.[o.status] || o.status_label, o.status]);
+  if (o.pending) f.push(['Wants more', 'warn']);
+  if (o.bill) f.push([o.bill.claimed ? 'Paid by UPI' : o.bill.method === 'counter' ? 'Pay at counter' : 'Paying by UPI', 'warn']);
+  else if (o.payment?.requested === 'upi' && o.payment.claimed && o.payment.status !== 'paid') f.push(['Approve UPI', 'warn']);
+  else if (o.payment?.requested === 'counter' && o.payment.status !== 'paid') f.push(['Pay at counter', 'warn']);
+  if (o.status === 'paid') f.push(['Paid', 'ok']); if (o.status === 'cancelled') f.push(['Cancelled', 'bad']);
+  if (o.edited && ['placed', 'confirmed'].includes(o.status)) f.push(['Edited', '']);
+  return f;
+}
+const ROLE_STATUS = { kitchen: { confirmed: 'Cook' }, waiter: { ready: 'Deliver' } };
+function row(o) {
+  const n = o.items.reduce((t, i) => t + i.qty, 0), names = o.items.slice(0, 2).map((i) => `${i.qty}× ${esc(i.name)}`).join(', ') + (o.items.length > 2 ? ` +${o.items.length - 2} more` : '');
+  const since = role === 'kitchen' ? o.confirmed_at || o.created_at : role === 'waiter' && o.status === 'ready' ? o.ready_at || o.created_at : o.created_at;
+  const money = role === 'manager' ? `<b class="rw-amt">${rupees(o.total)}</b>` : o.bill ? `<b class="rw-amt">${rupees(o.bill.total)}</b>` : '';
+  return `<button type="button" class="st-row-card s-${o.status}" data-open="${o.id}"><i class="rw-t"><small>${o.table ? 'Table' : 'Pickup'}</small>${o.table ? esc(o.table) : '·'}</i>
+    <span class="rw-m"><b>${esc(o.number)} <em>${n} item${n > 1 ? 's' : ''}</em></b><small>${names}</small><span class="rw-f">${flags(o).map(([t, c]) => `<u class="${c}">${esc(t)}</u>`).join('')}</span></span>
+    <span class="rw-r">${money}<time class="st-age ${tone(since, role === 'waiter' ? 3 : 8, role === 'waiter' ? 6 : 15)}" data-since="${esc(since)}">${ago(since)}</time></span></button>`;
+}
 function render() {
-  const cols = colF ? COLUMNS[role].filter((c) => c.key === colF) : COLUMNS[role], all = [...orders.values()], list = all.filter(pass);
+  const cols = COLUMNS[role], all = [...orders.values()], list = all.filter(pass);
   tableOptions();
-  if (!cols.some((c) => c.key === activeCol)) activeCol = cols[0].key;
-  $('#stTabs').innerHTML = cols.length > 1 ? cols.map((c) => `<button type="button" data-col="${c.key}" class="${c.key === activeCol ? 'on' : ''}">${c.title}${c.dishes ? '' : `<b>${list.filter((o) => inCol(c, o)).length}</b>`}</button>`).join('') : '';
-  main.className = 'st-main ' + (cols.length > 1 ? 'multi' : 'single');
-  main.innerHTML = `<div class="st-cols" style="--n:${cols.length}">${cols.map((c) => {
-    const items = list.filter((o) => inCol(c, o)).sort((a, b) => (c.newestFirst ? -1 : 1) * (new Date(a.created_at) - new Date(b.created_at)));
-    return `<section class="st-col ${c.key === activeCol ? 'show' : ''}" data-col="${c.key}"><h2>${c.title}${c.dishes ? '' : `<span>${items.length}</span>`}</h2>${c.dishes ? dishesHtml() : items.length ? items.map(card).join('') : `<p class="st-empty">${c.empty}</p>`}</section>`;
-  }).join('')}</div>`;
+  const chips = [{ key: '', title: 'All', all: true }, ...cols.filter((c) => !c.dishes), ...cols.filter((c) => c.dishes)];
+  if (!chips.some((c) => c.key === colF)) colF = '';
+  const mine = (c) => (c.all ? list.filter((o) => cols.some((k) => !k.dishes && inCol(k, o))) : c.dishes ? [] : list.filter((o) => inCol(c, o)));
+  $('#stTabs').innerHTML = chips.length > 2 ? chips.map((c) => `<button type="button" data-col="${c.key}" class="${c.key === colF ? 'on' : ''}">${c.title}${c.dishes ? '' : `<b>${mine(c).length}</b>`}</button>`).join('') : '';
+  const cur = chips.find((c) => c.key === colF) || chips[0];
+  if (cur.dishes) main.innerHTML = `<div class="st-dishes">${dishesHtml()}</div>`;
+  else {
+    const items = mine(cur).sort((a, b) => (cur.newestFirst ? -1 : 1) * (new Date(a.created_at) - new Date(b.created_at))).sort((a, b) => (cur.all ? PRIORITY(a) - PRIORITY(b) : 0));
+    main.innerHTML = items.length ? `<div class="st-list">${items.map(row).join('')}</div>` : `<p class="st-empty">${q || tableF ? 'No orders match your search.' : cur.empty || 'Nothing right now'}</p>`;
+  }
+  main.className = 'st-main list';
   const urgent = role === 'kitchen' ? all.filter((o) => o.status === 'confirmed').length : role === 'waiter' ? all.filter((o) => o.status === 'ready' || o.status === 'placed' || o.pending || o.bill).length : all.filter((o) => o.status === 'placed').length;
   document.title = (urgent ? `(${urgent}) ` : '') + 'Order desk · Food Lens';
 }
-$('#stTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-col]'); if (b) { activeCol = b.dataset.col; render(); if (activeCol === 'dishes') loadDishes(); } });
+$('#stTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-col]'); if (b) { colF = b.dataset.col; render(); if (colF === 'dishes') loadDishes(); } });
 // the manager hides a dish that has run out (the kitchen tells them) and shows it again when it is back
-const dishesHtml = () => (!dishes ? '<p class="st-empty">Loading…</p>' : `<p class="muted small">Hidden dishes disappear from the customer menu straight away.</p>` + dishes.map((c) => `<h3 class="st-cat">${esc(c.name)}</h3>${c.items.map((i) => `<div class="st-dish"><span>${esc(i.name)}</span><button type="button" class="sm ${i.available ? '' : 'ghost'}" data-dish="${i.id}">${i.available ? 'Shown' : 'Hidden'}</button></div>`).join('')}`).join(''));
+const dishesHtml = () => (!dishes ? '<p class="st-empty">Loading…</p>' : `<p class="muted small">Hidden dishes disappear from the customer menu straight away.</p>` + dishes.map((c) => [c, c.items.filter((i) => !q || i.name.toLowerCase().includes(q))]).filter(([, it]) => it.length).map(([c, it]) => `<h3 class="st-cat">${esc(c.name)}</h3>${it.map((i) => `<div class="st-dish"><span>${esc(i.name)}</span><button type="button" class="sm ${i.available ? '' : 'ghost'}" data-dish="${i.id}">${i.available ? 'Shown' : 'Hidden'}</button></div>`).join('')}`).join(''));
 async function loadDishes() { try { dishes = (await api('/api/v1/staff/dishes')).categories; } catch (e) { toast(e.message); } render(); }
 main.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-dish]'); if (!b) return;
@@ -141,8 +166,18 @@ async function run(btn, path, body, method = 'POST') {
   catch (e) { if (e.data?.order) upsert(e.data.order, true); else await resync(); toast(e.message); return null; }
   finally { if (btn && btn.isConnected) btn.disabled = false; }
 }
-main.addEventListener('click', async (e) => {
-  const b = e.target.closest('[data-act]'); if (!b) return;
+// tapping an order row opens it in a popup with everything and the buttons; the buttons are the ones the order card has always had
+function showOrder(id) {
+  const o = orders.get(Number(id)); if (!o) return;
+  const m = openModal({ title: `Order ${o.number}`, sub: `${where(o)} · ${o.status_label}`, wide: true, html: `<div class="st-pop">${card(o)}</div>` });
+  m.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const dialog = ['reject', 'edit', 'paid'].includes(b.dataset.act);
+    await act(b); if (!dialog && m.isConnected) closeModal(); // sending it on closes the popup; edit / reject / payment open their own
+  });
+}
+main.addEventListener('click', (e) => { const r = e.target.closest('[data-open]'); if (r) showOrder(r.dataset.open); });
+async function act(b) {
   const o = orders.get(Number(b.dataset.id)); if (!o) return;
   const base = `/api/v1/staff/orders/${o.id}`;
   switch (b.dataset.act) {
@@ -157,7 +192,7 @@ main.addEventListener('click', async (e) => {
     case 'edit': return editDialog(o);
     case 'paid': return payDialog(o);
   }
-});
+}
 
 function rejectDialog(o) {
   const m = openModal({ title: `${o.status === 'placed' ? 'Reject' : 'Cancel'} order ${o.number}`, sub: `${where(o)}`, html: `
@@ -246,7 +281,7 @@ setInterval(() => { if (!document.hidden) resync(); }, 30000); // safety net if 
   role = me.user.role === 'owner' ? 'manager' : me.user.role;
   $('#stName').textContent = me.restaurant.name; $('#stRole').textContent = ROLE_NAME[me.user.role] || 'Order desk';
   if (me.user.role === 'owner') $('#stBack').hidden = false;
-  if (role === 'waiter') mountFilters();
+  mountFilters();
   try { const { user } = await api('/api/v1/auth/me'); mountProfile(user, { before: document.querySelector('.st-tools .ghost[onclick]') }); } catch {}
   try { soundOn = localStorage.getItem('dm_staff_sound') === '1'; } catch {}
   $('#stSound').textContent = soundOn ? 'Sound on' : 'Sound off'; $('#stSound').classList.toggle('on', soundOn);
