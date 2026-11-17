@@ -67,6 +67,8 @@ const payBadge = (o) => (o.payment?.status === 'paid' && o.status !== 'paid' ? `
 const prepay = (o, id) => (o.pay_when === 'now' && o.payment?.status === 'unpaid' && ['placed', 'confirmed', 'ready'].includes(o.status) ? `<button class="ghost sm" data-act="paid" ${id}>Take payment</button>` : '');
 // extra dishes the guest asked for after the order went to the kitchen: the table supplier decides, then they go to the kitchen
 const askBlock = (o, id) => (o.pending ? `<div class="st-ask"><b>Customer wants to add</b><span>${o.pending.map((i) => `${i.qty}× ${esc(i.name)}`).join(', ')}</span><div class="st-row"><button class="st-go" data-act="addok" ${id}>Send to kitchen</button><button class="ghost sm" data-act="addno" ${id}>Not available</button></div></div>` : '');
+// the guest says they paid by UPI: it waits here until the team has seen the money arrive, then approving completes the order
+const upiBlock = (o, id) => (o.payment?.requested === 'upi' && o.payment.claimed && o.payment.status !== 'paid' ? `<div class="st-ask pay"><b>Payment to approve</b><span>${esc(o.customer?.name || 'The guest')} says they paid ${rupees(o.total)} by UPI. Check the money in your bank or UPI app.</span><div class="st-row"><button class="st-go" data-act="upiok" ${id}>Approve payment</button><button class="danger sm" data-act="upino" ${id}>Not received</button></div></div>` : '');
 function card(o) {
   const head = `<div class="st-head"><b class="st-no">${esc(o.number)}</b><span class="st-tbl">${where(o)}</span><time class="st-age ${role === 'kitchen' ? tone(o.confirmed_at || o.created_at) : role === 'waiter' ? tone(o.ready_at || o.created_at, 3, 6) : tone(o.created_at)}" data-since="${esc(role === 'kitchen' ? o.confirmed_at || o.created_at : role === 'waiter' ? o.ready_at || o.created_at : o.created_at)}">${ago(role === 'kitchen' ? o.confirmed_at || o.created_at : role === 'waiter' ? o.ready_at || o.created_at : o.created_at)}</time></div>`;
   const id = `data-id="${o.id}"`;
@@ -83,7 +85,7 @@ function card(o) {
   else if (o.status === 'served') acts = `<button class="st-go" data-act="paid" ${id}>Take payment</button>`;
   else if (o.status === 'paid') acts = `<div class="st-done">Paid ${o.payment.method ? `· ${esc(o.payment.method)}` : ''}${o.tip ? ` · tip ${rupees(o.tip)}` : ''}</div>`;
   else if (o.status === 'cancelled') acts = `<div class="st-done bad">Cancelled${o.cancel_reason ? ` · ${esc(o.cancel_reason)}` : ''}</div>`;
-  return `<article class="st-card s-${o.status}" ${id}>${head}${changes(o)}${lines(o)}${o.note ? `<p class="st-note">${esc(o.note)}</p>` : ''}${askBlock(o, id)}${who}${total}${payBadge(o)}${prepay(o, id)}${acts}</article>`;
+  return `<article class="st-card s-${o.status}" ${id}>${head}${changes(o)}${lines(o)}${o.note ? `<p class="st-note">${esc(o.note)}</p>` : ''}${askBlock(o, id)}${upiBlock(o, id)}${who}${total}${payBadge(o)}${prepay(o, id)}${acts}</article>`;
 }
 function render() {
   const cols = COLUMNS[role], list = [...orders.values()];
@@ -128,6 +130,8 @@ main.addEventListener('click', async (e) => {
     case 'served': return void (await run(b, `${base}/served`));
     case 'addok': return void (await run(b, `${base}/add/approve`) && toast(`Sent to the kitchen · ${o.number}`));
     case 'addno': return void (await run(b, `${base}/add/decline`) && toast('The guest is told those dishes are not available'));
+    case 'upiok': return void (await run(b, `${base}/paid`, { method: 'upi' }) && toast(`Payment approved · ${o.number}`));
+    case 'upino': return void (await run(b, `${base}/pay/reject`) && toast('The guest is told the payment was not received'));
     case 'reject': return rejectDialog(o);
     case 'edit': return editDialog(o);
     case 'paid': return payDialog(o);
@@ -210,7 +214,7 @@ function connect() {
   const es = new EventSource('/api/v1/staff/stream');
   es.addEventListener('hello', () => { setLive(true); resync(); }); // every (re)connect reloads the truth, so nothing missed while offline stays missed
   es.addEventListener('order', (e) => upsert(JSON.parse(e.data).order));
-  es.addEventListener('attention', (e) => { const a = JSON.parse(e.data); if (a.kind === 'new-order') alertUser(`New order ${a.number} · ${where(a)}`); else if (a.kind === 'add-request') alertUser(`${where(a)} wants more dishes (${a.number})`); else if (a.kind === 'pay-upi') alertUser(`${where(a)} is paying by UPI (${a.number}). Check your bank app.`); else if (a.kind === 'pay-counter') alertUser(`${where(a)} will pay at the counter (${a.number})`); });
+  es.addEventListener('attention', (e) => { const a = JSON.parse(e.data); if (a.kind === 'new-order') alertUser(`New order ${a.number} · ${where(a)}`); else if (a.kind === 'add-request') alertUser(`${where(a)} wants more dishes (${a.number})`); else if (a.kind === 'pay-upi-claim') alertUser(`${where(a)} paid ${a.total} by UPI (${a.number}). Approve it.`); else if (a.kind === 'pay-upi') alertUser(`${where(a)} is paying by UPI (${a.number}). Check your bank app.`); else if (a.kind === 'pay-counter') alertUser(`${where(a)} will pay at the counter (${a.number})`); });
   es.onerror = () => setLive(false);
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) resync(); });

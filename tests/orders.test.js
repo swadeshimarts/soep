@@ -1065,3 +1065,21 @@ test('menu prices include tax: the guest sees and pays only the menu price (owne
   const flat = (await place(S.a)).body.order; assert.equal(flat.total, flat.subtotal, 'only the menu price'); assert.equal(flat.gst, 0);
   await call('PATCH', '/api/v1/restaurant', { token: o, json: { name: 'Order Cafe', tax_inclusive: false, gst_percent: 0, service_percent: 0 } });
 });
+
+test('UPI approval: "I have paid" waits in the order desk; approving completes the order, "not received" sends the guest back', async () => {
+  const { manager, kitchen, waiter } = S.a.staff;
+  await call('PUT', '/api/v1/payment/settings', { token: S.a.owner, json: { upi_id: 'ordercafe@okhdfcbank' } });
+  const o = (await place(S.a)).body, id = o.order.id, tok = o.token;
+  const G = (path, method = 'POST') => call(method, `/api/v1/public/orders/${id}/${path}`, { json: { token: tok } });
+  for (const [who, act] of [[waiter, 'confirm'], [kitchen, 'ready'], [waiter, 'served']]) { const r = await call('POST', `/api/v1/staff/orders/${id}/${act}`, { token: who, json: {} }); assert.equal(r.status, 200, act + JSON.stringify(r.body)); }
+  assert.equal((await G('pay/upi/claim')).status, 409, 'open the UPI payment first');
+  assert.equal((await G('pay/upi')).status, 200);
+  const claimed = await G('pay/upi/claim'); assert.equal(claimed.status, 200); assert.equal(claimed.body.order.payment.claimed, true);
+  const seen = (await call('GET', '/api/v1/staff/orders', { token: manager })).body.orders.find(x => x.id === id); assert.equal(seen.payment.claimed, true, 'the desk shows it to approve');
+  assert.equal((await call('POST', `/api/v1/staff/orders/${id}/pay/reject`, { token: waiter, json: {} })).status, 403);
+  const no = await call('POST', `/api/v1/staff/orders/${id}/pay/reject`, { token: manager, json: {} }); assert.equal(no.status, 200);
+  const back = (await call('GET', `/api/v1/public/orders/${id}?t=${tok}`)).body.order; assert.equal(back.payment.rejected, true); assert.equal(back.payment.claimed, false); assert.equal(back.status, 'served');
+  await G('pay/upi'); await G('pay/upi/claim');
+  const ok = await call('POST', `/api/v1/staff/orders/${id}/paid`, { token: manager, json: { method: 'upi' } }); assert.equal(ok.status, 200); assert.equal(ok.body.order.status, 'paid');
+  assert.equal((await call('GET', `/api/v1/public/orders/${id}?t=${tok}`)).body.order.status, 'paid', 'process completed');
+});

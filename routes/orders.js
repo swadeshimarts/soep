@@ -51,6 +51,7 @@ module.exports = function ordersRoutes(auth) {
   router.patch('/public/orders/:id/tip', noStore, cust(async (req, res) => res.json({ order: orders.customerView(await orders.setTip(req.params.id, tokenOf(req), req.body.tip)) })));
   router.post('/public/orders/:id/pay/counter', noStore, cust(async (req, res) => res.json({ order: orders.customerView(await orders.requestCounterPayment(req.params.id, tokenOf(req))) })));
   router.post('/public/orders/:id/pay/upi', noStore, cust(async (req, res) => res.json({ order: orders.customerView(await orders.requestUpiPayment(req.params.id, tokenOf(req))) })));
+  router.post('/public/orders/:id/pay/upi/claim', noStore, cust(async (req, res) => res.json({ order: orders.customerView(await orders.claimUpiPayment(req.params.id, tokenOf(req))) })));
   router.post('/public/orders/:id/pay/online', noStore, cust(async (req, res) => res.json(await orders.startOnlinePayment(req.params.id, tokenOf(req)))));
   router.post('/public/orders/:id/pay/online/confirm', noStore, cust(async (req, res) => res.json({ order: orders.customerView(await orders.confirmOnlinePayment(req.params.id, tokenOf(req), req.body || {})) })));
 
@@ -99,6 +100,7 @@ module.exports = function ordersRoutes(auth) {
   router.patch('/staff/orders/:id/items', ...staffAct([...MANAGE, 'waiter'], async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.editItems(req.user, id(req), req.body.version, req.body.items)) })));
   router.post('/staff/orders/:id/ready', ...staffAct(['owner', 'manager', 'kitchen'], async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.foodReady(req.user, id(req))) })));
   router.post('/staff/orders/:id/served', ...staffAct(['owner', 'manager', 'waiter'], async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.delivered(req.user, id(req))) })));
+  router.post('/staff/orders/:id/pay/reject', ...staffAct(MANAGE, async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.rejectUpiPayment(req.user, id(req))) })));
   router.post('/staff/orders/:id/paid', ...staffAct(MANAGE, async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.markPaidAtCounter(req.user, id(req), req.body)) })));
 
   // ======== owner setup ========

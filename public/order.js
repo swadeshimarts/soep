@@ -41,13 +41,15 @@ const Ordering = (() => {
   const sheetControl = (i) => `<div class="o-sheetctl" data-octl="${i.id}">${ctl(i)}</div>`;
 
   /* ---------- dock (bottom bars) ---------- */
+  // the Track button shows where the order is right now
+  function trackLabel() { const fb = document.getElementById('oFindBtn'); if (fb) fb.textContent = active ? `Track my order · ${active.order.status_label}` : 'Track my order'; }
   function dock() {
     let el = document.getElementById('oDock');
     if (!el) { el = document.createElement('div'); el.id = 'oDock'; el.className = 'o-dock'; document.body.appendChild(el); el.addEventListener('click', (e) => { const b = e.target.closest('[data-dock]'); if (b) b.dataset.dock === 'cart' ? openCart() : openTrack(); }); }
     const n = count(), bits = [];
     if (active && !TERMINAL.includes(active.order.status)) bits.push(`<button type="button" class="o-bar track s-${active.order.status}" data-dock="track"><span class="dot"></span><span>Order ${esc(active.order.number)} · <b>${esc(active.order.status_label)}</b></span><i>Track →</i></button>`);
     if (n) bits.push(`<button type="button" class="o-bar" data-dock="cart"><span>${n} item${n > 1 ? 's' : ''} in your order</span><b>${rupees(charges().total)}</b><i>View order →</i></button>`);
-    el.innerHTML = bits.join(''); document.body.classList.toggle('has-dock', bits.length > 0);
+    el.innerHTML = bits.join(''); document.body.classList.toggle('has-dock', bits.length > 0); trackLabel();
   }
 
   /* ---------- sheet shell ---------- */
@@ -241,7 +243,7 @@ const Ordering = (() => {
         <p class="small">${u.qr ? 'Scan with any UPI app' : 'Pay by UPI'} and pay <b>${rupees(o.total)}</b>.</p>
         ${u.id ? `<p class="o-upi-id">UPI ID <b>${esc(u.id)}</b><button type="button" class="o-copy" id="oUpiCopy">Copy</button></p>` : ''}
       </div>
-      ${o.payment.requested === 'upi' ? '<p class="note">We’ve told the restaurant you are paying by UPI. They will mark your order paid once the money reaches them.</p>' : ''}
+      ${o.payment.requested === 'upi' ? (o.payment.claimed ? '<p class="note"><b>Payment submitted.</b> Waiting for the restaurant to approve it. This screen updates by itself.</p>' : '<p class="note">We’ve told the restaurant you are paying by UPI. After you pay, tap the button below.</p><button class="o-btn" type="button" id="oUpiDone">I have paid</button>') : o.payment.rejected ? '<p class="note">The restaurant has not received your payment. Please try again, or pay at the counter.</p>' : ''}
     </div>`;
   }
   function payBlock(o) {
@@ -268,6 +270,7 @@ const Ordering = (() => {
     b.querySelector('#oPayOnline')?.addEventListener('click', payOnline);
     b.querySelector('#oUpiQr')?.addEventListener('click', () => b.querySelector('#oUpiBox').classList.toggle('hidden'));
     b.querySelector('#oUpiCopy')?.addEventListener('click', (e) => { navigator.clipboard?.writeText(data.restaurant.upi.id).then(() => { e.target.textContent = 'Copied ✓'; }).catch(() => toast('Long-press the UPI ID to copy it')); });
+    b.querySelector('#oUpiDone')?.addEventListener('click', async (e) => { e.currentTarget.disabled = true; try { apply((await call('pay/upi/claim', 'POST')).order); toast('Sent to the restaurant for approval'); } catch (er) { toast(er.message); e.currentTarget.disabled = false; } });
     b.querySelector('#oPayUpi')?.addEventListener('click', async (e) => {
       e.currentTarget.disabled = true;
       try { const o2 = (await call('pay/upi', 'POST')).order; apply(o2); location.href = upiLink(o2); }   // tells the team, then opens the payment app
@@ -334,7 +337,7 @@ const Ordering = (() => {
     saved.forEach(([id, l]) => { if (byId(id) && l?.qty > 0) cart.set(id, { qty: Math.min(50, l.qty), note: l.note || '' }); });
     const hero = document.querySelector('.m-hero'), tbl = data.restaurant.order_type === 'counter' ? '' : lockedTable();
     if (hero && tbl && !document.getElementById('oTableBadge')) { const tb = document.createElement('div'); tb.id = 'oTableBadge'; tb.className = 'o-tablebadge'; tb.textContent = `Table ${tbl}`; hero.appendChild(tb); }
-    if (hero && data.restaurant.features?.track !== false && !document.getElementById('oFindBtn')) { const fb = document.createElement('button'); fb.id = 'oFindBtn'; fb.type = 'button'; fb.className = 'o-findbtn'; fb.textContent = 'Track my order'; fb.onclick = openFind; hero.appendChild(fb); }
+    if (hero && data.restaurant.features?.track !== false && !document.getElementById('oFindBtn')) { const fb = document.createElement('button'); fb.id = 'oFindBtn'; fb.type = 'button'; fb.className = 'o-findbtn'; fb.onclick = () => (active ? openTrack() : openFind()); trackLabel(); hero.appendChild(fb); }
     const o = LS(K.order());
     dock();
     if (o?.id) {
