@@ -92,7 +92,7 @@ function render() {
   activeCol ??= cols[0].key;
   $('#stTabs').innerHTML = cols.length > 1 ? cols.map((c) => `<button type="button" data-col="${c.key}" class="${c.key === activeCol ? 'on' : ''}">${c.title}${c.dishes ? '' : `<b>${list.filter((o) => inCol(c, o)).length}</b>`}</button>`).join('') : '';
   main.className = 'st-main ' + (cols.length > 1 ? 'multi' : 'single');
-  main.innerHTML = `<div class="st-cols">${cols.map((c) => {
+  main.innerHTML = `<div class="st-cols" style="--n:${cols.length}">${cols.map((c) => {
     const items = list.filter((o) => inCol(c, o)).sort((a, b) => (c.newestFirst ? -1 : 1) * (new Date(a.created_at) - new Date(b.created_at)));
     return `<section class="st-col ${c.key === activeCol ? 'show' : ''}" data-col="${c.key}"><h2>${c.title}${c.dishes ? '' : `<span>${items.length}</span>`}</h2>${c.dishes ? dishesHtml() : items.length ? items.map(card).join('') : `<p class="st-empty">${c.empty}</p>`}</section>`;
   }).join('')}</div>`;
