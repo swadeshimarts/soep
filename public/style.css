@@ -938,3 +938,14 @@ button.dc { display: flex !important; flex-direction: column !important; align-i
 .dc.off .dc-img img { filter: grayscale(1); opacity: .45; } .dc.off .dc-img u { background: #fee2e2; color: var(--bad); } .dc.off .dc-b b { color: var(--muted); text-decoration: line-through; }
 .dc-b { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; } .dc-b b { font-size: 14px; line-height: 1.25; } .dc-b small { color: var(--muted); font-size: 13px; }
 .st-dgrid.as-list { grid-template-columns: 1fr; gap: 8px; } .st-dgrid.as-list button.dc { flex-direction: row !important; align-items: center !important; } .st-dgrid.as-list .dc-img { width: 84px; flex: none; aspect-ratio: 1; } .st-dgrid.as-list .dc-b { flex: 1; padding: 8px 14px; }
+
+/* table billing: one tile per table */
+.tt-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.tt { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.tt.pay { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(255,24,68,.12), var(--shadow); } .tt.bill { border-color: #f3c36b; } .tt.free { background: transparent; box-shadow: none; border-style: dashed; opacity: .75; }
+.tt-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .tt-h b { font: 700 1.25rem 'Montserrat', sans-serif; } .tt-amt { font: 700 1.7rem 'Montserrat', sans-serif; margin-top: 4px; }
+.tt-act { display: flex; gap: 8px; margin-top: 10px; } .tt-act button { flex: 1; }
+.tb-paid { padding: 6px 16px; } .tbp { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); } .tbp:last-child { border: 0; } .tbp .tbp-a { margin-left: auto; }
+.tbb-o { padding: 12px 0; border-bottom: 1px dashed var(--line-2); } .tbb-o:last-of-type { border: 0; } .tbb-h { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-bottom: 6px; }
+.tbb-t { width: 100%; border-collapse: collapse; font-size: 14px; } .tbb-t td { padding: 4px 0; vertical-align: top; } .tbb-t td:nth-child(n+2) { text-align: right; white-space: nowrap; padding-left: 14px; color: var(--muted); } .tbb-t td:last-child { color: var(--ink); font-weight: 600; } .tbb-t small { display: block; color: var(--warn); }
+.tbb-s { display: flex; justify-content: space-between; padding: 3px 0; font-size: 14px; color: var(--muted); } .tbb-s.tot { color: var(--ink); font-weight: 700; font-size: 16px; border-top: 1px solid var(--line); margin-top: 4px; padding-top: 8px; } .tbb-s.grand { color: var(--ink); font: 700 1.3rem 'Montserrat', sans-serif; border-top: 2px solid var(--ink); margin-top: 8px; padding-top: 12px; }
