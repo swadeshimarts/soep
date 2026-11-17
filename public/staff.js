@@ -1,3 +1,4 @@
+if (new URLSearchParams(location.search).get('embed')) document.body.classList.add('embed'); // shown inside the dashboard: no header of its own
 // Order desk: the same page for the manager, kitchen in-charge and table supplier (the server decides what each may see and do).
 const COLUMNS = {
   manager: [

@@ -923,3 +923,6 @@ body.kb-open .o-dock { display: none; } /* the bottom order bar steps aside whil
 .rw-r { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; } .rw-amt { font-size: 16px; }
 .st-dishes { max-width: 760px; } .st-pop .st-card { margin: 0; box-shadow: none; border: 0; padding: 0; }
 @media (max-width: 560px) { .rw-t { width: 48px; height: 48px; font-size: 18px; } }
+
+.embed .st-bar { display: none; }
+.to-frame { display: block; width: 100%; height: calc(100vh - 200px); min-height: 560px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); }

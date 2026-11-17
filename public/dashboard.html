@@ -7,6 +7,7 @@
   <div class="brand"><div class="mark"><img class="fl-mark" src="/img/food-lens-icon-white.png" alt="Food Lens"></div><div><span id="brandName">Restaurant</span><small>Menu dashboard</small></div></div>
   <nav class="tabs" id="tabs">
     <button data-tab="billing" data-feature="billing" data-ico="receipt" data-title="Live billing" data-sub="Make bills at the counter and see every bill you have paid"><span>Live billing</span></button>
+    <button data-tab="tableorders" data-feature="ordering" data-ico="receipt" data-title="Table orders" data-sub="Track every table order and control it here: confirm, kitchen, serve and payment"><span>Table orders</span></button>
     <button data-tab="tablebill" data-feature="ordering" data-ico="list" data-title="Table billing" data-sub="Bills of the tables that order from their phone: who will pay at the counter or has paid by UPI"><span>Table billing</span></button>
     <button class="on" data-tab="items" data-ico="list" data-title="Menu items" data-sub="Add dishes with a photo, price and category"><span>Menu items</span></button>
     <button data-tab="categories" data-ico="tag" data-sub="Group your dishes, for example Starters or Drinks"><span>Categories</span></button>
@@ -143,6 +144,11 @@
 
   <!-- DETAILS -->
   <!-- BILLING -->
+  <!-- TABLE ORDERS: the live order desk, inside the dashboard -->
+  <section data-panel="tableorders" class="hidden">
+    <iframe id="toFrame" class="to-frame" title="Table orders" loading="lazy"></iframe>
+  </section>
+
   <!-- TABLE BILLING -->
   <section data-panel="tablebill" class="hidden">
     <div class="stats" id="tbStats"></div>
@@ -819,7 +825,7 @@ let showTab;
     });
   }
   subTabs(); await loadAll();
-  showTab = tabs($('#tabs'), (n) => { if (n === 'payment') loadPayment().catch((er) => toast(er.message)); if (n === 'qr') renderQr(); if (n === 'orders') loadOrdering().catch((er) => toast(er.message)); if (n === 'billing') openBilling(); if (n === 'tablebill') openTableBilling(); });
+  showTab = tabs($('#tabs'), (n) => { if (n === 'payment') loadPayment().catch((er) => toast(er.message)); if (n === 'qr') renderQr(); if (n === 'orders') loadOrdering().catch((er) => toast(er.message)); if (n === 'billing') openBilling(); if (n === 'tablebill') openTableBilling(); if (n === 'tableorders') { const f = $('#toFrame'); if (!f.getAttribute('src')) f.src = '/staff?embed=1'; } });
 })();
 </script>
 </body></html>
