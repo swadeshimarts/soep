@@ -244,6 +244,7 @@
           <div><label>GST <span class="muted small">· percent, added to bills &amp; orders</span></label><input name="gst_percent" type="number" min="0" max="40" step="0.01" placeholder="0"></div>
           <div><label>Service charge <span class="muted small">· percent</span></label><input name="service_percent" type="number" min="0" max="40" step="0.01" placeholder="0"></div>
         </div>
+        <label class="check"><input type="checkbox" name="tax_inclusive"> Menu prices already include tax: guests see and pay only the menu price</label>
         <div class="small muted" id="taxEg" style="margin:6px 0 2px"></div>
         <label>Bill footer note</label><textarea name="bill_footer" maxlength="160" rows="2" placeholder="Thank you, visit again!"></textarea>
         <div class="err pfErr" role="alert"></div><div class="card-foot"><button class="lg">Save details</button></div>
@@ -468,7 +469,7 @@ function fillProfile() {
   $('#brandName').textContent = profile.name.length > 18 ? profile.name.slice(0, 17) + '…' : profile.name;
   { const mark = document.querySelector('.brand .mark'); mark.classList.toggle('has-logo', !!profile.logo); if (profile.logo) mark.innerHTML = `<img src="${esc(profile.logo)}" alt="${esc(profile.name)} logo">`; else mark.innerHTML = '<img class="fl-mark" src="/img/food-lens-icon-white.png" alt="Food Lens">'; } // the restaurant's own logo in the corner
   const f = $('#pf').elements; for (const k of ['name', 'owner', 'contact_phone', 'city', 'address', 'tagline', 'theme_color', 'gst_number', 'fssai_number', 'bill_footer', 'public_email', 'whatsapp', 'maps_url', 'instagram', 'website', 'wifi_name', 'wifi_password']) f[k].value = profile[k] || '';
-  f.gst_percent.value = profile.gst_percent || ''; f.service_percent.value = profile.service_percent || ''; drawHours(profile.hours); $('#hoursOn').checked = !!profile.hours; hoursSwitch(); taxExample();
+  f.tax_inclusive.checked = !!profile.tax_inclusive; f.gst_percent.value = profile.gst_percent || ''; f.service_percent.value = profile.service_percent || ''; drawHours(profile.hours); $('#hoursOn').checked = !!profile.hours; hoursSwitch(); taxExample();
   $('#mobileRO').value = profile.owner_mobile || ''; $('#emailRO').value = profile.owner_email || ''; logoData = null; logoRemoved = false; showLogo(profile.logo);
 }
 function showLogo(src) { const p = $('#logoPrev'); p.style.setProperty('--tc', profile.theme_color); p.innerHTML = src ? `<img src="${esc(src)}" alt="" style="object-fit:contain;background:#fff">` : esc(profile.name.charAt(0).toUpperCase()); }
@@ -499,7 +500,7 @@ function taxExample() { // shows what a ₹100 order becomes with the rates type
 $('#pf').addEventListener('submit', async (e) => {
   e.preventDefault(); document.querySelectorAll('.pfErr').forEach((x) => (x.textContent = ''));
   try {
-    const body = { ...Object.fromEntries(new FormData(e.target)), hours: collectHours(), logo: logoData || undefined, remove_logo: logoRemoved };
+    const body = { ...Object.fromEntries(new FormData(e.target)), hours: collectHours(), tax_inclusive: $('#pf').elements.tax_inclusive.checked, logo: logoData || undefined, remove_logo: logoRemoved };
     profile = await api('/api/v1/restaurant', 'PATCH', body); fillProfile(); toast('Details saved'); renderItems();
   } catch (er) { document.querySelectorAll('.pfErr').forEach((x) => (x.textContent = er.message)); }
 });
@@ -618,7 +619,7 @@ const bl = { cart: new Map(), method: 'cash', key: null, info: null, holdId: nul
 const blItems = () => items.filter((i) => i.available);
 const blSub = () => [...bl.cart].reduce((t, [id, q]) => t + q * (items.find((i) => i.id === id)?.price || 0), 0);
 function blCharges() { // service charge and GST in paise, as the server works them out
-  const sub = Math.round(blSub() * 100), sp = Number(profile.service_percent) || 0, gp = Number(profile.gst_percent) || 0;
+  const sub = Math.round(blSub() * 100), sp = profile.tax_inclusive ? 0 : Number(profile.service_percent) || 0, gp = profile.tax_inclusive ? 0 : Number(profile.gst_percent) || 0;
   const service = Math.round(sub * Math.round(sp * 100) / 10000), gst = Math.round((sub + service) * Math.round(gp * 100) / 10000);
   return { sub: sub / 100, service: service / 100, gst: gst / 100, sp, gp, total: (sub + service + gst) / 100 };
 }

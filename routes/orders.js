@@ -83,16 +83,18 @@ module.exports = function ordersRoutes(auth) {
     const items = await svc.listItems(rid(req));
     res.json({ categories: cats.map(c => ({ id: c.id, name: c.name, items: items.filter(i => i.category_id === c.id && i.available).map(i => ({ id: i.id, name: i.name, price: i.price })) })).filter(c => c.items.length) });
   });
-  // the manager hides a dish that has run out (told by the kitchen) and shows it again later
-  router.get('/staff/dishes', STAFF, need(...MANAGE), noStore, async (req, res) => {
+  // the kitchen in-charge (or the owner) hides a dish that has run out and shows it again later
+  router.get('/staff/dishes', STAFF, need('owner', 'kitchen'), noStore, async (req, res) => {
     const cats = await svc.listCategories(rid(req)), items = await svc.listItems(rid(req));
     res.json({ categories: cats.map(c => ({ id: c.id, name: c.name, items: items.filter(i => i.category_id === c.id).map(i => ({ id: i.id, name: i.name, available: !!i.available })) })).filter(c => c.items.length) });
   });
-  router.patch('/staff/dishes/:id', STAFF, need(...MANAGE), noStore, async (req, res) => {
+  router.patch('/staff/dishes/:id', STAFF, need('owner', 'kitchen'), noStore, async (req, res) => {
     if (typeof req.body.available !== 'boolean') throw new HttpError(400, 'Say whether to show or hide the dish');
     const i = await svc.setItemAvailable(rid(req), id(req), req.body.available); res.json({ id: i.id, available: !!i.available });
   });
   router.post('/staff/orders/:id/confirm', ...staffAct([...MANAGE, 'waiter'], async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.confirm(req.user, id(req), req.body.version)) })));
+  router.post('/staff/orders/:id/add/approve', ...staffAct([...MANAGE, 'waiter'], async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.approveAdd(req.user, id(req))) })));
+  router.post('/staff/orders/:id/add/decline', ...staffAct([...MANAGE, 'waiter'], async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.declineAdd(req.user, id(req))) })));
   router.post('/staff/orders/:id/reject', ...staffAct(MANAGE, async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.reject(req.user, id(req), req.body.reason)) })));
   router.patch('/staff/orders/:id/items', ...staffAct([...MANAGE, 'waiter'], async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.editItems(req.user, id(req), req.body.version, req.body.items)) })));
   router.post('/staff/orders/:id/ready', ...staffAct(['owner', 'manager', 'kitchen'], async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.foodReady(req.user, id(req))) })));

@@ -119,7 +119,7 @@ const Ordering = (() => {
   const canAdd = (o) => !!o && ['placed', 'confirmed', 'ready', 'served'].includes(o.status) && o.payment.status === 'unpaid';
   function showAddMore(ls) {
     view = 'cart'; const o = active.order;
-    body().innerHTML = `<h2>Add to order ${esc(o.number)}</h2><p class="muted small">These dishes are added to the same bill. ${o.status === 'placed' ? '' : 'The kitchen is told about them.'}</p>
+    body().innerHTML = `<h2>Add to order ${esc(o.number)}</h2><p class="muted small">These dishes are added to the same bill. ${o.status === 'placed' ? '' : 'The table supplier confirms them and tells the kitchen.'}</p>
       <div class="o-lines">${ls.map((l) => `<div class="o-line"><div class="nm"><b>${esc(l.item.name)}</b><small>${rupees(l.item.price)} each</small></div>
         <div class="m-step"><button type="button" data-q="-1" data-id="${l.id}" aria-label="One less">−</button><b>${l.qty}</b><button type="button" data-q="1" data-id="${l.id}" aria-label="One more">+</button></div>
         <div class="amt">${rupees(l.qty * l.item.price)}</div></div>`).join('')}</div>
@@ -130,7 +130,7 @@ const Ordering = (() => {
     b.querySelector('#oAddBack').onclick = showTrack;
     b.querySelector('#oAddGo').onclick = async (e) => {
       e.target.disabled = true; e.target.textContent = 'Adding…';
-      try { const r = await call('items', 'POST', { items: lineList().map((l) => ({ item_id: l.id, qty: l.qty })) }); cart.clear(); save(); document.querySelectorAll('[data-octl]').forEach((el) => { const i = byId(Number(el.dataset.octl)); if (i) el.innerHTML = ctl(i); }); apply(r.order); showTrack(); toast('Added to your bill'); }
+      try { const r = await call('items', 'POST', { items: lineList().map((l) => ({ item_id: l.id, qty: l.qty })) }); cart.clear(); save(); document.querySelectorAll('[data-octl]').forEach((el) => { const i = byId(Number(el.dataset.octl)); if (i) el.innerHTML = ctl(i); }); apply(r.order); showTrack(); toast(o.status === 'placed' ? 'Added to your order' : 'Sent to the table supplier'); }
       catch (er) { b.querySelector('#oErr').textContent = er.message; e.target.disabled = false; e.target.textContent = 'Add to my order'; if (er.status === 409) { cart.forEach((l, id) => { if (!byId(id)) cart.delete(id); }); save(); } }
     };
   }
@@ -202,6 +202,7 @@ const Ordering = (() => {
       : `<div class="o-state s-${o.status}"><div class="big">${o.status === 'ready' ? '🍽️' : o.status === 'paid' ? '✓' : o.status === 'served' ? '😋' : o.status === 'confirmed' ? '👨‍🍳' : '⏳'}</div><h2>${o.status === 'ready' ? 'Your food is ready!' : esc(o.status_label)}</h2><p>${(counter() && o.status === 'ready' ? 'Your order is ready! Please collect it at the counter.' : NOTE[o.status]) || ''}</p></div>`;
     const lines = `<div class="o-bill">${o.items.map((i) => `<div><span>${i.qty} × ${esc(i.name)}${i.note ? `<small>${esc(i.note)}</small>` : ''}</span><b>${rupees(i.price * i.qty)}</b></div>`).join('')}
       <div class="sum"><span>${o.service || o.gst ? 'Subtotal' : 'Bill amount'}</span><b>${rupees(o.subtotal)}</b></div>${o.service ? `<div><span>Service charge (${o.service_percent}%)</span><b>${rupees(o.service)}</b></div>` : ''}${o.gst ? `<div><span>GST (${o.gst_percent}%)</span><b>${rupees(o.gst)}</b></div>` : ''}${o.tip ? `<div><span>Tip</span><b>${rupees(o.tip)}</b></div>` : ''}${o.tip || o.service || o.gst ? `<div class="sum"><span>Total</span><b>${rupees(o.total)}</b></div>` : ''}</div>`;
+    const waiting = o.pending ? `<p class="note"><b>Waiting for the table supplier</b><br>${o.pending.map((i) => `${i.qty} × ${esc(i.name)}`).join(', ')}. They are added to your bill once the team confirms them.</p>` : o.add_declined ? '<p class="note">Sorry, the extra dishes you asked for are not available right now.</p>' : '';
     const edited = o.edited && ['placed', 'confirmed', 'ready'].includes(o.status) ? '<p class="note">The restaurant updated your order. Please check the items below.</p>' : '';
     let extra = '';
     if (o.status === 'placed') extra = '<button class="o-btn ghost danger" type="button" id="oCancel">Cancel this order</button>';
@@ -210,7 +211,7 @@ const Ordering = (() => {
     else if (o.pay_when === 'now' && o.payment.status === 'paid' && o.status !== 'paid') extra += '<p class="note">Paid. Thank you! Your food is on its way.</p>';
     if (o.status === 'paid' || o.status === 'cancelled') extra = '<button class="o-btn" type="button" id="oAgain">Order something else</button>';
     if (canAdd(o)) extra = `<button class="o-btn ghost" type="button" id="oMore">+ Add more dishes to this bill</button>` + extra;
-    body().innerHTML = `<p class="o-meta">Order <b>${esc(o.number)}</b> · ${where(o)} <button type="button" class="o-refresh" id="oRefresh">↻ Refresh</button></p>${head}${steps}${edited}${lines}${extra}`;
+    body().innerHTML = `<p class="o-meta">Order <b>${esc(o.number)}</b> · ${where(o)} <button type="button" class="o-refresh" id="oRefresh">↻ Refresh</button></p>${head}${steps}${waiting}${edited}${lines}${extra}`;
     const b = body(); b.querySelector('#oCancel')?.addEventListener('click', cancelOrder);
     b.querySelector('#oMore')?.addEventListener('click', () => { closeSheet(); toast('Choose more dishes, then tap “View order”'); });
     b.querySelector('#oRefresh').onclick = async (e) => { e.target.textContent = 'Checking…'; await refresh(); if (sheet && view === 'track') showTrack(); };
@@ -227,7 +228,8 @@ const Ordering = (() => {
   const needsPrepay = (o) => o.pay_when === 'now' && o.payment.status === 'unpaid' && ['placed', 'confirmed', 'ready'].includes(o.status);
   // ---- UPI: the guest's own payment app opens with the restaurant's UPI ID and the bill amount ----
   const phoneUa = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  const upiLink = (o) => { const u = data.restaurant.upi, q = new URLSearchParams({ pa: u.id, pn: data.restaurant.name, am: Number(o.total).toFixed(2), cu: 'INR', tn: `Order ${o.number}` }); return 'upi://pay?' + q.toString().replace(/\+/g, '%20'); };
+  // The '@' of the UPI ID must stay as it is: payment apps refuse a link with it written as %40. The payee name and note are kept plain.
+  const upiLink = (o) => { const u = data.restaurant.upi, plain = (v, n) => encodeURIComponent(String(v).replace(/[^A-Za-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n)), no = String(o.number).replace(/[^A-Za-z0-9]/g, ''); return `upi://pay?pa=${u.id.trim()}&pn=${plain(data.restaurant.name, 40) || 'Restaurant'}&tr=FL${o.id}${no}&am=${Number(o.total).toFixed(2)}&cu=INR&tn=${plain(`Order ${no}`, 40)}`; };
   function upiBlock(o) {
     const u = data.restaurant.upi; if (!u) return '';
     const app = !!u.id && phoneUa;                                   // phones: a button that opens the payment app; computers: the QR code and UPI ID
