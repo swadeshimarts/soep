@@ -5,3 +5,7 @@ main.main .page-head::after { content: '🥬'; display: grid; place-items: cente
 /* the starter library holds restaurant dishes: not for a store */
 [data-feature="library"], #addMenu, #addMenuLib { display: none !important; }
 .brand-logo { height: auto; }
+
+/* a grocery store has no tables: delivery or pickup, and the customer picks how to pay */
+body.grocery .row:has(#ordType), body.grocery .row:has(#ordType) + p, body.grocery #ordTableBox, body.grocery #ordTq { display: none !important; }
+#stTable { display: none !important; }

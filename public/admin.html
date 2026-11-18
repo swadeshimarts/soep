@@ -307,6 +307,7 @@ document.addEventListener('click', async (e) => {
         <div><label>City</label><select name="city">${cityOptions(r.city)}</select></div><div><label>Onboarding price (₹)</label><input name="price_paid" type="number" min="0" step="1" value="${r.price_paid}" required></div>
         <div><label>Pricing plan</label><select name="plan">${planOptions(r.plan)}</select></div><div><label>Validity</label><select name="plan_type"><option value="one_time" ${r.plan_expires ? '' : 'selected'}>One time</option><option value="limited" ${r.plan_expires ? 'selected' : ''}>Limited</option></select></div>
         <div data-validwrap><label>Valid until</label><input name="plan_expires" type="date" value="${esc(r.plan_expires)}"></div></div>
+        <div data-grocery hidden><label>Delivery PIN codes <span class="muted small">· the areas this store delivers to (6 digits each, separated by spaces or commas)</span></label><textarea name="delivery_pins" rows="2" disabled placeholder="600001 600002 600003">${esc((r.delivery_pins || []).join(' '))}</textarea></div>
         <label>Restaurant logo <span class="muted small">· shown on the menu, and needed for the QR sticker</span></label>
         <div class="logo-edit"><span class="logo-prev" id="lgPrev">${r.logo ? `<img src="${esc(r.logo)}" alt="">` : '<span class="muted small">No logo</span>'}</span>
           <input type="file" id="lgFile" accept="image/png,image/jpeg,image/webp"><button type="button" class="ghost sm" id="lgRemove" ${r.logo ? '' : 'hidden'}>Remove</button></div>
@@ -380,6 +381,7 @@ async function onboardModal() {
         <div><label>Validity</label><select name="plan_type"><option value="one_time">One time</option><option value="limited">Limited</option></select></div>
         <div data-validwrap class="hidden"><label>Valid until</label><input name="plan_expires" type="date"></div>
       </div>
+      <div data-grocery hidden><label>Delivery PIN codes <span class="muted small">· the areas this store delivers to (6 digits each, separated by spaces or commas)</span></label><textarea name="delivery_pins" rows="2" disabled placeholder="600001 600002 600003"></textarea></div>
       <label>Login password <span class="muted small">· leave blank to generate one</span></label>
       <div class="pw-row"><input name="password" minlength="6" placeholder="Auto-generated if empty" autocomplete="new-password"><button type="button" class="ghost" data-genpw>Generate</button></div>
       <label class="check"><input type="checkbox" name="paid"> Onboarding payment received</label>

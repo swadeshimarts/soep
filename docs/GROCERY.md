@@ -31,6 +31,14 @@ It is a **separate site**: its own process, its own database and its own photos 
 cd /opt/digital-menu && git pull --ff-only && systemctl restart digital-menu grocery-lens
 ```
 
+## The grocery order flow (only with `BRAND=grocery`; Food Lens keeps its table flow)
+
+1. **Customer details first:** name, mobile, email, and for home delivery the address, a PIN code (chosen from the store's list) and a landmark. Or pickup.
+2. **Delivery PIN codes** are set by the admin when onboarding a store (and can be edited), 6 digits each. A PIN outside the list cannot order delivery.
+3. **Brand and weight:** each product has a brand (X when there is none, for example onion or tomato), a pack weight, and optional weight options with their own prices (250 g, 500 g, 1 kg ...). The customer picks the weight on the product card.
+4. **Sequence:** the customer pays online or by UPI, or chooses pay on delivery / at pickup. Only then does the order reach the store manager. The manager marks it Paid or Pay on delivery and approves it to packing. The packing in-charge marks it packed, and the customer is told. For pickup the customer collects and the manager completes it. For delivery the delivery partner delivers, collects the money if needed and completes it.
+5. **No tables:** table counts, table QR codes and the table filter are hidden; billing shows one tile per order.
+
 ## What differs
 
 - Colours, logo, wording and the home page come from `lib/brand.js`, `public/grocery.css`, `public/grocery.js`, `views/landing-grocery.ejs` and `public/landing-grocery.*`.

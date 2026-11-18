@@ -33,6 +33,7 @@
   function node(n) {
     if (n.nodeType === 3) { const p = n.parentNode; if (p && !SKIP.test(p.nodeName)) { const v = fix(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; } return; }
     if (n.nodeType !== 1 || SKIP.test(n.nodeName)) return;
+    if (n.hasAttribute('data-grocery')) { n.hidden = false; n.querySelectorAll('[disabled]').forEach((x) => { x.disabled = false; }); } // parts of a page that only the grocery store has
     for (const a of ATTRS) { const v = n.getAttribute(a); if (v) { const w = fix(v); if (w !== v) n.setAttribute(a, w); } }
     if (n.nodeName === 'OPTION') { const v = fix(n.textContent); if (v !== n.textContent && n.childNodes.length === 1) n.firstChild.nodeValue = v; }
     for (let c = n.firstChild; c; c = c.nextSibling) node(c);

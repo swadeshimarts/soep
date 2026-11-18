@@ -355,12 +355,14 @@ function itemModal(item) {
         <div><label>Price (₹)</label><input name="price" type="number" min="0" step="0.01" inputmode="decimal" required value="${item ? item.price : ''}"></div>
         <div><label>Category</label><select name="category_id" required>${categories.map((c) => `<option value="${c.id}" ${item?.category_id === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
       </div>
+      ${groceryFields(item)}
       <label>Description</label><textarea name="description" maxlength="300" placeholder="What is in it? Any note for guests?">${esc(item?.description || '')}</textarea>
       <div class="ar-pick">${ai3d ? '<label class="check"><input type="checkbox" name="make_3d" checked> Make a 3D model for AR automatically from the photo</label>' : ''}<label>3D model for AR <span class="muted">(or upload your own .glb file)</span></label><input type="file" id="ipModel" accept=".glb,model/gltf-binary">${item?.model ? '<label class="check"><input type="checkbox" id="ipModelRm"> Remove the current 3D model</label>' : ''}<div class="small muted">Guests on a phone get a “View in AR” button to see the dish on their table.</div></div>
       <label class="check"><input type="checkbox" name="available" ${!item || item.available ? 'checked' : ''}> Show this item on the menu</label>
       <div class="err" id="itemErr" role="alert"></div>
       <div class="card-foot"><button type="button" class="ghost" data-close>Cancel</button><button id="itemSave">${item ? 'Save changes' : 'Add item'}</button></div>
     </form>` });
+  wireGrocery(m, item);
   if (!featOn('ar_models')) $('#ipModel', m)?.closest('.ar-pick')?.remove(); else if (ai3d) gen3d($('#ipModel', m)?.closest('.ar-pick'), '/api/v1', item, loadAll);
   const prev = $('#ipPrev', m);
   $('#ipFile', m).addEventListener('change', async (e) => {
@@ -371,7 +373,7 @@ function itemModal(item) {
   $('#itemForm', m).addEventListener('submit', async (e) => {
     e.preventDefault(); $('#itemErr', m).textContent = ''; $('#itemSave', m).disabled = true;
     const f = e.target.elements;
-    const body = { name: f.name.value, price: f.price.value, category_id: f.category_id.value, description: f.description.value, available: f.available.checked, make_3d: !!f.make_3d?.checked, image, remove_image: removeImg };
+    const body = { name: f.name.value, price: f.price.value, category_id: f.category_id.value, description: f.description.value, available: f.available.checked, make_3d: !!f.make_3d?.checked, image, remove_image: removeImg, ...readGrocery(m) };
     try { const saved = await api(item ? `/api/v1/items/${item.id}` : '/api/v1/items', item ? 'PUT' : 'POST', body); await saveModel(`/api/v1`, saved.id, $('#ipModel', m), $('#ipModelRm', m)?.checked); closeModal(); toast(item ? 'Item saved' : 'Item added'); await loadAll(); }
     catch (er) { $('#itemErr', m).textContent = er.message; $('#itemSave', m).disabled = false; }
   });
@@ -587,7 +589,7 @@ $('#ordSubs').addEventListener('click', (e) => {
 });
 $('#ordSave').addEventListener('click', async () => {
   $('#ordErr').textContent = '';
-  const on = $('#ordOn').checked, type = $('#ordType').value, pay = $('#ordPay').value;
+  const on = $('#ordOn').checked, type = profile.grocery ? 'counter' : $('#ordType').value, pay = profile.grocery ? 'later' : $('#ordPay').value; // the grocery store has no tables and the customer chooses how to pay
   if (on && (!type || !pay)) { $('#ordErr').textContent = 'Please choose the type of ordering and when guests pay.'; return; }
   try { ord = await api('/api/v1/ordering/settings', 'PUT', { ordering_enabled: on, table_count: Number($('#ordTables').value) || 0, ...(type && { order_type: type }), ...(pay && { pay_mode: pay }) }); renderTables(ord); toast(ord.ordering_enabled ? 'Ordering is on' : 'Ordering is off'); }
   catch (e) { $('#ordErr').textContent = e.message; }
@@ -773,23 +775,25 @@ function openBilling() { loadPine(); blRenderItems(); blRenderBill(); blLoadHold
 const tb = { orders: new Map(), es: null };
 // ---- one tile per table: what it owes, what it is waiting for, and the buttons ----
 const tbOpen = (o) => o.status !== 'paid' && o.status !== 'cancelled' && o.payment?.status === 'unpaid';
-const tbKey = (o) => String(o.table || '');
+const tbKey = (o) => (profile.grocery ? String(o.id) : String(o.table || '')); // grocery: one tile per order, there are no tables
+const tbLabel = (k, list) => { if (!profile.grocery) return k ? `Table ${esc(k)}` : 'Pickup'; const o = list?.[0] || tb.orders.get(Number(k)); return o ? `${esc(o.number)} · ${o.fulfil === 'delivery' ? 'Delivery' : 'Pickup'}` : 'Order'; };
 function tbGroups() {
   const g = new Map();
   for (const o of tb.orders.values()) if (tbOpen(o)) { const k = tbKey(o); (g.get(k) || g.set(k, []).get(k)).push(o); }
   return g;
 }
-const tbState = (list) => (list.some((o) => o.payment.requested === 'upi' && o.payment.claimed) ? ['pay', 'Paid by UPI · approve'] : list.some((o) => o.payment.requested === 'counter') ? ['pay', 'Will pay at the counter'] : list.some((o) => o.payment.requested === 'upi') ? ['pay', 'Paying by UPI'] : list.some((o) => o.status === 'served') ? ['bill', 'Bill open'] : ['busy', 'Ordering']);
+const tbState = (list) => (list.some((o) => o.payment.requested === 'upi' && o.payment.claimed) ? ['pay', 'Paid by UPI · approve'] : list.some((o) => o.payment.requested === 'cod') ? ['pay', list[0].fulfil === 'pickup' ? 'Pay at pickup' : 'Pay on delivery'] : list.some((o) => o.payment.requested === 'counter') ? ['pay', 'Will pay at the counter'] : list.some((o) => o.payment.requested === 'upi') ? ['pay', 'Paying by UPI'] : list.some((o) => o.status === 'served') ? ['bill', 'Bill open'] : ['busy', 'Ordering']);
 // the complete bill: every order of the table with its dishes, tax, tip and total
 function tbBill(list) {
   const one = (o) => `<div class="tbb-o"><div class="tbb-h"><b>Order ${esc(o.number)}</b><span class="muted small">${new Date(o.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })} · ${esc(o.status_label)} · ${esc(o.customer?.name || '')}${o.customer?.mobile ? ` · ${esc(o.customer.mobile)}` : ''}</span></div>
-    <table class="tbb-t">${o.items.map((i) => `<tr><td>${i.qty} × ${esc(i.name)}${i.note ? `<small>${esc(i.note)}</small>` : ''}</td><td>${rupees(i.price)}</td><td>${rupees(i.qty * i.price)}</td></tr>`).join('')}</table>
+    ${o.address ? `<p class="small muted" style="margin:0 0 6px">📍 ${esc(o.address.line)}, PIN ${esc(o.address.pin)} · ${esc(o.address.landmark)}</p>` : ''}
+    <table class="tbb-t">${o.items.map((i) => `<tr><td>${i.qty} × ${i.brand ? `${esc(i.brand)} · ` : ''}${esc(i.name)}${i.wt ? ` (${esc(i.wt)})` : ''}${i.note ? `<small>${esc(i.note)}</small>` : ''}</td><td>${rupees(i.price)}</td><td>${rupees(i.qty * i.price)}</td></tr>`).join('')}</table>
     <div class="tbb-s"><span>Subtotal</span><b>${rupees(o.subtotal)}</b></div>${o.service ? `<div class="tbb-s"><span>Service charge (${o.service_percent}%)</span><b>${rupees(o.service)}</b></div>` : ''}${o.gst ? `<div class="tbb-s"><span>GST (${o.gst_percent}%)</span><b>${rupees(o.gst)}</b></div>` : ''}${o.tip ? `<div class="tbb-s"><span>Tip</span><b>${rupees(o.tip)}</b></div>` : ''}
     <div class="tbb-s tot"><span>${o.payment?.status === 'paid' ? `Paid${o.payment.method ? ` · ${esc(o.payment.method.toUpperCase())}` : ''}` : 'To pay'}</span><b>${rupees(o.total)}</b></div></div>`;
   return list.map(one).join('') + (list.length > 1 ? `<div class="tbb-s grand"><span>Table total</span><b>${rupees(list.reduce((t, o) => t + o.total, 0))}</b></div>` : '');
 }
 function tbTile(k, list) {
-  const label = k ? `Table ${esc(k)}` : 'Pickup';
+  const label = tbLabel(k, list);
   if (!list) return `<div class="tt free"><div class="tt-h"><b>${label}</b><span class="pill">Free</span></div><div class="tt-amt muted">—</div><small class="muted">No open bill</small></div>`;
   const [st, txt] = tbState(list), n = list.reduce((t, o) => t + o.items.reduce((a, i) => a + i.qty, 0), 0);
   return `<div class="tt ${st}"><div class="tt-h"><b>${label}</b><span class="pill ${st === 'pay' ? 'warn' : ''}">${txt}</span></div><div class="tt-amt">${rupees(list.reduce((t, o) => t + o.total, 0))}</div><small class="muted">${list.length} order${list.length > 1 ? 's' : ''} · ${n} item${n > 1 ? 's' : ''}</small>
@@ -799,18 +803,18 @@ function tbRender() {
   const g = tbGroups(), all = [...tb.orders.values()], paid = all.filter((o) => o.status === 'paid').sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
   const tiles = [...g.entries()].map(([k, l]) => [k, l, ({ pay: 0, bill: 1, busy: 2 })[tbState(l)[0]]]);
   const known = new Set(g.keys());
-  for (let n = 1; n <= (tb.tables || 0); n++) if (!known.has(String(n))) tiles.push([String(n), null, 3]);
+  for (let n = 1; n <= (profile.grocery ? 0 : tb.tables || 0); n++) if (!known.has(String(n))) tiles.push([String(n), null, 3]);
   tiles.sort((a, b) => a[2] - b[2] || String(a[0]).localeCompare(String(b[0]), undefined, { numeric: true }));
   $('#tbStats').innerHTML = `<div class="stat hl big"><span>Tables waiting to pay</span><b>${[...g.values()].filter((l) => tbState(l)[0] === 'pay').length}</b></div><div class="stat"><span>Open table bills</span><b>${g.size}</b></div><div class="stat"><span>Paid (last 12 hours)</span><b>${rupees(paid.reduce((t, o) => t + o.total, 0))}</b></div>`;
   $('#tbBody').innerHTML = `<div class="tt-grid">${tiles.length ? tiles.map(([k, l]) => tbTile(k, l)).join('') : '<p class="muted">No table has an open bill.</p>'}</div>
-    <h3 style="margin:22px 0 8px">Paid recently <span class="muted small">${paid.length}</span></h3>${paid.length ? `<div class="card tb-paid">${paid.map((o) => `<div class="tbp"><b>${o.table ? `Table ${esc(o.table)}` : 'Pickup'}</b><span class="muted small">Order ${esc(o.number)} · ${esc((o.payment?.method || '').toUpperCase())}</span><b class="tbp-a">${rupees(o.total)}</b><button class="ghost sm" data-tt="viewo" data-id="${o.id}">View</button></div>`).join('')}</div>` : '<p class="muted">Nothing paid yet.</p>'}`;
+    <h3 style="margin:22px 0 8px">Paid recently <span class="muted small">${paid.length}</span></h3>${paid.length ? `<div class="card tb-paid">${paid.map((o) => `<div class="tbp"><b>${profile.grocery ? esc(o.number) : o.table ? `Table ${esc(o.table)}` : 'Pickup'}</b><span class="muted small">${profile.grocery ? `${o.fulfil === 'delivery' ? 'Delivery' : 'Pickup'} · ` : `Order ${esc(o.number)} · `}${esc((o.payment?.method || '').toUpperCase())}</span><b class="tbp-a">${rupees(o.total)}</b><button class="ghost sm" data-tt="viewo" data-id="${o.id}">View</button></div>`).join('')}</div>` : '<p class="muted">Nothing paid yet.</p>'}`;
 }
 // "Payment done": choose how the money came, then every open bill of the table is closed
 function tbPay(k) {
   const list = (tbGroups().get(k) || []).filter((o) => o.status === 'served' || o.payment.requested); // food still being cooked is billed once it is served
   if (!list.length) return toast('Nothing has been served at this table yet, so there is no bill to close.');
   const claimed = list.some((o) => o.payment.requested === 'upi' && o.payment.claimed), pre = claimed || list.some((o) => o.payment.requested === 'upi') ? 'upi' : 'cash';
-  const m = openModal({ title: `${k ? `Table ${k}` : 'Pickup'} · payment`, sub: `${list.length} order${list.length > 1 ? 's' : ''} · ${rupees(list.reduce((t, o) => t + o.total, 0))}`, html: `${claimed ? '<p class="note">The guest says they paid by UPI. Check the money in your bank or UPI app first.</p>' : ''}
+  const m = openModal({ title: `${tbLabel(k, list)} · payment`, sub: `${list.length} order${list.length > 1 ? 's' : ''} · ${rupees(list.reduce((t, o) => t + o.total, 0))}`, html: `${claimed ? '<p class="note">The guest says they paid by UPI. Check the money in your bank or UPI app first.</p>' : ''}
     <label>Received by</label><div class="st-methods" id="tpM">${['cash', 'upi', 'pos'].map((x) => `<button type="button" class="${x === pre ? '' : 'ghost'}" data-m="${x}">${x === 'pos' ? 'CARD / POS' : x.toUpperCase()}</button>`).join('')}</div>
     <div class="err" id="tpErr" role="alert"></div>
     <div class="card-foot">${claimed ? '<button class="danger sm" type="button" id="tpNo">Not received</button>' : ''}<button class="ghost" type="button" data-close>Close</button><button type="button" id="tpGo">Payment done</button></div>` });
@@ -824,7 +828,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-tt]'); if (!b) return;
   if (b.dataset.tt === 'pay') return tbPay(b.dataset.t);
   const list = b.dataset.tt === 'view' ? tbGroups().get(b.dataset.t) || [] : [tb.orders.get(Number(b.dataset.id))].filter(Boolean);
-  if (list.length) openModal({ title: b.dataset.tt === 'view' ? `${b.dataset.t ? `Table ${b.dataset.t}` : 'Pickup'} · bill` : `Order ${list[0].number}`, sub: b.dataset.tt === 'view' ? 'Everything ordered at this table, not paid yet' : `${list[0].table ? `Table ${list[0].table}` : 'Pickup'}`, wide: true, html: `<div class="tbb">${tbBill(list)}</div>` });
+  if (list.length) openModal({ title: b.dataset.tt === 'view' ? `${tbLabel(b.dataset.t, list)} · bill` : `Order ${list[0].number}`, sub: b.dataset.tt === 'view' ? (profile.grocery ? 'Everything in this order, not paid yet' : 'Everything ordered at this table, not paid yet') : (profile.grocery ? (list[0].fulfil === 'delivery' ? 'Delivery' : 'Pickup') : `${list[0].table ? `Table ${list[0].table}` : 'Pickup'}`), wide: true, html: `<div class="tbb">${tbBill(list)}</div>` });
 });
 async function tbLoad() { try { tb.orders = new Map((await api('/api/v1/staff/orders')).orders.map((o) => [o.id, o])); tb.tables = (await api('/api/v1/ordering/settings').catch(() => ({}))).table_count || 0; } catch (e) { toast(e.message); } tbRender(); }
 function openTableBilling() {
@@ -839,6 +843,7 @@ let showTab;
 (async () => {
   const me = await requireRole('owner'); mountProfile(me, { before: document.querySelector('.side .logout') });
   profile = await api('/api/v1/restaurant'); fillProfile(); renderQr();
+  if (profile.grocery) document.body.classList.add('grocery'); // grocery: no tables, and the pages ask for what a store needs
   if (profile.demo) { // a marketing member's practice restaurant: say so, and let them put the sample information back before a demo
     $('#demoBar').classList.remove('hidden');
     $('#pf').insertAdjacentHTML('afterbegin', '<p class="demo-note"><b>Demo:</b> change the logo and any detail here to show how it works. It only changes this practice restaurant and is cleared by “Reset demo data”.</p>');

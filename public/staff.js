@@ -18,7 +18,7 @@ const COLUMNS = {
 };
 const ROLE_NAME = { owner: 'Owner', manager: 'Restaurant manager', kitchen: 'Kitchen in-charge', waiter: 'Table supplier' };
 
-let dishes = null, me, role, orders = new Map(), menu = null, activeCol = null, soundOn = false, audio;
+let grocery = false, dishes = null, me, role, orders = new Map(), menu = null, activeCol = null, soundOn = false, audio;
 const main = $('#stMain');
 const clock = (iso) => new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
 const ago = (iso) => { const s = Math.max(0, Math.floor((Date.now() - new Date(iso)) / 1000)), m = Math.floor(s / 60); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : m ? `${m}m ${String(s % 60).padStart(2, '0')}s` : `${s}s`; };
@@ -62,9 +62,9 @@ async function resync() {
 }
 
 /* ---------- rendering ---------- */
-const lines = (o, big) => `<ul class="st-lines ${big ? 'big' : ''}">${o.items.map((i) => `<li><b>${i.qty}×</b> <span>${esc(i.name)}</span>${i.note ? `<em>${esc(i.note)}</em>` : ''}</li>`).join('')}</ul>`;
+const lines = (o, big) => `<ul class="st-lines ${big ? 'big' : ''}">${o.items.map((i) => `<li><b>${i.qty}×</b> <span>${i.brand ? `${esc(i.brand)} · ` : ''}${esc(i.name)}${i.wt ? ` (${esc(i.wt)})` : ''}</span>${i.note ? `<em>${esc(i.note)}</em>` : ''}</li>`).join('')}</ul>`;
 const changes = (o) => (o.kot?.rev > 0 && o.kot.changes?.length ? `<div class="st-upd"><b>Updated</b> ${o.kot.changes.map((c) => c.type === 'added' ? `+ ${esc(c.name)} ×${c.to}` : c.type === 'removed' ? `− ${esc(c.name)}` : `${esc(c.name)} ${c.from}→${c.to}`).join(' · ')}</div>` : '');
-const where = (o) => (o.table ? `Table ${esc(o.table)}` : 'Pickup');
+const where = (o) => (o.fulfil === 'delivery' ? 'Delivery' : o.fulfil === 'pickup' ? 'Pickup' : o.table ? `Table ${esc(o.table)}` : 'Pickup');
 const payBadge = (o) => (o.payment?.status === 'paid' && o.status !== 'paid' ? `<span class="pill ok">Paid ${o.payment.method ? `· ${esc(o.payment.method)}` : ''}</span>` : o.payment?.requested === 'counter' ? '<span class="pill warn">Pays at counter</span>' : o.payment?.requested === 'upi' ? '<span class="pill warn">Paying by UPI</span>' : o.pay_when === 'now' && o.payment?.status === 'unpaid' ? '<span class="pill warn">Pay with order · unpaid</span>' : '');
 const prepay = (o, id) => (o.pay_when === 'now' && o.payment?.status === 'unpaid' && ['placed', 'confirmed', 'ready'].includes(o.status) ? `<button class="ghost sm" data-act="paid" ${id}>Take payment</button>` : '');
 // extra dishes the guest asked for after the order went to the kitchen: the table supplier decides, then they go to the kitchen
@@ -73,9 +73,26 @@ const askBlock = (o, id) => (o.pending ? `<div class="st-ask"><b>Customer wants 
 const upiBlock = (o, id) => (o.payment?.requested === 'upi' && o.payment.claimed && o.payment.status !== 'paid' ? `<div class="st-ask pay"><b>Payment to approve</b><span>${esc(o.customer?.name || 'The guest')} says they paid ${rupees(o.total)} by UPI. Check the money in your bank or UPI app.</span><div class="st-row"><button class="st-go" data-act="upiok" ${id}>Approve payment</button><button class="danger sm" data-act="upino" ${id}>Not received</button></div></div>` : '');
 // the guest pressed "Pay at counter" or says they paid by UPI: the table supplier sees which table and how much
 const billBlock = (o) => (o.bill ? `<div class="st-ask pay"><b>${o.bill.claimed ? 'Paid by UPI · waiting for approval' : o.bill.method === 'counter' ? 'Will pay at the counter' : 'Paying by UPI'}</b><span>${where(o)} · ${rupees(o.bill.total)}</span></div>` : '');
+// ---- the grocery store: the manager approves and completes pickups, the delivery partner delivers and completes ----
+function gCard(o, head, id) {
+  const p = o.payment || {}, paid = p.status === 'paid', claimed = p.requested === 'upi' && p.claimed;
+  const addr = o.address ? `<p class="st-addr">📍 ${esc(o.address.line)}<br>PIN ${esc(o.address.pin)} · Landmark: ${esc(o.address.landmark)}</p>` : o.fulfil === 'pickup' ? '<p class="st-addr">🛍️ The customer will pick it up at the store</p>' : '';
+  const who = `<div class="st-who">${esc(o.customer?.name || '')} · <a href="tel:${esc(o.customer?.mobile || '')}">${esc(o.customer?.mobile || '')}</a>${o.customer?.email ? ` · ${esc(o.customer.email)}` : ''}</div>`;
+  const tag = paid ? `<div class="st-paytag ok">Paid${p.method ? ` · ${esc(p.method.toUpperCase())}` : ''}</div>` : claimed ? '<div class="st-paytag warn">Paid by UPI · check the money in your bank or UPI app</div>' : p.requested === 'cod' ? `<div class="st-paytag warn">${o.fulfil === 'pickup' ? 'Pay at pickup' : 'Pay on delivery'}${o.collect ? ` · collect ${rupees(o.collect.total)}` : ''}</div>` : '';
+  if (role === 'waiter') return `<article class="st-card" ${id}>${head}${lines(o, true)}${addr}${who}${o.note ? `<p class="st-note">${esc(o.note)}</p>` : ''}${tag}<button class="st-go lg" data-act="complete" ${id}>Complete delivery</button></article>`;
+  let acts = '';
+  if (o.status === 'placed') acts = `<div class="st-payset"><b>Payment</b><label><input type="radio" name="pset" value="paid" ${paid || claimed ? 'checked' : ''} ${paid ? 'disabled' : ''}><span>Paid</span></label><label><input type="radio" name="pset" value="cod" ${paid ? 'disabled' : claimed ? '' : 'checked'}><span>${o.fulfil === 'pickup' ? 'Pay at pickup' : 'Pay on delivery'}</span></label></div>
+    <button class="st-go" data-act="confirm" ${id}>Approve &amp; send to packing</button><div class="st-row"><button class="ghost sm" data-act="edit" ${id}>Edit items</button><button class="danger sm" data-act="reject" ${id}>Reject</button></div>`;
+  else if (o.status === 'confirmed') acts = `<div class="st-row"><button class="ghost sm" data-act="edit" ${id}>Edit items</button><button class="ghost sm" data-act="ready" ${id}>Mark packed</button><button class="danger sm" data-act="reject" ${id}>Cancel</button></div>`;
+  else if (o.status === 'ready') acts = `<button class="st-go" data-act="complete" ${id}>${o.fulfil === 'pickup' ? 'Customer collected · Complete' : 'Complete'}</button>`;
+  else if (o.status === 'paid') acts = `<div class="st-done">Completed${p.method ? ` · ${esc(p.method.toUpperCase())}` : ''}</div>`;
+  else if (o.status === 'cancelled') acts = `<div class="st-done bad">Cancelled${o.cancel_reason ? ` · ${esc(o.cancel_reason)}` : ''}</div>`;
+  return `<article class="st-card s-${o.status}" ${id}>${head}${changes(o)}${lines(o)}${o.note ? `<p class="st-note">${esc(o.note)}</p>` : ''}${askBlock(o, id)}${addr}${who}<div class="st-total"><span>${o.edited ? 'Edited · ' : ''}Total</span><b>${rupees(o.total)}</b></div>${tag}${acts}</article>`;
+}
 function card(o) {
   const head = `<div class="st-head"><b class="st-no">${esc(o.number)}</b><span class="st-tbl">${where(o)}</span><time class="st-age ${role === 'kitchen' ? tone(o.confirmed_at || o.created_at) : role === 'waiter' ? tone(o.ready_at || o.created_at, 3, 6) : tone(o.created_at)}" data-since="${esc(role === 'kitchen' ? o.confirmed_at || o.created_at : role === 'waiter' ? o.ready_at || o.created_at : o.created_at)}">${ago(role === 'kitchen' ? o.confirmed_at || o.created_at : role === 'waiter' ? o.ready_at || o.created_at : o.created_at)}</time></div>`;
   const id = `data-id="${o.id}"`;
+  if (grocery && role !== 'kitchen') return gCard(o, head, id);
   if (role === 'kitchen') return `<article class="st-card" ${id}>${head}${changes(o)}${lines(o, true)}${o.note ? `<p class="st-note">${esc(o.note)}</p>` : ''}<button class="st-go lg" data-act="ready" ${id}>Food Ready</button></article>`;
   if (role === 'waiter' && !['placed', 'ready'].includes(o.status)) return `<article class="st-card" ${id}>${head}${lines(o, true)}${askBlock(o, id)}${billBlock(o)}</article>`;
   if (role === 'waiter' && o.status === 'placed') return `<article class="st-card s-placed" ${id}>${head}${lines(o, true)}${o.note ? `<p class="st-note">${esc(o.note)}</p>` : ''}<button class="st-go lg" data-act="confirm" ${id}>Confirm &amp; send to kitchen</button><div class="st-row"><button class="ghost sm" data-act="edit" ${id}>Add / remove items</button></div></article>`;
@@ -114,6 +131,7 @@ function flags(o) {
   const f = [];
   if (o.status === 'placed') f.push(['New', 'new']); else if (o.status !== 'paid' && o.status !== 'cancelled') f.push([ROLE_STATUS[role]?.[o.status] || o.status_label, o.status]);
   if (o.pending) f.push(['Wants more', 'warn']);
+  if (grocery && o.payment) { const q = o.payment; if (q.status === 'paid' && o.status !== 'paid') f.push(['Paid', 'ok']); else if (q.requested === 'upi' && q.claimed) f.push(['Check UPI', 'warn']); else if (q.requested === 'cod' && q.status !== 'paid') f.push([o.fulfil === 'pickup' ? 'Pay at pickup' : 'Pay on delivery', 'warn']); }
   if (o.bill) f.push([o.bill.claimed ? 'Paid by UPI' : o.bill.method === 'counter' ? 'Pay at counter' : 'Paying by UPI', 'warn']);
   else if (o.payment?.requested === 'upi' && o.payment.claimed && o.payment.status !== 'paid') f.push(['Approve UPI', 'warn']);
   else if (o.payment?.requested === 'counter' && o.payment.status !== 'paid') f.push(['Pay at counter', 'warn']);
@@ -125,8 +143,8 @@ const ROLE_STATUS = { kitchen: { confirmed: 'Cook' }, waiter: { ready: 'Deliver'
 function row(o) {
   const n = o.items.reduce((t, i) => t + i.qty, 0), names = o.items.slice(0, 2).map((i) => `${i.qty}× ${esc(i.name)}`).join(', ') + (o.items.length > 2 ? ` +${o.items.length - 2} more` : '');
   const since = role === 'kitchen' ? o.confirmed_at || o.created_at : role === 'waiter' && o.status === 'ready' ? o.ready_at || o.created_at : o.created_at;
-  const money = role === 'manager' ? `<b class="rw-amt">${rupees(o.total)}</b>` : o.bill ? `<b class="rw-amt">${rupees(o.bill.total)}</b>` : '';
-  return `<button type="button" class="st-row-card s-${o.status}" data-open="${o.id}"><i class="rw-t"><small>${o.table ? 'Table' : 'Pickup'}</small>${o.table ? esc(o.table) : '·'}</i>
+  const money = role === 'manager' ? `<b class="rw-amt">${rupees(o.total)}</b>` : o.collect ? `<b class="rw-amt">${rupees(o.collect.total)}</b>` : o.bill ? `<b class="rw-amt">${rupees(o.bill.total)}</b>` : '';
+  return `<button type="button" class="st-row-card s-${o.status}" data-open="${o.id}"><i class="rw-t">${o.fulfil ? `<small>${o.fulfil === 'delivery' ? 'Deliver' : 'Pickup'}</small>${o.fulfil === 'delivery' ? '🚚' : '🛍️'}` : `<small>${o.table ? 'Table' : 'Pickup'}</small>${o.table ? esc(o.table) : '·'}`}</i>
     <span class="rw-m"><b>${esc(o.number)} <em>${n} item${n > 1 ? 's' : ''}</em></b><small>${names}</small><span class="rw-f">${flags(o).map(([t, c]) => `<u class="${c}">${esc(t)}</u>`).join('')}</span></span>
     <span class="rw-r">${money}<time class="st-age ${tone(since, role === 'waiter' ? 3 : 8, role === 'waiter' ? 6 : 15)}" data-since="${esc(since)}">${ago(since)}</time></span></button>`;
 }
@@ -192,7 +210,8 @@ async function act(b) {
   const o = orders.get(Number(b.dataset.id)); if (!o) return;
   const base = `/api/v1/staff/orders/${o.id}`;
   switch (b.dataset.act) {
-    case 'confirm': return void (await run(b, `${base}/confirm`, { version: o.version }) && toast(`${o.number} sent to the kitchen`));
+    case 'confirm': { const pick = grocery ? document.querySelector(`article[data-id="${o.id}"] input[name="pset"]:checked`) : null; return void (await run(b, `${base}/confirm`, { version: o.version, ...(pick && { paid: pick.value === 'paid' }) }) && toast(grocery ? `${o.number} sent to packing` : `${o.number} sent to the kitchen`)); }
+    case 'complete': return completeDialog(o, b);
     case 'ready': return void (await run(b, `${base}/ready`));
     case 'served': return void (await run(b, `${base}/served`));
     case 'addok': return void (await run(b, `${base}/add/approve`) && toast(`Sent to the kitchen · ${o.number}`));
@@ -205,6 +224,17 @@ async function act(b) {
   }
 }
 
+// Complete: the order has been handed over. An unpaid one needs to know how the money was collected.
+function completeDialog(o, btn) {
+  const due = o.collect?.total ?? o.total;
+  if (o.payment?.status === 'paid') return void run(btn, `/api/v1/staff/orders/${o.id}/complete`, {}).then((r) => r && toast(`${o.number} completed`));
+  let method = o.payment?.requested === 'upi' ? 'upi' : 'cash';
+  const m = openModal({ title: `Complete ${o.number}`, sub: `${where(o)}`, html: `<p class="st-total big"><span>Collect</span><b>${rupees(due)}</b></p><label>Collected by</label>
+    <div class="st-methods" id="cpM">${['cash', 'upi', 'pos'].map((x) => `<button type="button" class="${x === method ? '' : 'ghost'}" data-m="${x}">${x === 'pos' ? 'CARD' : x.toUpperCase()}</button>`).join('')}</div>
+    <div class="err" id="cpErr" role="alert"></div><div class="card-foot"><button class="ghost" type="button" data-close>Close</button><button id="cpGo" type="button">Collected · Complete</button></div>` });
+  $('#cpM', m).addEventListener('click', (e) => { const x = e.target.closest('[data-m]'); if (!x) return; method = x.dataset.m; m.querySelectorAll('[data-m]').forEach((y) => y.classList.toggle('ghost', y !== x)); });
+  $('#cpGo', m).addEventListener('click', async () => { if (await run($('#cpGo', m), `/api/v1/staff/orders/${o.id}/complete`, { method })) { closeModal(); toast(`${o.number} completed`); } else $('#cpErr', m).textContent = 'Could not complete it. Check the order and try again.'; });
+}
 function rejectDialog(o) {
   const m = openModal({ title: `${o.status === 'placed' ? 'Reject' : 'Cancel'} order ${o.number}`, sub: `${where(o)}`, html: `
     <label>Reason (the customer will see this)</label><input id="rjWhy" maxlength="140" placeholder="e.g. Kitchen is closed, item sold out">
@@ -290,6 +320,10 @@ setInterval(() => { if (!document.hidden) resync(); }, 30000); // safety net if 
 (async () => {
   me = await api('/api/v1/staff/me');
   role = me.user.role === 'owner' ? 'manager' : me.user.role;
+  if ((grocery = !!me.grocery)) { // the grocery store: the delivery partner only has deliveries; there is no bill-at-the-table step
+    COLUMNS.waiter = [{ key: 'ready', title: 'Deliveries to make', empty: 'No deliveries waiting', statuses: ['ready'] }];
+    COLUMNS.manager = COLUMNS.manager.filter((c) => c.key !== 'served');
+  }
   $('#stName').textContent = me.restaurant.name; $('#stRole').textContent = ROLE_NAME[me.user.role] || 'Order desk';
   if (me.user.role === 'owner') $('#stBack').hidden = false;
   mountFilters();

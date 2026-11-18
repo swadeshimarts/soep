@@ -21,8 +21,10 @@ const thumb = (i) => i.image
   : `<div class="thumb" aria-hidden="true">${esc(i.name.trim().charAt(0).toUpperCase())}</div>`;
 
 const ordering = () => !!data?.restaurant?.ordering;
-const card = (i) => `${ordering() ? '<div class="m-cardwrap">' : ''}<button class="m-card" data-item="${i.id}" aria-label="${esc(i.name)}, ${rupees(i.price)}">
-  ${thumb(i)}<div class="b"><div class="nm">${esc(i.name)}</div>${i.description ? `<div class="ds">${esc(i.description)}</div>` : ''}<div class="pr">${rupees(i.price)}</div></div></button>${ordering() ? Ordering.cardControl(i) + '</div>' : ''}`;
+const price = (i) => (ordering() && Ordering.unit ? Ordering.unit(i) : i.price);
+const bw = (i) => { const b = i.brand && i.brand !== 'X' ? i.brand : '', t = [b, i.weight].filter(Boolean).join(' · '); return t ? `<div class="bw">${esc(t)}</div>` : ''; };
+const card = (i) => `${ordering() ? `<div class="m-cardwrap${(i.weights || []).length ? ' has-wt' : ''}">` : ''}<button class="m-card" data-item="${i.id}" aria-label="${esc(i.name)}, ${rupees(i.price)}">
+  ${thumb(i)}<div class="b"><div class="nm">${esc(i.name)}</div>${bw(i)}${i.description ? `<div class="ds">${esc(i.description)}</div>` : ''}<div class="pr" data-pr="${i.id}">${rupees(price(i))}</div></div></button>${ordering() ? Ordering.cardControl(i) + '</div>' : ''}`;
 
 function render(filter = '') {
   const q = filter.trim().toLowerCase();
@@ -52,7 +54,7 @@ function setActive(id, scroll = true) {
 function openItem(id) {
   const i = data.categories.flatMap((c) => c.items).find((x) => x.id === id); if (!i) return;
   const el = document.createElement('div'); el.className = 'sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
-  el.innerHTML = `<div class="sheet-wrap"><button class="sheet-close" aria-label="Close">✕</button><div class="sheet-box">${thumb(i)}<div class="sheet-body"><h2>${esc(i.name)}</h2><div class="pr">${rupees(i.price)}</div>${i.description ? `<p>${esc(i.description)}</p>` : ''}${i.model && FoodAR.mobile ? '<button type="button" class="ar-btn" data-ar>📱 View in AR</button>' : ''}${ordering() ? Ordering.sheetControl(i) : ''}</div></div></div>`;
+  el.innerHTML = `<div class="sheet-wrap"><button class="sheet-close" aria-label="Close">✕</button><div class="sheet-box">${thumb(i)}<div class="sheet-body"><h2>${esc(i.name)}</h2>${bw(i)}<div class="pr" data-pr="${i.id}">${rupees(price(i))}</div>${i.description ? `<p>${esc(i.description)}</p>` : ''}${i.model && FoodAR.mobile ? '<button type="button" class="ar-btn" data-ar>📱 View in AR</button>' : ''}${ordering() ? Ordering.sheetControl(i) : ''}</div></div></div>`;
   const close = () => { el.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', onKey); };
   const onKey = (e) => { if (e.key === 'Escape') close(); };
   el.addEventListener('click', (e) => { if (e.target.closest('[data-ar]')) { FoodAR.open(i); return; } if (ordering() && Ordering.handle(e)) return; if (e.target === el || e.target.closest('.sheet-close')) close(); });

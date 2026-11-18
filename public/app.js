@@ -315,3 +315,33 @@ async function saveModel(base, itemId, fileInput, remove) {
   if (f) { const fd = new FormData(); fd.append('model', f); await api(`${base}/items/${itemId}/model`, 'POST', fd); }
   else if (remove) await api(`${base}/items/${itemId}/model`, 'DELETE');
 }
+
+// ---- grocery: brand, weight and weight options of a product (shown only on the grocery site; see grocery.js) ----
+function groceryFields(item) {
+  const e = (v) => esc(v ?? '');
+  return `<div data-grocery data-gitem hidden>
+    <div class="row"><div><label>Brand <span class="muted small">· leave X when there is no brand (onion, tomato)</span></label><input name="brand" maxlength="40" disabled placeholder="X" value="${e(item?.brand === 'X' ? '' : item?.brand)}"></div>
+    <div><label>Weight / pack size</label><input name="weight" maxlength="20" disabled placeholder="1 kg, 500 g, 12 pcs" value="${e(item?.weight)}"></div></div>
+    <label>Weight options <span class="muted small">· optional: the customer picks one (250 g, 500 g, 1 kg ...), each with its own price</span></label>
+    <div class="wt-rows" data-wtrows></div>
+    <div class="actions" style="margin:6px 0 4px"><button type="button" class="ghost sm" data-wtadd>+ Add weight option</button><button type="button" class="ghost sm" data-wtauto>Fill from the price per kg</button></div></div>`;
+}
+function wireGrocery(m, item) {
+  const box = m.querySelector('[data-gitem]'); if (!box) return;
+  const rows = box.querySelector('[data-wtrows]');
+  const add = (label = '', price = '') => { const r = document.createElement('div'); r.className = 'wt-row'; r.innerHTML = `<input data-wl maxlength="20" placeholder="500 g" value="${esc(label)}"><input data-wp type="number" min="0" step="0.01" inputmode="decimal" placeholder="Price ₹" value="${esc(price)}"><button type="button" class="ghost sm" data-wrm aria-label="Remove">✕</button>`; rows.appendChild(r); };
+  (item?.weights || []).forEach((w) => add(w.label, w.price));
+  box.addEventListener('click', (e) => {
+    if (e.target.closest('[data-wtadd]')) add();
+    else if (e.target.closest('[data-wrm]')) e.target.closest('.wt-row').remove();
+    else if (e.target.closest('[data-wtauto]')) { // the price typed above is for one kg
+      const p = Number(m.querySelector('[name=price]')?.value); if (!(p > 0)) { toast('Type the price per kg above first'); return; }
+      rows.innerHTML = ''; [['250 g', p / 4], ['500 g', p / 2], ['1 kg', p], ['2 kg', p * 2]].forEach(([l, v]) => add(l, Math.round(v * 100) / 100));
+    }
+  });
+}
+function readGrocery(m) {
+  const box = m.querySelector('[data-gitem]'); if (!box || box.hidden) return {}; // Food Lens: nothing to add
+  const q = (n) => box.querySelector(`[name=${n}]`).value;
+  return { brand: q('brand'), weight: q('weight'), weights: [...box.querySelectorAll('.wt-row')].map((r) => ({ label: r.querySelector('[data-wl]').value, price: r.querySelector('[data-wp]').value })).filter((w) => w.label.trim() || w.price !== '') };
+}
