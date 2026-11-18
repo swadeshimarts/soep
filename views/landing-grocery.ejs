@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Grocery Lens · Your grocery store online, with a QR code · A Falfox Product</title>
+<meta name="description" content="Put your grocery or supermarket online in a day. Customers scan a QR code, fill a cart and order; your team packs, delivers and bills from one screen.">
+<link rel="icon" type="image/png" href="/img/grocery-lens-icon-64.png"><link rel="apple-touch-icon" href="/img/grocery-apple-touch-icon.png">
+<link rel="stylesheet" href="/landing-grocery.css"><script src="/landing-grocery.js" defer></script><script src="/grocery.js" defer></script>
+</head><body>
+<%
+const wa = (msg) => 'https://wa.me/' + whatsapp + '?text=' + encodeURIComponent(msg);
+const REGISTER = wa('Hi Falfox team, I would like to register my grocery store for Grocery Lens (online shop with a QR code and orders). Could you please get in touch with me?');
+const ENQUIRY = wa('Hi Falfox team, I have an enquiry about Grocery Lens for grocery stores. Could you please get in touch with me?');
+const cats = [['🍎','Fruits','#fde8e8'],['🥬','Vegetables','#e1f7e4'],['🥛','Dairy & eggs','#e6f0ff'],['🍞','Bakery','#fdf0d9'],['🌾','Staples','#f6efdc'],['🍪','Snacks','#fde9d6'],['🥤','Beverages','#e0f5fb'],['🧴','Household','#efe8fb'],['🧼','Personal care','#fde8f3'],['🍫','Chocolates','#f1e4dd']];
+const picks = [['🍅','Tomato · Hybrid','500 g',29,'#fde8e8','12% off',33],['🥕','Carrot · Ooty','500 g',38,'#fdf0d9','',0],['🍌','Banana · Robusta','1 dozen',60,'#fdf6cf','',0],['🥛','Toned Milk','1 litre',56,'#e6f0ff','',0],['🥚','Farm Eggs','12 pcs',84,'#f6efdc','5% off',88],['🍚','Basmati Rice','5 kg',560,'#f6efdc','',0],['🧅','Onion · Nashik','1 kg',34,'#f3e4ea','',0],['🍞','Brown Bread','400 g',45,'#fdf0d9','',0]];
+const feats = [
+  ['🛒','Your own online shop','Customers scan a QR code, browse products with photos and prices, fill a cart and order from their phone.'],
+  ['🧺','Products and categories','Add products with a photo, price and category. Hide a product that is out of stock, show it again in one tap.'],
+  ['🔔','Live order desk','Every order appears at once. Confirm it, send it to packing, and the customer sees each step.'],
+  ['📦','Packing and delivery screens','Separate logins for the manager, the packing in-charge and the delivery partner, each seeing only their part.'],
+  ['💳','UPI and online payments','Customers pay by UPI, card or at the counter. Approve UPI payments and close the bill in one tap.'],
+  ['🧾','Live billing at the counter','Make bills for walk-in customers, hold a bill, print it, and see every bill you have paid.'],
+  ['🧮','GST and charges built in','Show only the product price, or add GST and service charges to every bill automatically.'],
+  ['📱','Track my order','Customers follow their order from their phone: confirmed, packing, ready, delivered.'],
+  ['🕒','Store timings and contact','Opening hours with an open-now tag, phone, WhatsApp, maps and your Wi-Fi, all on your page.'],
+  ['🏷️','QR posters and stickers','Print a ready-made QR poster or sticker for the counter, the door and every aisle.'],
+  ['🔐','Staff logins','Add your team with their own logins and roles. Change or remove them any time.'],
+  ['🧩','Run many stores','One admin console to onboard stores, set features and plans, and see every order.'],
+];
+%>
+<div class="gl-strip">🌿 Go live in a day · Free setup help for your first store · <a href="<%= ENQUIRY %>" target="_blank" rel="noopener">Talk to us on WhatsApp</a></div>
+<header class="gl-head" id="top">
+  <a class="gl-logo" href="/" aria-label="Grocery Lens"><img src="/img/grocery-lens-logo.png" alt="Grocery Lens" width="720" height="129"></a>
+  <form class="gl-search" onsubmit="return false" role="search"><span aria-hidden="true">🔍</span><input type="search" placeholder="Search fruits, vegetables, dairy, snacks…" aria-label="Search products"></form>
+  <nav class="gl-nav" id="glNav" aria-label="Main"><a href="#categories">Categories</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a></nav>
+  <div class="gl-act"><a class="gl-btn ghost" href="/login">Store login</a><a class="gl-btn" href="<%= REGISTER %>" target="_blank" rel="noopener">Register</a><button class="gl-burger" id="glBurger" type="button" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button></div>
+</header>
+
+<section class="gl-hero">
+  <div class="gl-hero-t">
+    <span class="gl-pill">QR shop for grocery stores</span>
+    <h1>Your grocery store, <em>online in a day</em></h1>
+    <p>Fresh products, a cart, UPI payment and live order tracking for your customers. A simple packing and delivery desk for your team.</p>
+    <div class="gl-cta"><a class="gl-btn lg" href="<%= REGISTER %>" target="_blank" rel="noopener">Start your store</a><a class="gl-btn lg line" href="#picks">See how a shop looks</a></div>
+    <ul class="gl-trust"><li>✓ No app to install</li><li>✓ UPI, cards, cash</li><li>✓ GST ready</li></ul>
+  </div>
+  <div class="gl-hero-v" aria-hidden="true">
+    <div class="gl-basket">🧺</div>
+    <span class="gl-fl a">🍎</span><span class="gl-fl b">🥕</span><span class="gl-fl c">🥬</span><span class="gl-fl d">🥛</span><span class="gl-fl e">🍞</span><span class="gl-fl f">🍅</span>
+    <div class="gl-card c1"><b>✓ Order #014</b><small>Packed · ready for delivery</small></div>
+    <div class="gl-card c2"><b>₹ 486</b><small>Paid by UPI</small></div>
+  </div>
+</section>
+
+<section class="gl-sec" id="categories">
+  <div class="gl-h"><h2>Shop by category</h2><p>Every aisle of your store, one tap away.</p></div>
+  <div class="gl-cats"><% cats.forEach(function (c) { %><a class="gl-cat" href="#picks"><i style="background:<%= c[2] %>"><%= c[0] %></i><span><%= c[1] %></span></a><% }) %></div>
+</section>
+
+<section class="gl-sec" id="picks">
+  <div class="gl-h"><h2>Fresh picks</h2><p>This is how your customers see your products: photo, price, and an Add button.</p></div>
+  <div class="gl-grid">
+    <% picks.forEach(function (p) { %>
+    <article class="gl-prod">
+      <div class="gl-pimg" style="background:<%= p[4] %>"><span><%= p[0] %></span><% if (p[5]) { %><em><%= p[5] %></em><% } %></div>
+      <div class="gl-pb"><b><%= p[1] %></b><small><%= p[2] %></small>
+        <div class="gl-pr"><span class="gl-price">₹<%= p[3] %><% if (p[6]) { %> <s>₹<%= p[6] %></s><% } %></span><button type="button" class="gl-add" data-add>+ Add</button></div></div>
+    </article>
+    <% }) %>
+  </div>
+  <p class="gl-note">Concept preview. Your own products, photos and prices go here.</p>
+</section>
+
+<section class="gl-sec">
+  <div class="gl-promos">
+    <div class="gl-promo p1"><h3>Pay the way you like</h3><p>UPI apps, cards or cash at the counter. Every payment is checked and approved by your team.</p></div>
+    <div class="gl-promo p2"><h3>Pickup or delivery</h3><p>Customers order from the store or from home. Packing and delivery partners get their own screens.</p></div>
+    <div class="gl-promo p3"><h3>Live order tracking</h3><p>Confirmed, packing, ready, delivered. Customers always know where their order is.</p></div>
+  </div>
+</section>
+
+<section class="gl-sec" id="features">
+  <div class="gl-h"><h2>Everything to run your store online</h2><p>The tools a grocery store needs, in one simple dashboard.</p></div>
+  <div class="gl-feats"><% feats.forEach(function (f) { %><article><i><%= f[0] %></i><h3><%= f[1] %></h3><p><%= f[2] %></p></article><% }) %></div>
+</section>
+
+<section class="gl-sec gl-how" id="how">
+  <div class="gl-h"><h2>Up and running in three steps</h2><p>We do the heavy lifting, you keep selling.</p></div>
+  <ol class="gl-steps">
+    <li><i>1</i><h3>Add your products</h3><p>Upload products with photos, prices and categories, or send them to us and we add them.</p></li>
+    <li><i>2</i><h3>We set you up</h3><p>Your shop, logins, timings and payments are ready, and your team is shown how to use the desk.</p></li>
+    <li><i>3</i><h3>Print the QR code</h3><p>Put the poster or sticker at the counter and the door. Customers scan and order.</p></li>
+  </ol>
+</section>
+
+<section class="gl-sec" id="pricing">
+  <div class="gl-h"><h2>Simple price for every store</h2><p>One price per store. Staff logins and counters are included.</p>
+    <div class="gl-tog" id="glTog" role="group" aria-label="Billing period"><button type="button" class="on" data-bill="monthly">Monthly</button><button type="button" data-bill="yearly">Yearly <small>Save up to 20%</small></button></div></div>
+  <div class="gl-plans">
+    <% plans.forEach(function (p) { %>
+    <article class="gl-plan<%= p.popular ? ' pop' : '' %>">
+      <% if (p.popular) { %><span class="gl-badge">Most popular</span><% } %>
+      <h3><%= p.name %></h3><p class="gl-tag"><%= p.tag %></p>
+      <% if (p.monthly === 0) { %><div class="gl-amt"><b>₹0</b><span>forever</span></div><% } else { %><div class="gl-amt"><b data-m="<%= p.monthly %>" data-y="<%= p.yearly %>">₹<%= p.monthly.toLocaleString('en-IN') %></b><span>/store/month</span></div><% } %>
+      <a class="gl-btn <%= p.popular ? '' : 'line' %>" href="<%= p.monthly === 0 ? REGISTER : wa('Hi Falfox team, I would like the ' + p.name + ' plan of Grocery Lens for my grocery store. Could you please get in touch with me?') %>" target="_blank" rel="noopener"><%= p.monthly === 0 ? 'Get started free' : 'Choose ' + p.name %></a>
+      <p class="gl-intro"><%= p.intro %></p>
+      <ul><% p.features.forEach(function (f) { %><li><%= f %></li><% }) %></ul>
+    </article>
+    <% }) %>
+  </div>
+  <p class="gl-note">Prices are in Indian rupees per store per month and exclude GST.</p>
+</section>
+
+<section class="gl-sec gl-faq" id="faq">
+  <div class="gl-h"><h2>FAQ</h2></div>
+  <details><summary>Do my customers need to install an app?</summary><p>No. They scan the QR code and your shop opens in their phone browser.</p></details>
+  <details><summary>Can I add my own products and prices?</summary><p>Yes. Add products with photos, prices and categories, hide anything that is out of stock and change prices any time.</p></details>
+  <details><summary>How do customers pay?</summary><p>By UPI or card online, or at the counter. Your team approves each payment and closes the bill.</p></details>
+  <details><summary>Are staff logins extra?</summary><p>No. Manager, packing and delivery logins and your billing counters are included in the plans that have those features.</p></details>
+  <details><summary>How do I get help?</summary><p>Call or message us on WhatsApp<% if (contact) { %>, or email <a href="mailto:<%= contact %>"><%= contact %></a><% } %>. Every plan includes support.</p></details>
+</section>
+
+<section class="gl-end"><h2>Ready to take your store online?</h2><p>Register in minutes and we help you go live.</p><a class="gl-btn lg inv" href="<%= REGISTER %>" target="_blank" rel="noopener">Register your store</a></section>
+
+<footer class="gl-foot">
+  <a class="gl-logo" href="/" aria-label="Grocery Lens"><img src="/img/grocery-lens-logo-dark.png" alt="Grocery Lens" width="720" height="129"></a>
+  <span>© <%= new Date().getFullYear() %> Grocery Lens · A <a href="https://falfox.com" target="_blank" rel="noopener">Falfox</a> Product</span>
+  <span class="gl-fl2"><a href="<%= ENQUIRY %>" target="_blank" rel="noopener">WhatsApp</a><% if (contact) { %><a href="mailto:<%= contact %>"><%= contact %></a><% } %><a href="/login">Store login</a></span>
+</footer>
+</body></html>

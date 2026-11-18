@@ -471,3 +471,18 @@ test('stylesheets have balanced braces: one stray brace nests the whole file, wh
     assert.equal(css.split('{').length, css.split('}').length, `${f} has unbalanced braces`);
   }
 });
+
+test('Grocery Lens: the brand switch turns the app green and grocery-worded, and Food Lens is served untouched without it', async () => {
+  const { execFileSync } = require('child_process'), root = path.join(__dirname, '..');
+  const sample = '.a{color:#ff1844;box-shadow:0 0 0 3px rgba(255,24,68,.14)} Food Lens <img src="/img/food-lens-logo.png"></head>';
+  const run = (env) => JSON.parse(execFileSync(process.execPath, ['-e', `process.stdout.write(JSON.stringify(require('./lib/brand').skin(${JSON.stringify(sample)}, 'html')))`], { cwd: root, env: { ...process.env, ...env } }).toString());
+  assert.equal(run({ BRAND: '' }), sample, 'no brand switch: nothing changes');
+  const g = run({ BRAND: 'grocery' });
+  assert.ok(!/ff1844/i.test(g) && g.includes('#16a34a') && g.includes('rgba(22,163,74,.14)'), 'colours turned green');
+  assert.ok(g.includes('Grocery Lens') && !g.includes('Food Lens') && g.includes('/img/grocery-lens-logo.png'), 'name and logo');
+  assert.ok(g.includes('/grocery.js') && g.includes('/grocery.css'), 'grocery wording and styles are added to pages');
+  // the grocery home page renders with the plans
+  const html = await require('ejs').renderFile(path.join(root, 'views', 'landing-grocery.ejs'), { plans: [{ name: 'Basic', tag: 't', monthly: 99, yearly: 79, popular: false, intro: 'i', features: ['A feature'] }], contact: 'a@b.c', whatsapp: '919999999999' });
+  assert.match(html, /Your grocery store, <em>online in a day<\/em>/); assert.match(html, /Fresh picks/); assert.match(html, /₹99/);
+  for (const f of ['grocery-lens-logo.png', 'grocery-lens-icon-64.png', 'grocery-apple-touch-icon.png', 'grocery-lens-logo-dark.png']) assert.ok(fs.existsSync(path.join(root, 'public', 'img', f)), f);
+});

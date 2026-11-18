@@ -3,7 +3,7 @@ const router = require('express').Router();
 const svc = require('../lib/service');
 const { prefix, stamp, sendPage } = require('../lib/basepath');
 
-router.get('/', async (req, res, next) => res.render('landing', { plans: await require('../lib/plans').cards().catch(() => []), contact: process.env.CONTACT_EMAIL || '', whatsapp: (process.env.WHATSAPP_NUMBER || '919840195428').replace(/\D/g, '') }, (err, html) => (err ? next(err) : res.send(prefix(stamp(html))))));
+router.get('/', async (req, res, next) => res.render(require('../lib/brand').GROCERY ? 'landing-grocery' : 'landing', { plans: await require('../lib/plans').cards().catch(() => []), contact: process.env.CONTACT_EMAIL || '', whatsapp: (process.env.WHATSAPP_NUMBER || '919840195428').replace(/\D/g, '') }, (err, html) => (err ? next(err) : res.send(prefix(stamp(html))))));
 router.get('/login', (req, res) => sendPage(res, 'login.html'));
 router.get('/admin', (req, res) => sendPage(res, 'admin.html'));
 router.get('/api/docs', (req, res) => sendPage(res, 'api-docs.html'));

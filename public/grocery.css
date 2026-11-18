@@ -1,0 +1,7 @@
+/* Grocery Lens: the shared app with grocery touches (the green colours are applied when the styles are sent) */
+main.main .page-head::after { content: '🥬'; display: grid; place-items: center; font-size: 96px; line-height: 1; background: radial-gradient(circle at 32% 28%, #dcfce7, #86efac 55%, #22c55e); }
+.auth .panel::before { content: '🥦 🍎 🥕'; position: absolute; right: -10px; top: 9%; font-size: 64px; letter-spacing: 6px; opacity: .92; pointer-events: none; }
+.lg-plate { display: none !important; }
+/* the starter library holds restaurant dishes: not for a store */
+[data-feature="library"], #addMenu, #addMenuLib { display: none !important; }
+.brand-logo { height: auto; }
