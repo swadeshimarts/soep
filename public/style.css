@@ -25,6 +25,7 @@
   --ok: #15803d; --ok-bg: #e6f5ea; --warn: #b45309; --warn-bg: #fdf1dc; --bad: #b91c1c; --bad-bg: #fde8e8; --info: #8a5a00; --info-bg: #fff4dd;
   --radius: 20px; --shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 26px 50px -34px rgba(140,20,45,.3); --ring: 0 0 0 4px rgba(255,24,68,.14);
   --ease: cubic-bezier(.22,1,.36,1);
+}
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; font: 14.5px/1.55 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }

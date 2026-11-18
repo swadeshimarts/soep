@@ -464,3 +464,10 @@ test('speed: the home page uses small WebP pictures, deferred script, preloads; 
   assert.match(await cc('/fonts/inter-rupee.woff2'), /immutable/);
   assert.equal((await call('GET', '/img/hero-pizza.webp')).body[0], 0x52, 'a real WebP (RIFF)');
 });
+
+test('stylesheets have balanced braces: one stray brace nests the whole file, which browsers without CSS nesting ignore completely', () => {
+  for (const f of ['style.css', 'landing.css']) {
+    const css = fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.equal(css.split('{').length, css.split('}').length, `${f} has unbalanced braces`);
+  }
+});
