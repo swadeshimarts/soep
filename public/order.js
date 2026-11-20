@@ -276,7 +276,7 @@ const Ordering = (() => {
   // ---- UPI: the guest's own payment app opens with the restaurant's UPI ID and the bill amount ----
   const phoneUa = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   // The '@' of the UPI ID must stay as it is: payment apps refuse a link with it written as %40. The payee name and note are kept plain.
-  const upiLink = (o) => { const u = data.restaurant.upi, plain = (v, n) => encodeURIComponent(String(v).replace(/[^A-Za-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n)), no = String(o.number).replace(/[^A-Za-z0-9]/g, ''); return `upi://pay?pa=${u.id.trim()}&pn=${plain(data.restaurant.name, 40) || 'Restaurant'}&tr=FL${o.id}${no}&am=${Number(o.total).toFixed(2)}&cu=INR&tn=${plain(`Order ${no}`, 40)}`; };
+  const upiLink = (o) => { const u = data.restaurant.upi, plain = (v, n) => encodeURIComponent(String(v).replace(/[^A-Za-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n)), no = String(o.number).replace(/[^A-Za-z0-9]/g, ''); return `upi://pay?pa=${u.id.trim()}&pn=${plain(data.restaurant.name, 40) || 'Restaurant'}&am=${Number(o.total).toFixed(2)}&cu=INR&tn=${plain(`Order ${no}`, 40)}`; };
   // ---- "Pay": a popup of payment apps; the one chosen opens on its own pay page with the amount filled in ----
   // A web page cannot see which apps are installed, so the common UPI apps are listed and the phone says if one is missing (then the next try is "Other UPI app").
   const APPS = [
@@ -303,7 +303,7 @@ const Ordering = (() => {
     el.innerHTML = `<div class="o-apps-box"><div class="o-apps-h"><div><b>Pay ${rupees(o.total)}</b><small>to ${esc(data.restaurant.name)}</small></div><button type="button" class="o-apps-x" aria-label="Close">✕</button></div>
       ${phone ? `<p class="muted small" style="margin:0 0 10px">Choose your payment app. It opens with the amount filled in.</p><div class="o-apps-grid">${APPS.map((a, i) => `<button type="button" class="o-app" data-app="${i}"><i style="background:${a.c}">${esc(a.t)}</i><span>${esc(a.n)}</span></button>`).join('')}</div>` : '<p class="muted small">Payment apps open on a phone. On this screen, scan the QR code or use the UPI ID below with any UPI app.</p>'}
       <div class="o-apps-alt">${u.qr ? `<img src="${esc(u.qr)}" alt="UPI QR code" width="200" height="200">` : ''}${u.id ? `<p class="o-upi-id">UPI ID <b>${esc(u.id)}</b><button type="button" class="o-copy" data-copy>Copy</button></p>` : ''}</div>
-      <p class="muted small" style="margin:8px 0 0">After you pay, come back here and tap “I have paid”.</p></div>`;
+      <p class="muted small" style="margin:8px 0 0">After you pay, come back here and tap “I have paid”. If your app says the bank limit is exceeded, pay to the UPI ID above from inside the app instead.</p></div>`;
     const close = () => { el.remove(); document.removeEventListener('keydown', onKey); };
     const onKey = (e) => { if (e.key === 'Escape') close(); };
     el.addEventListener('click', async (e) => {
