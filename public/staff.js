@@ -62,7 +62,8 @@ async function resync() {
 }
 
 /* ---------- rendering ---------- */
-const lines = (o, big) => `<ul class="st-lines ${big ? 'big' : ''}">${o.items.map((i) => `<li><b>${i.qty}×</b> <span>${i.brand ? `${esc(i.brand)} · ` : ''}${esc(i.name)}${i.wt ? ` (${esc(i.wt)})` : ''}</span>${i.note ? `<em>${esc(i.note)}</em>` : ''}</li>`).join('')}</ul>`;
+const byRack = (a, b) => (a.rack ?? 1e9) - (b.rack ?? 1e9) || a.name.localeCompare(b.name);
+const lines = (o, big) => `<ul class="st-lines ${big ? 'big' : ''}">${(grocery ? [...o.items].sort(byRack) : o.items).map((i) => `<li><b>${i.qty}×</b> <span>${i.brand ? `${esc(i.brand)} · ` : ''}${esc(i.name)}${i.wt ? ` (${esc(i.wt)})` : ''}${i.rack ? ` <i class="rk">Rack ${i.rack}</i>` : ''}</span>${i.note ? `<em>${esc(i.note)}</em>` : ''}</li>`).join('')}</ul>`;
 const changes = (o) => (o.kot?.rev > 0 && o.kot.changes?.length ? `<div class="st-upd"><b>Updated</b> ${o.kot.changes.map((c) => c.type === 'added' ? `+ ${esc(c.name)} ×${c.to}` : c.type === 'removed' ? `− ${esc(c.name)}` : `${esc(c.name)} ${c.from}→${c.to}`).join(' · ')}</div>` : '');
 const where = (o) => (o.fulfil === 'delivery' ? 'Delivery' : o.fulfil === 'pickup' ? 'Pickup' : o.table ? `Table ${esc(o.table)}` : 'Pickup');
 const payBadge = (o) => (o.payment?.status === 'paid' && o.status !== 'paid' ? `<span class="pill ok">Paid ${o.payment.method ? `· ${esc(o.payment.method)}` : ''}</span>` : o.payment?.requested === 'counter' ? '<span class="pill warn">Pays at counter</span>' : o.payment?.requested === 'upi' ? '<span class="pill warn">Paying by UPI</span>' : o.pay_when === 'now' && o.payment?.status === 'unpaid' ? '<span class="pill warn">Pay with order · unpaid</span>' : '');
@@ -81,19 +82,34 @@ function gCard(o, head, id) {
   const tag = paid ? `<div class="st-paytag ok">Paid${p.method ? ` · ${esc(p.method.toUpperCase())}` : ''}</div>` : claimed ? '<div class="st-paytag warn">Paid by UPI · check the money in your bank or UPI app</div>' : p.requested === 'cod' ? `<div class="st-paytag warn">${o.fulfil === 'pickup' ? 'Pay at pickup' : 'Pay on delivery'}${o.collect ? ` · collect ${rupees(o.collect.total)}` : ''}</div>` : '';
   if (role === 'waiter') return `<article class="st-card" ${id}>${head}${lines(o, true)}${addr}${who}${o.note ? `<p class="st-note">${esc(o.note)}</p>` : ''}${tag}<button class="st-go lg" data-act="complete" ${id}>Complete delivery</button></article>`;
   let acts = '';
+  const pr = ['placed', 'confirmed', 'ready'].includes(o.status) ? `<div class="st-row">${printBtn(id)}</div>` : '';
   if (o.status === 'placed') acts = `<div class="st-payset"><b>Payment</b><label><input type="radio" name="pset" value="paid" ${paid || claimed ? 'checked' : ''} ${paid ? 'disabled' : ''}><span>Paid</span></label><label><input type="radio" name="pset" value="cod" ${paid ? 'disabled' : claimed ? '' : 'checked'}><span>${o.fulfil === 'pickup' ? 'Pay at pickup' : 'Pay on delivery'}</span></label></div>
     <button class="st-go" data-act="confirm" ${id}>Approve &amp; send to packing</button><div class="st-row"><button class="ghost sm" data-act="edit" ${id}>Edit items</button><button class="danger sm" data-act="reject" ${id}>Reject</button></div>`;
   else if (o.status === 'confirmed') acts = `<div class="st-row"><button class="ghost sm" data-act="edit" ${id}>Edit items</button><button class="ghost sm" data-act="ready" ${id}>Mark packed</button><button class="danger sm" data-act="reject" ${id}>Cancel</button></div>`;
   else if (o.status === 'ready') acts = `<button class="st-go" data-act="complete" ${id}>${o.fulfil === 'pickup' ? 'Customer collected · Complete' : 'Complete'}</button>`;
   else if (o.status === 'paid') acts = `<div class="st-done">Completed${p.method ? ` · ${esc(p.method.toUpperCase())}` : ''}</div>`;
   else if (o.status === 'cancelled') acts = `<div class="st-done bad">Cancelled${o.cancel_reason ? ` · ${esc(o.cancel_reason)}` : ''}</div>`;
-  return `<article class="st-card s-${o.status}" ${id}>${head}${changes(o)}${lines(o)}${o.note ? `<p class="st-note">${esc(o.note)}</p>` : ''}${askBlock(o, id)}${addr}${who}<div class="st-total"><span>${o.edited ? 'Edited · ' : ''}Total</span><b>${rupees(o.total)}</b></div>${tag}${acts}</article>`;
+  return `<article class="st-card s-${o.status}" ${id}>${head}${changes(o)}${lines(o)}${o.note ? `<p class="st-note">${esc(o.note)}</p>` : ''}${askBlock(o, id)}${addr}${who}<div class="st-total"><span>${o.edited ? 'Edited · ' : ''}Total</span><b>${rupees(o.total)}</b></div>${tag}${acts}${pr}</article>`;
 }
+// Print the packing list of an order: the products in rack order (rack 1, 2, 3 ...), so the packer walks the store once
+function printPick(o) {
+  const rows = [...o.items].sort(byRack), when = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+  const addr = o.address ? `<br>${esc(o.address.line)}, PIN ${esc(o.address.pin)} · ${esc(o.address.landmark)}` : '';
+  const who = o.customer?.name ? `<br>${esc(o.customer.name)}${o.customer.mobile ? ` · ${esc(o.customer.mobile)}` : ''}` : '';
+  const html = `<!doctype html><meta charset="utf-8"><title>Pick list ${esc(o.number)}</title><style>body{font:14px/1.4 Arial,Helvetica,sans-serif;margin:16px;color:#000}h1{font-size:22px;margin:0}.m{margin:4px 0 10px;font-size:13px}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #888;padding:7px 4px;text-align:left}th{font-size:11px;text-transform:uppercase}.r{width:64px;font-weight:700;font-size:17px}.q{width:46px;text-align:right;font-weight:700;font-size:16px}.c{width:24px}.box{display:inline-block;width:15px;height:15px;border:1.5px solid #000}.n{margin-top:12px;padding:7px;border:1px dashed #000}.f{margin-top:14px;font-size:11px;color:#444}</style>
+    <h1>Pick list · ${esc(o.number)}</h1><div class="m"><b>${esc(where(o))}</b>${who}${addr}</div>
+    <table><thead><tr><th class="c"></th><th>Rack</th><th>Product</th><th>Weight</th><th class="q">Qty</th></tr></thead><tbody>${rows.map((i) => `<tr><td class="c"><span class="box"></span></td><td class="r">${i.rack ? i.rack : '–'}</td><td>${i.brand ? `${esc(i.brand)} · ` : ''}${esc(i.name)}${i.note ? `<br><small>${esc(i.note)}</small>` : ''}</td><td>${esc(i.wt || '')}</td><td class="q">${i.qty}</td></tr>`).join('')}</tbody></table>
+    ${o.note ? `<div class="n">Note: ${esc(o.note)}</div>` : ''}<div class="f">Rack order · printed ${esc(when)}</div>`;
+  const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+  const d = f.contentDocument; d.open(); d.write(html); d.close();
+  setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch { toast('Could not open the print window'); } setTimeout(() => f.remove(), 3000); }, 250);
+}
+const printBtn = (id) => (grocery ? `<button class="ghost sm" data-act="print" ${id}>🖨 Print pick list</button>` : '');
 function card(o) {
   const head = `<div class="st-head"><b class="st-no">${esc(o.number)}</b><span class="st-tbl">${where(o)}</span><time class="st-age ${role === 'kitchen' ? tone(o.confirmed_at || o.created_at) : role === 'waiter' ? tone(o.ready_at || o.created_at, 3, 6) : tone(o.created_at)}" data-since="${esc(role === 'kitchen' ? o.confirmed_at || o.created_at : role === 'waiter' ? o.ready_at || o.created_at : o.created_at)}">${ago(role === 'kitchen' ? o.confirmed_at || o.created_at : role === 'waiter' ? o.ready_at || o.created_at : o.created_at)}</time></div>`;
   const id = `data-id="${o.id}"`;
   if (grocery && role !== 'kitchen') return gCard(o, head, id);
-  if (role === 'kitchen') return `<article class="st-card" ${id}>${head}${changes(o)}${lines(o, true)}${o.note ? `<p class="st-note">${esc(o.note)}</p>` : ''}<button class="st-go lg" data-act="ready" ${id}>Food Ready</button></article>`;
+  if (role === 'kitchen') return `<article class="st-card" ${id}>${head}${changes(o)}${lines(o, true)}${o.note ? `<p class="st-note">${esc(o.note)}</p>` : ''}<button class="st-go lg" data-act="ready" ${id}>Food Ready</button>${printBtn(id) ? `<div class="st-row">${printBtn(id)}</div>` : ''}</article>`;
   if (role === 'waiter' && !['placed', 'ready'].includes(o.status)) return `<article class="st-card" ${id}>${head}${lines(o, true)}${askBlock(o, id)}${billBlock(o)}</article>`;
   if (role === 'waiter' && o.status === 'placed') return `<article class="st-card s-placed" ${id}>${head}${lines(o, true)}${o.note ? `<p class="st-note">${esc(o.note)}</p>` : ''}<button class="st-go lg" data-act="confirm" ${id}>Confirm &amp; send to kitchen</button><div class="st-row"><button class="ghost sm" data-act="edit" ${id}>Add / remove items</button></div></article>`;
   if (role === 'waiter') return `<article class="st-card" ${id}>${head}${lines(o, true)}${askBlock(o, id)}${billBlock(o)}<button class="st-go lg" data-act="served" ${id}>${o.table ? 'Delivered to table' : 'Handed over'}</button></article>`;
@@ -201,7 +217,7 @@ function showOrder(id) {
   const m = openModal({ title: `Order ${o.number}`, sub: `${where(o)} · ${o.status_label}`, wide: true, html: `<div class="st-pop">${card(o)}</div>` });
   m.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-act]'); if (!b) return;
-    const dialog = ['reject', 'edit', 'paid'].includes(b.dataset.act);
+    const dialog = ['reject', 'edit', 'paid', 'print'].includes(b.dataset.act);
     await act(b); if (!dialog && m.isConnected) closeModal(); // sending it on closes the popup; edit / reject / payment open their own
   });
 }
@@ -212,6 +228,7 @@ async function act(b) {
   switch (b.dataset.act) {
     case 'confirm': { const pick = grocery ? document.querySelector(`article[data-id="${o.id}"] input[name="pset"]:checked`) : null; return void (await run(b, `${base}/confirm`, { version: o.version, ...(pick && { paid: pick.value === 'paid' }) }) && toast(grocery ? `${o.number} sent to packing` : `${o.number} sent to the kitchen`)); }
     case 'complete': return completeDialog(o, b);
+    case 'print': return printPick(o);
     case 'ready': return void (await run(b, `${base}/ready`));
     case 'served': return void (await run(b, `${base}/served`));
     case 'addok': return void (await run(b, `${base}/add/approve`) && toast(`Sent to the kitchen · ${o.number}`));

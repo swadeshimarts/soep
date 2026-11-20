@@ -126,3 +126,27 @@ test('an unpaid "pay now" order can be cancelled by the customer and never reach
   assert.equal((await call('POST', `/api/v1/public/orders/${id}/cancel`, { json: { token: r.body.token } })).body.order.status, 'cancelled');
   assert.equal(await desk(S.staff.manager, id), undefined);
 });
+
+test('rack: a product carries a rack number (numbers only) that travels with every order line', async () => {
+  const cat = (await call('GET', '/api/v1/categories', { token: S.owner })).body.categories[0];
+  const add = (rack) => call('POST', '/api/v1/items', { token: S.owner, json: { name: `Rack item ${rack}`, price: 10, category_id: cat.id, rack } });
+  for (const bad of ['abc', '1.5', '-2', '0', '12345']) assert.equal((await add(bad)).status, 400, `rack ${bad}`);
+  const r3 = (await add('3')).body, r1 = (await add(1)).body, none = (await add('')).body;
+  assert.equal(r3.rack, 3); assert.equal(r1.rack, 1); assert.equal(none.rack, null);
+  assert.equal((await call('PUT', `/api/v1/items/${r3.id}`, { token: S.owner, json: { name: r3.name, price: 10, category_id: cat.id, rack: 7 } })).body.rack, 7, 'edit changes the rack');
+  const o = await place({ fulfil: 'pickup', address: undefined, pin: undefined, landmark: undefined, items: [{ item_id: r3.id, qty: 1 }, { item_id: r1.id, qty: 2 }, { item_id: none.id, qty: 1 }] });
+  assert.equal(o.status, 201, JSON.stringify(o.body));
+  const m = await desk(S.staff.manager, o.body.order.id); assert.deepEqual(m.items.map(i => i.rack), [7, 1, undefined]);
+  await staff(S.staff.manager, o.body.order.id, 'confirm', { paid: false });
+  const k = await desk(S.staff.kitchen, o.body.order.id); assert.equal(k.items.find(i => i.name === 'Rack item 1').rack, 1, 'packing sees the racks');
+});
+
+test('the grocery library: grocery categories and products with picture tiles, brand and weights; no restaurant dishes', async () => {
+  await require('../lib/catalog').seedCatalog();
+  const cats = (await call('GET', '/api/v1/library/categories', { token: S.owner })).body.categories.map(c => c.name);
+  assert.ok(cats.includes('Fruits') && cats.includes('Vegetables') && cats.includes('Dairy & Eggs'), JSON.stringify(cats));
+  assert.ok(!cats.some(c => /Starters|Biryani|Desserts/.test(c)), 'no restaurant dishes');
+  const all = (await call('GET', '/api/v1/library/items?limit=100', { token: S.owner })).body; assert.ok(all.total > 80, `total ${all.total}`);
+  const tomato = (await call('GET', '/api/v1/library/items?q=Apple', { token: S.owner })).body.items.find(i => i.name === 'Apple Shimla');
+  assert.ok(tomato && tomato.image, 'a picture tile'); assert.match(tomato.image, /\.svg$/);
+});

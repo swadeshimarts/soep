@@ -320,6 +320,7 @@ async function saveModel(base, itemId, fileInput, remove) {
 function groceryFields(item) {
   const e = (v) => esc(v ?? '');
   return `<div data-grocery data-gitem hidden>
+    <div class="row"><div><label>Rack number <span class="muted small">· numbers only, where it stands in the store</span></label><input name="rack" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" disabled placeholder="e.g. 3" oninput="this.value=this.value.replace(/\\D/g,'')" value="${e(item?.rack)}"></div><div></div></div>
     <div class="row"><div><label>Brand <span class="muted small">· leave X when there is no brand (onion, tomato)</span></label><input name="brand" maxlength="40" disabled placeholder="X" value="${e(item?.brand === 'X' ? '' : item?.brand)}"></div>
     <div><label>Weight / pack size</label><input name="weight" maxlength="20" disabled placeholder="1 kg, 500 g, 12 pcs" value="${e(item?.weight)}"></div></div>
     <label>Weight options <span class="muted small">· optional: the customer picks one (250 g, 500 g, 1 kg ...), each with its own price</span></label>
@@ -343,5 +344,5 @@ function wireGrocery(m, item) {
 function readGrocery(m) {
   const box = m.querySelector('[data-gitem]'); if (!box || box.hidden) return {}; // Food Lens: nothing to add
   const q = (n) => box.querySelector(`[name=${n}]`).value;
-  return { brand: q('brand'), weight: q('weight'), weights: [...box.querySelectorAll('.wt-row')].map((r) => ({ label: r.querySelector('[data-wl]').value, price: r.querySelector('[data-wp]').value })).filter((w) => w.label.trim() || w.price !== '') };
+  return { brand: q('brand'), weight: q('weight'), rack: q('rack'), weights: [...box.querySelectorAll('.wt-row')].map((r) => ({ label: r.querySelector('[data-wl]').value, price: r.querySelector('[data-wp]').value })).filter((w) => w.label.trim() || w.price !== '') };
 }

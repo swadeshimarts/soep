@@ -10,7 +10,7 @@
     // the store
     ['restaurants', 'stores'], ['restaurant', 'store'], ['restaurateur', 'store owner'],
     // the catalogue
-    ['hide / show dishes', 'Hide / show products'], ['menu items', 'products'], ['menu item', 'product'], ['add menu', 'add products'], ['qr menus', 'QR shops'], ['qr menu', 'QR shop'], ['digital menus', 'online shops'], ['digital menu', 'online shop'], ['customer menu', 'customer shop'], ['the menu', 'the shop'], ['your menu', 'your shop'], ['menu', 'shop'], ['menus', 'shops'],
+    ['hide / show dishes', 'Hide / show products'], ['menu items', 'products'], ['menu item', 'product'], ['add menu', 'add products'], ['qr menus', 'QR shops'], ['qr menu', 'QR shop'], ['digital menus', 'online shops'], ['digital menu', 'online shop'], ['customer menu', 'customer shop'], ['the menu', 'the shop'], ['your menu', 'your shop'], ['menu', 'products'], ['menus', 'products'],
     ['dishes', 'products'], ['a dish', 'a product'], ['the dish', 'the product'], ['your dish', 'your product'], ['each dish', 'each product'], ['one dish', 'one product'], ['add a dish', 'add a product'], ['choose a dish', 'choose a product'], ['dish photo', 'product photo'], ['dish name', 'product name'], ['dish list', 'product list'], ['dish editor', 'product editor'], ['dish card', 'product card'], ['dish or category', 'product or category'], ['number or dish', 'number or product'], ['tap a dish', 'tap a product'], ['a saved dish', 'a saved product'], ['edit a dish', 'edit a product'], ['of a dish', 'of a product'], ['for a dish', 'for a product'], ['to a dish', 'to a product'], ['any dish', 'any product'],
     // orders in a store
     ['table billing', 'order billing'], ['table orders', 'store orders'], ['table order', 'store order'], ['table bills to collect', 'Bills to collect'], ['table bills', 'bills'], ['table bill', 'bill'], ['table total', 'bill total'], ['table poster designer', 'Counter poster designer'], ['table poster', 'counter poster'], ['table qr codes', 'counter QR codes'], ['table qr', 'counter QR'], ['table number', 'counter number'], ['table numbers', 'counter numbers'], ['number of tables', 'number of counters'], ['your table', 'your counter'], ['the table', 'the counter'], ['at this table', 'at this counter'], ['all tables', 'All counters'], ['each table', 'each counter'], ['every table', 'every counter'], ['delivered to table', 'delivered to the customer'], ['on your table', 'at your door'], ['tables', 'counters'],
@@ -29,7 +29,7 @@
     return o;
   };
   const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
-  const SKIP = /^(SCRIPT|STYLE|TEXTAREA|CODE|PRE|NOSCRIPT|OPTION)$/;
+  const SKIP = /^(SCRIPT|STYLE|TEXTAREA|CODE|PRE|NOSCRIPT)$/;
   function node(n) {
     if (n.nodeType === 3) { const p = n.parentNode; if (p && !SKIP.test(p.nodeName)) { const v = fix(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; } return; }
     if (n.nodeType !== 1 || SKIP.test(n.nodeName)) return;
