@@ -89,7 +89,7 @@ const Ordering = (() => {
   const counter = () => GR() || data.restaurant.order_type === 'counter';
   const readyText = () => (GR() ? 'Your package is ready!' : 'Your food is ready!');
   const prepay = () => data.restaurant.pay_mode === 'now';
-  const submitLabel = () => (prepay() ? (data.restaurant.pay_online ? `Pay ${rupees(charges().total)} &amp; place order` : `Proceed · ${rupees(charges().total)}`) : `Proceed · ${rupees(charges().total)}`);
+  const submitLabel = () => (prepay() ? (data.restaurant.pay_online || data.restaurant.upi ? `Pay ${rupees(charges().total)} &amp; place order` : `Proceed · ${rupees(charges().total)}`) : `Proceed · ${rupees(charges().total)}`);
   const digits = (m) => String(m || '').replace(/\D/g, '').slice(-10);
   const nameFor = (m) => (digits(m).length === 10 ? (LS(K.names) || {})[digits(m)] || '' : '');
   const rememberName = (m, n) => { if (digits(m).length === 10) LS(K.names, { ...(LS(K.names) || {}), [digits(m)]: n }); };
@@ -188,8 +188,8 @@ const Ordering = (() => {
       active = { order: r.order, token: r.token }; LS(K.order(), { id: r.order.id, token: r.token });
       cart.clear(); save(); LS('dm_ordernote:' + slug, null); document.querySelectorAll('[data-octl]').forEach((el) => { const i = byId(Number(el.dataset.octl)); if (i) el.innerHTML = ctl(i); });
       lastStatus = r.order.status; openStream(); dock(); showTrack();
-      if (GR() && needsPrepay(r.order)) { if (f.pay.value === 'online') payOnline({ target: document.createElement('button') }); }
-      else if (needsPrepay(r.order)) { if (data.restaurant.pay_online) payOnline({ target: document.createElement('button') }); else if (!data.restaurant.upi) call('pay/counter', 'POST').then((x) => apply(x.order)).catch(() => {}); } // "pay with the order": start the payment now
+      if (GR() && needsPrepay(r.order)) { if (f.pay.value === 'online') payOnline({ target: document.createElement('button') }); else if (f.pay.value === 'upi') openUpiApps(r.order); }
+      else if (needsPrepay(r.order)) { if (data.restaurant.pay_online) payOnline({ target: document.createElement('button') }); else if (data.restaurant.upi) openUpiApps(r.order); else if (!data.restaurant.upi) call('pay/counter', 'POST').then((x) => apply(x.order)).catch(() => {}); } // "pay with the order": start the payment now
     } catch (er) { err.textContent = er.message; btn.disabled = false; btn.innerHTML = submitLabel(); if (er.status === 409) { cart.forEach((l, key) => { if (!byId(splitKey(key).id)) cart.delete(key); }); save(); } }
   }
 
@@ -277,11 +277,51 @@ const Ordering = (() => {
   const phoneUa = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   // The '@' of the UPI ID must stay as it is: payment apps refuse a link with it written as %40. The payee name and note are kept plain.
   const upiLink = (o) => { const u = data.restaurant.upi, plain = (v, n) => encodeURIComponent(String(v).replace(/[^A-Za-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n)), no = String(o.number).replace(/[^A-Za-z0-9]/g, ''); return `upi://pay?pa=${u.id.trim()}&pn=${plain(data.restaurant.name, 40) || 'Restaurant'}&tr=FL${o.id}${no}&am=${Number(o.total).toFixed(2)}&cu=INR&tn=${plain(`Order ${no}`, 40)}`; };
+  // ---- "Pay": a popup of payment apps; the one chosen opens on its own pay page with the amount filled in ----
+  // A web page cannot see which apps are installed, so the common UPI apps are listed and the phone says if one is missing (then the next try is "Other UPI app").
+  const APPS = [
+    { n: 'Google Pay', c: '#1a73e8', t: 'G', pkg: 'com.google.android.apps.nbu.paisa.user', ios: 'gpay://upi/pay' },
+    { n: 'PhonePe', c: '#5f259f', t: 'Pe', pkg: 'com.phonepe.app', ios: 'phonepe://pay' },
+    { n: 'Paytm', c: '#00baf2', t: 'P', pkg: 'net.one97.paytm', ios: 'paytmmp://pay' },
+    { n: 'BHIM', c: '#e8590c', t: 'B', pkg: 'in.org.npci.upiapp', ios: 'upi://pay' },
+    { n: 'Amazon Pay', c: '#232f3e', t: 'a', pkg: 'in.amazon.mShop.android.shopping', ios: null },
+    { n: 'CRED', c: '#111', t: 'C', pkg: 'com.dreamplug.androidapp', ios: 'credpay://upi/pay' },
+    { n: 'Other UPI app', c: '#16a34a', t: '₹', pkg: null, ios: 'upi://pay' },
+  ];
+  const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent), isAndroid = /Android/i.test(navigator.userAgent);
+  const appLink = (app, o) => {
+    const q = upiLink(o).slice('upi://pay?'.length);
+    if (isAndroid && app.pkg) return `intent://pay?${q}#Intent;scheme=upi;package=${app.pkg};S.browser_fallback_url=${encodeURIComponent('upi://pay?' + q)};end`; // not installed: any UPI app can take it
+    if (isIos && app.ios) return `${app.ios}?${q}`;
+    return `upi://pay?${q}`;
+  };
+  function openUpiApps(o) {
+    const u = data.restaurant.upi; if (!u) return;
+    document.getElementById('oApps')?.remove();
+    const el = document.createElement('div'); el.id = 'oApps'; el.className = 'o-apps'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Choose a payment app');
+    const phone = isAndroid || isIos;
+    el.innerHTML = `<div class="o-apps-box"><div class="o-apps-h"><div><b>Pay ${rupees(o.total)}</b><small>to ${esc(data.restaurant.name)}</small></div><button type="button" class="o-apps-x" aria-label="Close">✕</button></div>
+      ${phone ? `<p class="muted small" style="margin:0 0 10px">Choose your payment app. It opens with the amount filled in.</p><div class="o-apps-grid">${APPS.map((a, i) => `<button type="button" class="o-app" data-app="${i}"><i style="background:${a.c}">${esc(a.t)}</i><span>${esc(a.n)}</span></button>`).join('')}</div>` : '<p class="muted small">Payment apps open on a phone. On this screen, scan the QR code or use the UPI ID below with any UPI app.</p>'}
+      <div class="o-apps-alt">${u.qr ? `<img src="${esc(u.qr)}" alt="UPI QR code" width="200" height="200">` : ''}${u.id ? `<p class="o-upi-id">UPI ID <b>${esc(u.id)}</b><button type="button" class="o-copy" data-copy>Copy</button></p>` : ''}</div>
+      <p class="muted small" style="margin:8px 0 0">After you pay, come back here and tap “I have paid”.</p></div>`;
+    const close = () => { el.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    el.addEventListener('click', async (e) => {
+      if (e.target === el || e.target.closest('.o-apps-x')) return close();
+      if (e.target.closest('[data-copy]')) { navigator.clipboard?.writeText(u.id).then(() => { e.target.textContent = 'Copied ✓'; }).catch(() => toast('Long-press the UPI ID to copy it')); return; }
+      const b = e.target.closest('[data-app]'); if (!b) return;
+      const app = APPS[Number(b.dataset.app)]; b.disabled = true;
+      try { let o2 = o; if (o.payment.requested !== 'upi') { o2 = (await call('pay/upi', 'POST')).order; apply(o2); } o = o2; location.href = appLink(app, o2); } // tells the team, then opens the app
+      catch (er) { toast(er.message); b.disabled = false; return; }
+      setTimeout(() => { b.disabled = false; if (!document.hidden) toast(`Could not open ${app.n}. Try another app, or scan the QR code.`); else close(); }, 2500);
+    });
+    document.addEventListener('keydown', onKey); document.body.appendChild(el);
+  }
   function upiBlock(o) {
     const u = data.restaurant.upi; if (!u) return '';
     const app = !!u.id && phoneUa;                                   // phones: a button that opens the payment app; computers: the QR code and UPI ID
     return `<div class="o-upi">
-      ${app ? `<button class="o-btn" type="button" id="oPayUpi">Pay ${rupees(o.total)} with a UPI app</button>` : ''}
+      <button class="o-btn" type="button" id="oPayUpi">Pay ${rupees(o.total)}</button>
       ${u.qr && app ? '<button class="o-btn ghost" type="button" id="oUpiQr">Show QR code</button>' : ''}
       <div class="o-upi-box ${app ? 'hidden' : ''}" id="oUpiBox">
         ${u.qr ? `<img src="${esc(u.qr)}" alt="UPI QR code" width="240" height="240">` : ''}
@@ -316,12 +356,7 @@ const Ordering = (() => {
     b.querySelector('#oUpiQr')?.addEventListener('click', () => b.querySelector('#oUpiBox').classList.toggle('hidden'));
     b.querySelector('#oUpiCopy')?.addEventListener('click', (e) => { navigator.clipboard?.writeText(data.restaurant.upi.id).then(() => { e.target.textContent = 'Copied ✓'; }).catch(() => toast('Long-press the UPI ID to copy it')); });
     b.querySelector('#oUpiDone')?.addEventListener('click', async (e) => { e.currentTarget.disabled = true; try { apply((await call('pay/upi/claim', 'POST')).order); toast('Sent to the restaurant for approval'); } catch (er) { toast(er.message); e.currentTarget.disabled = false; } });
-    b.querySelector('#oPayUpi')?.addEventListener('click', async (e) => {
-      e.currentTarget.disabled = true;
-      try { const o2 = (await call('pay/upi', 'POST')).order; apply(o2); location.href = upiLink(o2); }   // tells the team, then opens the payment app
-      catch (er) { toast(er.message); e.currentTarget.disabled = false; return; }
-      setTimeout(() => { if (!document.hidden) { body().querySelector('#oUpiBox')?.classList.remove('hidden'); toast('No payment app opened? Scan the QR code or copy the UPI ID.'); } }, 2500);
-    });
+    b.querySelector('#oPayUpi')?.addEventListener('click', () => openUpiApps(active.order)); // the payment app popup
   }
   async function setTip(v) { try { apply((await call('tip', 'PATCH', { tip: v })).order); } catch (e) { toast(e.message); } }
   const loadRzp = () => window.Razorpay ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = ok; s.onerror = () => no(new Error('Could not load the payment window. Please pay at the counter.')); document.head.appendChild(s); });

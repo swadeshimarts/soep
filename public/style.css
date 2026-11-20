@@ -965,3 +965,14 @@ button.dc { display: flex !important; flex-direction: column !important; align-i
 
 body.menu-page .m-cardwrap.has-wt .m-card .b { padding-bottom: 142px; } .m-cardwrap.has-wt .m-ctl { left: 10px; display: flex; flex-direction: column; align-items: flex-end; } .m-cardwrap.has-wt .m-wt { align-self: stretch; margin: 0 0 6px; }
 .st-payset input[type=radio] { width: 18px !important; height: 18px !important; padding: 0 !important; margin: 0 !important; flex: none; box-shadow: none !important; }
+
+/* the payment app chooser */
+.o-apps { position: fixed; inset: 0; z-index: 200; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.5); }
+.o-apps-box { width: min(480px, 100%); max-height: 88vh; overflow: auto; background: #fff; border-radius: 22px 22px 0 0; padding: 18px 18px calc(22px + env(safe-area-inset-bottom)); box-shadow: 0 -20px 50px -20px rgba(0,0,0,.5); animation: oAppsUp .22s ease-out; }
+@keyframes oAppsUp { from { transform: translateY(40px); opacity: .4; } }
+.o-apps-h { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; } .o-apps-h b { display: block; font: 800 1.35rem 'Montserrat', sans-serif; } .o-apps-h small { color: var(--muted); }
+.o-apps-x { background: var(--bg-2, #f2f2f2) !important; color: var(--ink) !important; width: 36px; height: 36px; padding: 0 !important; border-radius: 50% !important; box-shadow: none !important; }
+.o-apps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px; }
+.o-apps-grid .o-app { display: flex !important; flex-direction: column !important; align-items: center !important; gap: 6px !important; background: transparent !important; color: var(--ink) !important; box-shadow: none !important; border: 0 !important; padding: 6px 2px !important; font-size: 12px; font-weight: 600; text-align: center; }
+.o-app i { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; color: #fff; font: 800 20px 'Montserrat', sans-serif; font-style: normal; } .o-app span { line-height: 1.2; }
+.o-apps-alt { margin-top: 14px; text-align: center; } .o-apps-alt img { border-radius: 12px; border: 1px solid var(--line); }
