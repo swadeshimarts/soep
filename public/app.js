@@ -75,6 +75,7 @@ function tabs(root, onChange) {
     buttons.forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
     const on = buttons.find((b) => b.dataset.tab === name);
     $('#pageTitle').textContent = on.dataset.title || on.textContent.trim(); $('#pageSub').textContent = on.dataset.sub || '';
+    document.querySelector('.page-head')?.classList.toggle('compact', name === 'billing'); // Live billing: a slim header, so the counter has the room
     document.querySelectorAll('[data-panel]').forEach((p) => p.classList.toggle('hidden', p.dataset.panel !== name));
     onChange?.(name);
   };
@@ -143,11 +144,12 @@ const genPassword = () => {
 // apply('grid' | 'list') is called straight away and on every change.
 function viewToggle(root, key, apply) {
   let mode = 'grid';
-  try { mode = localStorage.getItem(key) === 'list' ? 'list' : 'grid'; } catch {}
+  const keep = key !== 'dm_view_menu'; // the guest menu saves nothing on the phone
+  if (keep) try { mode = localStorage.getItem(key) === 'list' ? 'list' : 'grid'; } catch {}
   root.classList.add('vtoggle'); root.setAttribute('role', 'group'); root.setAttribute('aria-label', 'Layout');
   root.innerHTML = `<button type="button" data-layout="grid" aria-label="Grid view" title="Grid view">${ico('grid')}</button><button type="button" data-layout="list" aria-label="List view" title="List view">${ico('list')}</button>`;
   const set = (m) => {
-    mode = m; try { localStorage.setItem(key, m); } catch {}
+    mode = m; if (keep) try { localStorage.setItem(key, m); } catch {}
     root.querySelectorAll('button').forEach((b) => { const on = b.dataset.layout === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     apply(m);
   };

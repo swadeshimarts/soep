@@ -92,7 +92,7 @@ window.Poster = (() => {
   // draws the whole poster on `canvas` (any size): coordinates are always the 1200 x 1600 design, scaled to fit
   function render(canvas, id, o, qr, logo) {
     if (id === 'custom') return renderCustom(canvas, o, qr, logo);
-    const t = TEMPLATES[id], g = canvas.getContext('2d'), accent = o.accent || t.accent || '#ff1844';
+    const t = TEMPLATES[id], g = canvas.getContext('2d'), accent = o.accent || t.accent || '#0b55b8';
     canvas.width = canvas.dataset.w ? Number(canvas.dataset.w) : W; canvas.height = Math.round(canvas.width * H / W);
     g.save(); g.scale(canvas.width / W, canvas.width / W); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     t.bg(g, accent);
@@ -136,7 +136,7 @@ window.Poster = (() => {
           <div class="row"><div><label>Small line</label><input data-f="subline" maxlength="50" value="${esc(o.subline)}"></div><div><label>Bottom line</label><input data-f="footer" maxlength="46" value="${esc(o.footer)}"></div></div>
           <div class="pz-opts"><label class="check" style="margin:0"><input type="checkbox" data-f="showName" checked> Restaurant name</label>
             <label class="check" style="margin:0"><input type="checkbox" data-f="showLogo" ${profile.logo ? 'checked' : 'disabled'}> Logo</label>
-            <label class="check" style="margin:0">Accent <input type="color" data-f="accent" value="${TEMPLATES[id].accent || profile.theme_color || '#ff1844'}" style="width:40px;height:30px;padding:0;margin-left:6px"></label>
+            <label class="check" style="margin:0">Accent <input type="color" data-f="accent" value="${TEMPLATES[id].accent || profile.theme_color || '#0b55b8'}" style="width:40px;height:30px;padding:0;margin-left:6px"></label>
             <button type="button" class="ghost sm" data-resetcol>Reset colour</button></div>
           </div>
           <div data-pane="style" class="hidden pz-style">
@@ -176,8 +176,8 @@ window.Poster = (() => {
       const pt = e.target.closest('[data-pt]'); if (pt) { tab = pt.dataset.pt; showTab(); }
       const al = e.target.closest('[data-al]'); if (al) { o.c.align = al.dataset.al; m.querySelectorAll('[data-al]').forEach((x) => x.classList.toggle('on', x === al)); draw(); }
       if (e.target.closest('[data-resetstyle]')) { o.c = { ...CUSTOM_DEFAULT }; m.querySelectorAll('[data-c]').forEach((i) => { const k = i.dataset.c; if (i.type === 'checkbox') i.checked = o.c[k]; else i.value = o.c[k]; }); Object.keys(units).forEach((k) => { q(`[data-v="${k}"]`).textContent = o.c[k] + units[k]; }); m.querySelectorAll('[data-al]').forEach((x) => x.classList.toggle('on', x.dataset.al === 'center')); warn(); draw(); }
-      const b = e.target.closest('[data-t]'); if (b) { id = b.dataset.t; o.accent = ''; color.value = TEMPLATES[id].accent || profile.theme_color || '#ff1844'; if (id === 'custom') tab = 'style'; showTab(); draw(); }
-      if (e.target.closest('[data-resetcol]')) { o.accent = ''; color.value = TEMPLATES[id].accent || profile.theme_color || '#ff1844'; draw(); }
+      const b = e.target.closest('[data-t]'); if (b) { id = b.dataset.t; o.accent = ''; color.value = TEMPLATES[id].accent || profile.theme_color || '#0b55b8'; if (id === 'custom') tab = 'style'; showTab(); draw(); }
+      if (e.target.closest('[data-resetcol]')) { o.accent = ''; color.value = TEMPLATES[id].accent || profile.theme_color || '#0b55b8'; draw(); }
       if (e.target.closest('[data-dl]')) { const c = document.createElement('canvas'); render(c, id, o, qr, logo); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = `${profile.slug}-${id}-table-poster.png`; a.click(); }
     });
     showTab(); draw();

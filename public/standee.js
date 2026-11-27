@@ -11,9 +11,9 @@ window.Standee = (() => {
   }
   function preview(id, profile, style = 'classic') {
     const mark = profile.logo ? `<img class="sd-logo" src="${esc(profile.logo)}" alt="">` : '';
-    if (id.startsWith('sticker')) return `<div class="sd-sticker sd-${id} sd-c-${style}" style="--tc:${esc(profile.theme_color || '#ff1844')}">
+    if (id.startsWith('sticker')) return `<div class="sd-sticker sd-${id} sd-c-${style}" style="--tc:${esc(profile.theme_color || '#0b55b8')}">
       <b>${esc(profile.name)}</b><div class="sd-qr"><img src="/api/v1/qr.png?size=360&level=H" alt="QR code"></div><span>Scan for the menu</span></div>`;
-    return `<div class="sd-card sd-${id}" style="--tc:${esc(profile.theme_color || '#ff1844')}">
+    return `<div class="sd-card sd-${id}" style="--tc:${esc(profile.theme_color || '#0b55b8')}">
       <div class="sd-top">${mark}<b>${esc(profile.name)}</b></div>
       <div class="sd-scan">Scan to see our menu<br><span>and order from your table</span></div>
       <div class="sd-qr"><img src="/api/v1/qr.png?size=360&level=H" alt="QR code"></div>
@@ -79,8 +79,8 @@ window.Standee = (() => {
         const { request, checkout } = await api('/api/v1/standee/orders', 'POST', { design, qty, address, style: cur().kind === 'sticker' && cur().design ? style : undefined });
         await loadRzp();
         const done = await new Promise((resolve, reject) => {
-          const rz = new window.Razorpay({ key: checkout.key_id, amount: checkout.amount, currency: checkout.currency, order_id: checkout.order_id, name: 'Food Lens', description: `${qty} × ${designs.find((d) => d.id === design).name} QR standee`,
-            prefill: { name: address.name, contact: address.phone }, theme: { color: profile.theme_color || '#ff1844' },
+          const rz = new window.Razorpay({ key: checkout.key_id, amount: checkout.amount, currency: checkout.currency, order_id: checkout.order_id, name: 'Swadeshi Marts', description: `${qty} × ${designs.find((d) => d.id === design).name} QR standee`,
+            prefill: { name: address.name, contact: address.phone }, theme: { color: profile.theme_color || '#0b55b8' },
             handler: (r) => resolve(r), modal: { ondismiss: () => reject(new Error('Payment was not completed. Your request is saved; you can pay by sending a new request.')) } });
           rz.on('payment.failed', (r) => reject(new Error(r.error?.description || 'The payment failed. Please try again.'))); rz.open();
         });

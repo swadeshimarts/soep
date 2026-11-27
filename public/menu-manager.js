@@ -2,7 +2,7 @@
 // MenuManager.mount(container, { base, themeColor, onChange }) draws into `container` and talks to `base`
 // (e.g. /api/v1/admin/restaurants/2). Needs app.js (api, $, esc, rupees, toast, openModal, closeModal, confirmDialog, resizeImage, ico).
 window.MenuManager = (() => {
-  function mount(el, { base, themeColor = '#ff1844', onChange } = {}) {
+  function mount(el, { base, themeColor = '#0b55b8', onChange } = {}) {
     let categories = [], items = [], ai3d = false;
     const q = (s, root = el) => root.querySelector(s);
     el.innerHTML = `
@@ -62,13 +62,13 @@ window.MenuManager = (() => {
           </div>
           ${groceryFields(item)}
       <label>Description</label><textarea name="description" maxlength="300" placeholder="What is in it? Any note for guests?">${esc(item?.description || '')}</textarea>
-          <div class="ar-pick">${ai3d ? '<label class="check"><input type="checkbox" name="make_3d" checked> Make a 3D model for AR automatically from the photo</label>' : ''}<label>3D model for AR <span class="muted">(or upload your own .glb file)</span></label><input type="file" data-model accept=".glb,model/gltf-binary">${item?.model ? '<label class="check"><input type="checkbox" data-modelrm> Remove the current 3D model</label>' : ''}<div class="small muted">Guests on a phone get a “View in AR” button to see the dish on their table.</div></div>
-          <label class="check"><input type="checkbox" name="available" ${!item || item.available ? 'checked' : ''}> Show this item on the menu</label>
+          <div class="row"><div><label>Daily limit <span class="muted">(default every day)</span></label><input name="daily_limit" type="number" min="0" step="1" inputmode="numeric" placeholder="No limit" value="${item?.daily_limit ?? ''}"></div><div><label>Today only <span class="muted">(this day)</span></label><input name="today_limit" type="number" min="0" step="1" inputmode="numeric" placeholder="Same as default" value="${item?.today_limit ?? ''}"></div></div>
+      <p class="small muted" style="margin:4px 0 0">How many orders of this dish you can serve. When the limit is reached it hides from the customer menu on its own, and shows again the next day.</p>
+      <label class="check"><input type="checkbox" name="available" ${!item || item.available ? 'checked' : ''}> Show this item on the menu</label>
           <div class="err" data-err role="alert"></div>
           <div class="card-foot"><button type="button" class="ghost" data-close>Cancel</button><button data-save>${item ? 'Save changes' : 'Add item'}</button></div>
         </form>` });
       wireGrocery(m, item);
-      if (ai3d) gen3d(q('[data-model]', m)?.closest('.ar-pick'), base, item, reload);
       const prev = q('[data-prev]', m);
       q('[data-file]', m).addEventListener('change', async (e) => {
         const f = e.target.files[0]; if (!f) return;
@@ -78,8 +78,8 @@ window.MenuManager = (() => {
       q('[data-itemform]', m).addEventListener('submit', async (e) => {
         e.preventDefault(); q('[data-err]', m).textContent = ''; q('[data-save]', m).disabled = true;
         const f = e.target.elements;
-        const body = { name: f.name.value, price: f.price.value, category_id: f.category_id.value, description: f.description.value, available: f.available.checked, make_3d: !!f.make_3d?.checked, image, remove_image: removeImg , ...readGrocery(m) };
-        try { const saved = await api(item ? `${base}/items/${item.id}` : `${base}/items`, item ? 'PUT' : 'POST', body); await saveModel(base, saved.id, q('[data-model]', m), q('[data-modelrm]', m)?.checked); closeModal(); toast(item ? 'Item saved' : 'Item added'); await changed(); }
+        const body = { name: f.name.value, price: f.price.value, category_id: f.category_id.value, description: f.description.value, available: f.available.checked, daily_limit: f.daily_limit.value, today_limit: f.today_limit.value, image, remove_image: removeImg , ...readGrocery(m) };
+        try { const saved = await api(item ? `${base}/items/${item.id}` : `${base}/items`, item ? 'PUT' : 'POST', body); closeModal(); toast(item ? 'Item saved' : 'Item added'); await changed(); }
         catch (er) { q('[data-err]', m).textContent = er.message; q('[data-save]', m).disabled = false; }
       });
     }

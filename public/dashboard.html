@@ -1,13 +1,15 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" href="/img/food-lens-icon-64.png"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png"><link rel="stylesheet" href="/style.css">
-<title>Dashboard · Food Lens</title></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" href="/img/soep-icon-64.png"><link rel="apple-touch-icon" href="/img/soep-apple-touch-icon.png"><link rel="stylesheet" href="/style.css">
+<title>Dashboard · Swadeshi Marts</title></head>
 <body>
 <div class="shell">
 <aside class="side">
-  <div class="brand"><div class="mark"><img class="fl-mark" src="/img/food-lens-icon-white.png" alt="Food Lens"></div><div><span id="brandName">Restaurant</span><small>Menu dashboard</small></div></div>
+  <img class="soep-logo" src="/img/soep-logo.jpg" alt="SOEP: Scan, Order, Eat, Pay" width="1600" height="557">
+  <div class="brand"><div class="mark"><img class="fl-mark" src="/img/soep-icon.png" alt="Swadeshi Marts"></div><div><span id="brandName">Restaurant</span><small>Menu dashboard</small></div></div>
   <nav class="tabs" id="tabs">
     <button data-tab="billing" data-feature="billing" data-ico="receipt" data-title="Live billing" data-sub="Make bills at the counter and see every bill you have paid"><span>Live billing</span></button>
-    <button data-tab="tableorders" data-feature="ordering" data-ico="receipt" data-title="Table orders" data-sub="Track every table order and control it here: confirm, kitchen, serve and payment"><span>Table orders</span></button>
+    <button data-tab="allbilling" data-feature="billing" data-ico="receipt" data-title="All billing" data-sub="Table billing, live billing and parcel bills together: daily, weekly, monthly and total"><span>All billing</span></button>
+    <button data-tab="parcel" id="parcelTab" class="hidden" data-feature="ordering" data-ico="receipt" data-title="Parcel" data-sub="Parcel orders only: payment, kitchen and handover"><span>Parcel</span><u id="parcelBadge" class="pc-badge hidden"></u></button>
     <button data-tab="tablebill" data-feature="ordering" data-ico="list" data-title="Table billing" data-sub="Bills of the tables that order from their phone: who will pay at the counter or has paid by UPI"><span>Table billing</span></button>
     <button class="on" data-tab="items" data-ico="list" data-title="Menu items" data-sub="Add dishes with a photo, price and category"><span>Menu items</span></button>
     <button data-tab="categories" data-ico="tag" data-sub="Group your dishes, for example Starters or Drinks"><span>Categories</span></button>
@@ -18,10 +20,10 @@
   </nav>
   <div class="spacer"></div>
   <button class="logout" onclick="logout()" data-ico="logout"><span>Log out</span></button>
-  <a class="fx" href="https://falfox.com" target="_blank" rel="noopener">A <b>Falfox</b> Product</a>
+  <a class="fx" href="https://falfox.com" target="_blank" rel="noopener">Powered by <b>Falfox</b></a>
 </aside>
 <main class="main">
-  <div class="demo-bar hidden" id="demoBar" role="note"><div><b>Demo restaurant</b><span>This is a practice restaurant with sample information. Add, edit and delete as you like: no real restaurant is affected.</span></div><button type="button" class="sm" id="demoReset">Reset demo data</button></div>
+  <div class="demo-bar hidden" id="demoBar" role="note"><div><b>Demo restaurant</b><span>This is a practice restaurant with sample information. Add, edit and delete as you like. The button clears only the table orders and table billing. No real restaurant is affected.</span></div><button type="button" class="sm" id="demoReset">Reset demo data</button></div>
   <div class="page-head"><h1 id="pageTitle">Menu items</h1><p id="pageSub">Add dishes with a photo, price and category</p></div>
 
   <!-- MENU ITEMS -->
@@ -59,7 +61,7 @@
         <h3 style="margin-top:24px">Get your QR code</h3>
         <label class="check" style="margin-top:0"><input type="checkbox" id="qrLogo" checked> Show my logo in the center of the QR code</label>
         <p class="small muted" id="qrLogoNote" style="margin:4px 0 14px"></p>
-        <div class="actions"><a class="btn" id="dlQr" href="#">Download QR (PNG)</a><button class="ghost" id="dlPoster" data-feature="qr_poster">Customize &amp; download poster</button><button class="ghost" id="reqStandeeMain" data-feature="standee_requests">Print request: QR standee</button></div>
+        <div class="actions"><a class="btn" id="dlQr" href="#">Download QR (PNG)</a><button class="ghost" id="dlPoster" data-feature="qr_poster">Customize &amp; download poster</button></div>
         <p class="small muted" id="lanNote"></p>
       </div>
     </div>
@@ -73,11 +75,13 @@
       <p class="small muted">When this is on, guests can add dishes on your menu page, send their order and pay. Your team runs it from the order desk. When it is off, your menu works exactly as before.</p>
       <div class="row">
         <div><label for="ordType">Type of ordering</label>
-        <select id="ordType"><option value="">Select type</option><option value="table">Table based order (restaurants)</option><option value="counter">Non table based order (tea shops, small shops)</option></select></div>
+        <select id="ordType"><option value="counter">Non table based order (tea shops, small shops)</option><option value="table">Table based order (restaurants)</option></select>
+        <label class="check" style="margin-top:10px"><input type="checkbox" id="ordParcel"> Also allow parcel orders <span class="muted small">(guests choose; a parcel must be paid with the order)</span></label></div>
         <div><label for="ordPay">When do guests pay?</label>
         <select id="ordPay"><option value="">Select payment</option><option value="later">Pay later (after the meal)</option><option value="now">Pay with the order</option></select></div>
       </div>
-      <p class="small muted">Table based: guests pick their table and food is brought to it. Non table based: no table, guests collect at the counter. “Pay with the order”: guests pay online if you have added Razorpay keys, otherwise they pay at the counter first and your manager marks the order paid.</p>
+      <label class="check" style="margin:4px 0 8px"><input type="checkbox" id="ordCounterPay"> Show the “Pay at the counter” option to guests <span class="muted small">(off: guests can only pay online or by UPI)</span></label>
+      <p class="small muted">Table based: guests pick their table and food is brought to it. Non table based: no table, guests collect at the counter. Parcel: tick it to let guests choose a parcel (with a table based menu they pick Table or Parcel; with a non table based menu they tick Parcel). A parcel must be paid with the order. “Pay with the order”: guests pay online if you have added Razorpay keys, otherwise they pay at the counter first and your manager marks the order paid.</p>
       <div id="ordTableBox">
       <div class="row"><div><label for="ordTables">Number of tables in restaurant</label><input id="ordTables" type="number" min="0" max="300" inputmode="numeric" placeholder="0"></div></div>
       <p class="small muted">Optional. With a number here, guests pick their table from a list and you can print one QR code per table (in the next card).</p>
@@ -87,7 +91,7 @@
     </div>
 
     <div class="card hidden" id="ordTq" data-sub="ordering" data-feature="table_qr">
-      <div class="ord-head"><h3>QR code for each table</h3><div class="actions"><button type="button" class="ghost" id="reqStandee" data-feature="standee_requests">Print request: QR standees</button><a class="btn" id="tqAll" href="#">Download all</a></div></div>
+      <div class="ord-head"><h3>QR code for each table</h3><div class="actions"><a class="btn" id="tqAll" href="#">Download all</a></div></div>
       <p class="small muted">A guest who scans their table’s QR code gets that table number filled in automatically. Print them and stick one on each table.</p>
       <div class="tq" id="tqGrid"></div>
     </div>
@@ -98,34 +102,6 @@
       <div id="staffList"></div>
     </div>
 
-    <div class="card sub-off" data-sub="pay" data-feature="pos_machine">
-      <h3>POS machine (Pine Labs)</h3>
-      <p class="small muted">Optional. Connect your Pine Labs machine so the amount goes straight to it when you choose POS. The customer pays on the machine and the bill is marked paid by itself.</p>
-      <div id="pineState" style="margin:8px 0"></div>
-      <form id="pineForm" autocomplete="off">
-        <label style="margin-top:0">How is your machine connected?</label>
-        <select name="mode" id="pineMode"><option value="cloud">Internet (Pine Labs cloud): card, UPI, QR, wallets</option><option value="wired">Wired to the counter PC: card payments</option></select>
-        <div id="pineCloud">
-          <p class="small muted" style="margin:8px 0 0">Pine Labs gives you these details when they switch on cloud billing for your machine.</p>
-          <div class="row"><div><label>Merchant ID</label><input name="merchant_id" inputmode="numeric" maxlength="12"></div><div><label>Store ID</label><input name="store_id" inputmode="numeric" maxlength="12"></div></div>
-          <div class="row"><div><label>Client ID <span class="muted small">· machine, if you have several</span></label><input name="client_id" inputmode="numeric" maxlength="12"></div><div><label>Security token</label><input name="security_token" type="password" placeholder="Leave empty to keep the saved one" autocomplete="new-password"></div></div>
-          <label>Mode</label><select name="env"><option value="uat">Test (Pine Labs test machine)</option><option value="prod">Live</option></select>
-          <label>Post-back URL <span class="muted small">· give this to Pine Labs so payments update at once (optional)</span></label><div class="pw-row"><input id="pinePost" readonly><button type="button" class="ghost" id="pinePostCopy">Copy</button></div>
-        </div>
-        <div id="pineWired" class="hidden">
-          <p class="small muted" style="margin:8px 0">The machine's software (PADController, port 8082) lives on your counter PC, so a small bridge program runs there. It asks Food Lens for payments, sends them to the machine and reports the result. It needs Node.js 18 or newer.</p>
-          <ol class="small" style="margin:0 0 8px 18px;padding:0;line-height:1.7">
-            <li>Press <b>Make a bridge key</b> below (shown once).</li>
-            <li>On the counter PC, download <a href="/pos-bridge/pos-bridge.js" download>pos-bridge.js</a>.</li>
-            <li>Run the command shown, and keep it open while the shop is open.</li>
-          </ol>
-          <div id="pineKeyBox" class="hidden"><div class="secret" id="pineCmd" style="word-break:break-all;font-size:12px"></div><div class="actions" style="margin-top:8px"><button type="button" class="ghost sm" id="pineCmdCopy">Copy the command</button></div></div>
-          <button type="button" class="ghost" id="pineMakeKey">Make a bridge key</button>
-        </div>
-        <div class="err" id="pineErr" role="alert"></div>
-        <div class="card-foot"><button type="button" class="ghost danger" id="pineRemove">Disconnect</button><button id="pineSave">Save POS settings</button></div>
-      </form>
-    </div>
     <div class="card sub-off" data-sub="pay" data-feature="online_payments">
       <h3>Online payments (Razorpay)</h3>
       <p class="small muted">Optional. Add your own Razorpay keys so guests can pay UPI or card in the page; the money goes straight to your account. Without keys, guests pay at the counter and the manager marks the bill paid.</p>
@@ -144,9 +120,16 @@
 
   <!-- DETAILS -->
   <!-- BILLING -->
-  <!-- TABLE ORDERS: the live order desk, inside the dashboard -->
-  <section data-panel="tableorders" class="hidden">
-    <iframe id="toFrame" class="to-frame" title="Table orders" loading="lazy"></iframe>
+  <!-- ALL BILLING: table billing + live billing + parcel, by day / week / month / total -->
+  <section data-panel="allbilling" class="hidden">
+    <div class="subtabs" id="abPeriods" role="tablist"><button type="button" class="on" data-ab="day">Daily</button><button type="button" data-ab="week">Weekly</button><button type="button" data-ab="month">Monthly</button><button type="button" data-ab="all">Total</button></div>
+    <div class="stats ab-stats" id="abStats"></div>
+    <div id="abList"></div>
+  </section>
+
+  <!-- PARCEL: only here when the restaurant takes parcel orders -->
+  <section data-panel="parcel" class="hidden">
+    <iframe id="pcFrame" class="to-frame" title="Parcel orders" loading="lazy"></iframe>
   </section>
 
   <!-- TABLE BILLING -->
@@ -156,7 +139,7 @@
   </section>
 
   <section data-panel="billing" class="hidden">
-    <div class="subtabs" id="blSubs" role="tablist"><button type="button" class="on" data-bl="new">Counter billing</button><button type="button" data-bl="history">Bills &amp; history</button></div>
+    <div class="bl-top"><h2>Live billing</h2><div class="subtabs" id="blSubs" role="tablist"><button type="button" class="on" data-bl="new">Counter billing</button><button type="button" data-bl="history">Bills &amp; history</button></div></div>
 
     <div data-blp="new">
       <div class="bl-grid">
@@ -357,13 +340,13 @@ function itemModal(item) {
       </div>
       ${groceryFields(item)}
       <label>Description</label><textarea name="description" maxlength="300" placeholder="What is in it? Any note for guests?">${esc(item?.description || '')}</textarea>
-      <div class="ar-pick">${ai3d ? '<label class="check"><input type="checkbox" name="make_3d" checked> Make a 3D model for AR automatically from the photo</label>' : ''}<label>3D model for AR <span class="muted">(or upload your own .glb file)</span></label><input type="file" id="ipModel" accept=".glb,model/gltf-binary">${item?.model ? '<label class="check"><input type="checkbox" id="ipModelRm"> Remove the current 3D model</label>' : ''}<div class="small muted">Guests on a phone get a “View in AR” button to see the dish on their table.</div></div>
+      <div class="row"><div><label>Daily limit <span class="muted">(default every day)</span></label><input name="daily_limit" type="number" min="0" step="1" inputmode="numeric" placeholder="No limit" value="${item?.daily_limit ?? ''}"></div><div><label>Today only <span class="muted">(this day)</span></label><input name="today_limit" type="number" min="0" step="1" inputmode="numeric" placeholder="Same as default" value="${item?.today_limit ?? ''}"></div></div>
+      <p class="small muted" style="margin:4px 0 0">How many orders of this dish you can serve. When the limit is reached it hides from the customer menu on its own, and shows again the next day.</p>
       <label class="check"><input type="checkbox" name="available" ${!item || item.available ? 'checked' : ''}> Show this item on the menu</label>
       <div class="err" id="itemErr" role="alert"></div>
       <div class="card-foot"><button type="button" class="ghost" data-close>Cancel</button><button id="itemSave">${item ? 'Save changes' : 'Add item'}</button></div>
     </form>` });
   wireGrocery(m, item);
-  if (!featOn('ar_models')) $('#ipModel', m)?.closest('.ar-pick')?.remove(); else if (ai3d) gen3d($('#ipModel', m)?.closest('.ar-pick'), '/api/v1', item, loadAll);
   const prev = $('#ipPrev', m);
   $('#ipFile', m).addEventListener('change', async (e) => {
     const f = e.target.files[0]; if (!f) return;
@@ -373,8 +356,8 @@ function itemModal(item) {
   $('#itemForm', m).addEventListener('submit', async (e) => {
     e.preventDefault(); $('#itemErr', m).textContent = ''; $('#itemSave', m).disabled = true;
     const f = e.target.elements;
-    const body = { name: f.name.value, price: f.price.value, category_id: f.category_id.value, description: f.description.value, available: f.available.checked, make_3d: !!f.make_3d?.checked, image, remove_image: removeImg, ...readGrocery(m) };
-    try { const saved = await api(item ? `/api/v1/items/${item.id}` : '/api/v1/items', item ? 'PUT' : 'POST', body); await saveModel(`/api/v1`, saved.id, $('#ipModel', m), $('#ipModelRm', m)?.checked); closeModal(); toast(item ? 'Item saved' : 'Item added'); await loadAll(); }
+    const body = { name: f.name.value, price: f.price.value, category_id: f.category_id.value, description: f.description.value, available: f.available.checked, daily_limit: f.daily_limit.value, today_limit: f.today_limit.value, image, remove_image: removeImg, ...readGrocery(m) };
+    try { const saved = await api(item ? `/api/v1/items/${item.id}` : '/api/v1/items', item ? 'PUT' : 'POST', body); closeModal(); toast(item ? 'Item saved' : 'Item added'); await loadAll(); }
     catch (er) { $('#itemErr', m).textContent = er.message; $('#itemSave', m).disabled = false; }
   });
 }
@@ -449,8 +432,6 @@ $('#dlQr').addEventListener('click', async (e) => {
   catch (er) { toast(er.message); }
 });
 $('#copyUrl').addEventListener('click', () => copyText(profile.menu_url));
-$('#reqStandeeMain').addEventListener('click', () => window.Standee ? Standee.open({ profile, fixed: true }) : toast('Please refresh the page and try again'));
-$('#reqStandee').addEventListener('click', () => window.Standee ? Standee.open({ profile, qty: Math.min(200, Math.max(1, Math.floor(Number($('#ordTables').value)) || 10)) }) : toast('Please refresh the page and try again'));
 $('#dlPoster').addEventListener('click', () => window.Poster ? Poster.open({ profile, makeQr, loadImg }).catch((er) => toast(er.message)) : toast('Please refresh the page and try again'));
 
 // ---------- payment (UPI) ----------
@@ -482,7 +463,7 @@ function fillProfile() {
   FEAT = profile.features || {}; applyFeatures();
   { const sm = document.querySelector('.brand small'); if (sm) sm.textContent = profile.plan_name ? `${profile.plan_name} plan` : 'Menu dashboard'; } // the pricing plan the restaurant is on
   $('#brandName').textContent = profile.name.length > 18 ? profile.name.slice(0, 17) + '…' : profile.name;
-  { const mark = document.querySelector('.brand .mark'); mark.classList.toggle('has-logo', !!profile.logo); if (profile.logo) mark.innerHTML = `<img src="${esc(profile.logo)}" alt="${esc(profile.name)} logo">`; else mark.innerHTML = '<img class="fl-mark" src="/img/food-lens-icon-white.png" alt="Food Lens">'; } // the restaurant's own logo in the corner
+  { const mark = document.querySelector('.brand .mark'); mark.classList.toggle('has-logo', !!profile.logo); if (profile.logo) mark.innerHTML = `<img src="${esc(profile.logo)}" alt="${esc(profile.name)} logo">`; else mark.innerHTML = '<img class="fl-mark" src="/img/soep-icon.png" alt="Swadeshi Marts">'; } // the restaurant's own logo in the corner
   const f = $('#pf').elements; for (const k of ['name', 'owner', 'contact_phone', 'city', 'address', 'tagline', 'theme_color', 'gst_number', 'fssai_number', 'bill_footer', 'public_email', 'whatsapp', 'maps_url', 'instagram', 'website', 'wifi_name', 'wifi_password']) f[k].value = profile[k] || '';
   f.tax_inclusive.checked = !!profile.tax_inclusive; f.gst_percent.value = profile.gst_percent || ''; f.service_percent.value = profile.service_percent || ''; drawHours(profile.hours); $('#hoursOn').checked = !!profile.hours; hoursSwitch(); taxExample();
   $('#mobileRO').value = profile.owner_mobile || ''; $('#emailRO').value = profile.owner_email || ''; logoData = null; logoRemoved = false; showLogo(profile.logo);
@@ -530,33 +511,10 @@ viewToggle($('#itemView'), 'dm_view_items', (m) => $('#itemList').classList.togg
 // ---------- orders & staff ----------
 let ord = null;
 const ROLE_TXT = { manager: 'Restaurant manager', kitchen: 'Kitchen in-charge', waiter: 'Table supplier' };
-let posCfg = { configured: false };
-const pineView = () => { const w = $('#pineMode').value === 'wired'; $('#pineCloud').classList.toggle('hidden', w); $('#pineWired').classList.toggle('hidden', !w); };
-async function loadPine() {
-  try { posCfg = await api('/api/v1/pinelabs/settings'); } catch { posCfg = { configured: false }; }
-  const f = $('#pineForm').elements; f.merchant_id.value = posCfg.merchant_id || ''; f.store_id.value = posCfg.store_id || ''; f.client_id.value = posCfg.client_id || ''; f.env.value = posCfg.env || 'uat'; f.security_token.value = ''; f.mode.value = posCfg.mode || 'cloud';
-  $('#pinePost').value = `${location.origin}/api/v1/webhooks/pinelabs/${profile?.id ?? ''}`; pineView();
-  $('#pineState').innerHTML = !posCfg.configured ? '<span class="pill warn">Not connected: POS is recorded by hand</span>'
-    : posCfg.mode === 'wired' ? (posCfg.bridge_connected ? '<span class="pill ok">Counter PC bridge is running</span>' : '<span class="pill warn">Bridge key made, but the bridge program is not running on the counter PC</span>')
-    : `<span class="pill ok">POS machine connected (${posCfg.env === 'prod' ? 'live' : 'test'})</span>`;
-  blMethodLabel();
-}
-$('#pineMode').addEventListener('change', pineView);
-$('#pinePostCopy').addEventListener('click', () => copyText($('#pinePost').value));
-$('#pineMakeKey').addEventListener('click', async () => {
-  $('#pineErr').textContent = '';
-  try { const { key } = await api('/api/v1/pinelabs/bridge-key', 'POST'); $('#pineCmd').textContent = `node pos-bridge.js --server ${location.origin} --key ${key}`; $('#pineKeyBox').classList.remove('hidden'); toast('Bridge key made. Copy the command now: it is not shown again.'); await loadPine(); } catch (er) { $('#pineErr').textContent = er.message; }
-});
-$('#pineCmdCopy').addEventListener('click', () => copyText($('#pineCmd').textContent));
-$('#pineForm').addEventListener('submit', async (e) => {
-  e.preventDefault(); $('#pineErr').textContent = '';
-  try { await api('/api/v1/pinelabs/settings', 'PUT', Object.fromEntries(new FormData(e.target))); toast('POS settings saved'); await loadPine(); } catch (er) { $('#pineErr').textContent = er.message; }
-});
-$('#pineRemove').addEventListener('click', async () => { if (!(await confirmDialog({ title: 'Disconnect the POS machine?', message: 'POS payments go back to being recorded by hand.', confirmText: 'Disconnect', danger: true }))) return; try { await api('/api/v1/pinelabs/settings', 'PUT', { remove: true }); $('#pineKeyBox').classList.add('hidden'); toast('Disconnected'); await loadPine(); } catch (er) { toast(er.message); } });
 async function loadOrdering() {
   const [st, tm] = await Promise.all([api('/api/v1/ordering/settings'), api('/api/v1/team')]);
-  ord = st; $('#ordOn').checked = st.ordering_enabled; $('#ordPay').value = st.pay_mode || ''; $('#ordType').value = st.order_type || ''; ordLock(); $('#ordTables').value = st.table_count || '';
-  renderTables(st); renderStaff(tm.staff); loadPine();
+  ord = st; syncParcel(st); $('#ordOn').checked = st.ordering_enabled; $('#ordPay').value = st.pay_mode || ''; $('#ordType').value = st.order_type === 'table' ? 'table' : 'counter'; $('#ordParcel').checked = !!st.parcel_enabled; $('#ordCounterPay').checked = !!st.counter_pay; ordLock(); $('#ordTables').value = st.table_count || '';
+  renderTables(st); renderStaff(tm.staff);
   $('#rzpHook').value = st.webhook_url; $('#rzpForm').elements.razorpay_key_id.value = st.razorpay_key_id || '';
   $('#rzpState').innerHTML = st.can_pay_online ? '<span class="pill ok">Online payment is on for your guests</span>' : '<span class="pill warn">Not set up: guests pay at the counter</span>';
 }
@@ -577,7 +535,7 @@ function renderStaff(list) {
 }
 function ordLock() {
   const on = $('#ordOn').checked;
-  ['#ordType', '#ordPay', '#ordTables'].forEach((q) => { $(q).disabled = !on; });
+  ['#ordType', '#ordParcel', '#ordCounterPay', '#ordPay', '#ordTables'].forEach((q) => { $(q).disabled = !on; });
   const l = document.querySelector('[data-sub="ordering"] a.btn[href="/staff"]'); l.classList.toggle('disabled', !on); l.setAttribute('aria-disabled', String(!on)); l.tabIndex = on ? 0 : -1;
 }
 $('#ordOn').addEventListener('change', ordLock);
@@ -591,7 +549,7 @@ $('#ordSave').addEventListener('click', async () => {
   $('#ordErr').textContent = '';
   const on = $('#ordOn').checked, type = profile.grocery ? 'counter' : $('#ordType').value, pay = profile.grocery ? 'later' : $('#ordPay').value; // the grocery store has no tables and the customer chooses how to pay
   if (on && (!type || !pay)) { $('#ordErr').textContent = 'Please choose the type of ordering and when guests pay.'; return; }
-  try { ord = await api('/api/v1/ordering/settings', 'PUT', { ordering_enabled: on, table_count: Number($('#ordTables').value) || 0, ...(type && { order_type: type }), ...(pay && { pay_mode: pay }) }); renderTables(ord); toast(ord.ordering_enabled ? 'Ordering is on' : 'Ordering is off'); }
+  try { ord = await api('/api/v1/ordering/settings', 'PUT', { ordering_enabled: on, table_count: Number($('#ordTables').value) || 0, ...(type && { order_type: type }), ...(!profile.grocery && { parcel_enabled: $('#ordParcel').checked, counter_pay: $('#ordCounterPay').checked }), ...(pay && { pay_mode: pay }) }); renderTables(ord); syncParcel(ord); toast(ord.ordering_enabled ? 'Ordering is on' : 'Ordering is off'); }
   catch (e) { $('#ordErr').textContent = e.message; }
 });
 $('#addStaff').addEventListener('click', () => {
@@ -660,7 +618,7 @@ function blRenderItems() {
 $('#blCats').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; blCat = b.dataset.cat; $('#blSearch').value = ''; blRenderItems(); });
 function blRenderBill() {
   const lines = [...bl.cart].map(([id, n]) => ({ i: items.find((x) => x.id === id), n })).filter((l) => l.i);
-  $('#blLines').innerHTML = lines.length ? lines.map((l) => `<div class="bl-line"><span class="bl-ln"><b>${esc(l.i.name)}</b><small>${rupees(l.i.price)} each</small></span><div class="bl-ctl"><div class="m-step"><button type="button" data-bq="-1" data-id="${l.i.id}" aria-label="One less">−</button><b>${l.n}</b><button type="button" data-bq="1" data-id="${l.i.id}" aria-label="One more">+</button></div><b class="bl-amt">${rupees(l.n * l.i.price)}</b><button type="button" class="bl-rm" data-rm="${l.i.id}" aria-label="Remove ${esc(l.i.name)}" title="Remove">✕</button></div></div>`).join('') : '<p class="small muted">Pick dishes on the left to start the bill.</p>';
+  $('#blLines').innerHTML = lines.length ? lines.map((l) => `<div class="bl-line"><span class="bl-ln"><b>${esc(l.i.name)}</b></span><div class="bl-ctl"><div class="m-step"><button type="button" data-bq="-1" data-id="${l.i.id}" aria-label="One less">−</button><b>${l.n}</b><button type="button" data-bq="1" data-id="${l.i.id}" aria-label="One more">+</button></div><b class="bl-amt">${rupees(l.n * l.i.price)}</b><button type="button" class="bl-rm" data-rm="${l.i.id}" aria-label="Remove ${esc(l.i.name)}" title="Remove">✕</button></div></div>`).join('') : '<p class="small muted">Pick dishes on the left to start the bill.</p>';
   { const c = blCharges(); $('#blFees').textContent = c.service || c.gst ? [`Subtotal ${rupees(c.sub)}`, c.service && `Service ${c.sp}% ${rupees(c.service)}`, c.gst && `GST ${c.gp}% ${rupees(c.gst)}`].filter(Boolean).join('  ·  ') : ''; }
   $('#blTotal').textContent = rupees(blTotal());
 }
@@ -717,13 +675,7 @@ $('#blGo').addEventListener('click', async (e) => {
   try {
     const lines = [...bl.cart].map(([item_id, qty]) => ({ item_id, qty }));
     let r;
-    const pst = bl.method === 'pos' ? await api('/api/v1/pinelabs/status').catch(() => ({ configured: false })) : null; // check the POS machine settings and status first
-    if (pst?.configured && !pst.ready) { err.textContent = pst.message; return; }
-    if (pst && !pst.configured) toast('No POS machine is connected: recorded as a manual POS payment');
-    if (pst?.configured) { // POS machine: the amount goes to the machine; the bill is made when it approves
-      const paid = await posPayment({ startUrl: '/api/v1/billing/pos', body: { items: lines, name: $('#blName').value, mobile: $('#blMobile').value }, pollUrl: (id) => `/api/v1/billing/pos/${id}`, cancelUrl: (id) => `/api/v1/billing/pos/${id}/cancel` });
-      if (!paid) return; r = { bill: paid.bill };
-    } else r = await api('/api/v1/billing/bills', 'POST', { method: bl.method, name: $('#blName').value, mobile: $('#blMobile').value, idem_key: bl.key, items: lines });
+    r = await api('/api/v1/billing/bills', 'POST', { method: bl.method, name: $('#blName').value, mobile: $('#blMobile').value, idem_key: bl.key, items: lines });
     if (bl.holdId) { api(`/api/v1/billing/holds/${bl.holdId}`, 'DELETE').catch(() => {}); } // a resumed bill is finished: it leaves the held list
     toast(`Bill ${r.bill.number} created`); printBill(r.bill); blClear(); blLoadHolds();
   } catch (er) { err.textContent = er.message; } finally { btn.disabled = false; }
@@ -769,12 +721,12 @@ function blFit() {
   if (over > 0) g.style.height = Math.max(460, g.offsetHeight - over) + 'px';
 }
 addEventListener('resize', blFit);
-function openBilling() { loadPine(); blRenderItems(); blRenderBill(); blLoadHolds(); blFit(); requestAnimationFrame(blFit); }
+function openBilling() { blMethodLabel(); blRenderItems(); blRenderBill(); blLoadHolds(); blFit(); requestAnimationFrame(blFit); }
 
 /* ---------- table billing: the bills of tables that order from their phone ---------- */
 const tb = { orders: new Map(), es: null };
 // ---- one tile per table: what it owes, what it is waiting for, and the buttons ----
-const tbOpen = (o) => o.status !== 'paid' && o.status !== 'cancelled' && o.payment?.status === 'unpaid';
+const tbOpen = (o) => !o.parcel && o.status !== 'paid' && o.status !== 'cancelled' && o.payment?.status === 'unpaid';
 const tbKey = (o) => (profile.grocery ? String(o.id) : String(o.table || '')); // grocery: one tile per order, there are no tables
 const tbLabel = (k, list) => { if (!profile.grocery) return k ? `Table ${esc(k)}` : 'Pickup'; const o = list?.[0] || tb.orders.get(Number(k)); return o ? `${esc(o.number)} · ${o.fulfil === 'delivery' ? 'Delivery' : 'Pickup'}` : 'Order'; };
 function tbGroups() {
@@ -839,22 +791,56 @@ function openTableBilling() {
   tb.es.addEventListener('attention', (e) => { const a = JSON.parse(e.data); if (a.kind === 'pay-counter') toast(`Table ${a.table || ''} will pay at the counter`); else if (a.kind === 'pay-upi-claim') toast(`Table ${a.table || ''} paid ${a.total} by UPI. Approve it in Table billing.`); });
   tb.es.addEventListener('hello', tbLoad);
 }
+/* ---------- all billing: table billing + live billing + parcel ---------- */
+const ab = { period: 'day', cat: 'all', bills: [] };
+const abRange = (p) => { const now = new Date(), to = ymd(now); if (p === 'day') return [to, to]; if (p === 'week') { const d = new Date(now); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return [ymd(d), to]; } if (p === 'month') return [ymd(new Date(now.getFullYear(), now.getMonth(), 1)), to]; return ['2020-01-01', to]; };
+const abCat = (b) => (b.source === 'counter' ? 'live' : b.parcel ? 'parcel' : 'table');
+const AB_CATS = [['all', 'All billing'], ['table', 'Table billing'], ['live', 'Live billing'], ['parcel', 'Parcel']];
+function abRender() {
+  const sum = (c) => { const l = ab.bills.filter((b) => c === 'all' || abCat(b) === c); return { n: l.length, t: l.reduce((t, b) => t + b.total, 0) }; };
+  $('#abStats').innerHTML = AB_CATS.map(([k, label]) => { const x = sum(k); return `<button type="button" class="stat ab-tile ${ab.cat === k ? 'on' : ''}" data-abcat="${k}"><span>${label}</span><b>${rupees(x.t)}</b><small class="muted">${x.n} bill${x.n === 1 ? '' : 's'}</small></button>`; }).join('');
+  const list = ab.bills.filter((b) => ab.cat === 'all' || abCat(b) === ab.cat), lbl = { table: 'Table', live: 'Live', parcel: 'Parcel' };
+  const when = (b) => new Date(b.paid_at).toLocaleString('en-IN', ab.period === 'day' ? { hour: '2-digit', minute: '2-digit' } : { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  $('#abList').innerHTML = list.length ? `<div class="card tb-paid">${list.map((b) => `<div class="tbp"><b>${esc(b.number)}</b><span class="muted small">${lbl[abCat(b)]}${abCat(b) === 'table' && b.table ? ` ${esc(b.table)}` : ''} · ${esc(when(b))} · ${esc((b.method || 'online').toUpperCase())}${b.customer?.name ? ` · ${esc(b.customer.name)}` : ''}</span><b class="tbp-a">${rupees(b.total)}</b><button class="ghost sm" data-abview="${b.id}">View</button></div>`).join('')}</div>` : '<p class="muted">No bills in this period.</p>';
+}
+async function abLoad() {
+  $('#abList').innerHTML = '<div class="skel skel-card"></div>';
+  try { const [from, to] = abRange(ab.period); ab.bills = (await api(`/api/v1/billing/bills?from=${from}&to=${to}`)).bills; } catch (e) { toast(e.message); ab.bills = []; }
+  abRender();
+}
+$('#abPeriods').addEventListener('click', (e) => { const b = e.target.closest('[data-ab]'); if (!b) return; ab.period = b.dataset.ab; $('#abPeriods').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); abLoad(); });
+$('#abStats').addEventListener('click', (e) => { const t = e.target.closest('[data-abcat]'); if (!t) return; ab.cat = t.dataset.abcat; abRender(); });
+$('#abList').addEventListener('click', (e) => {
+  const v = e.target.closest('[data-abview]'); if (!v) return; const b = ab.bills.find((x) => x.id === Number(v.dataset.abview)); if (!b) return;
+  openModal({ title: `Bill ${b.number}`, sub: `${abCat(b) === 'live' ? 'Live billing' : abCat(b) === 'parcel' ? 'Parcel' : `Table ${b.table || ''}`} · ${(b.method || 'online').toUpperCase()}`, wide: true, html: `<div class="tbb"><div class="tbb-o"><table class="tbb-t">${b.items.map((i) => `<tr><td>${i.qty} × ${esc(i.name)}</td><td>${rupees(i.price)}</td><td>${rupees(i.qty * i.price)}</td></tr>`).join('')}</table>
+    <div class="tbb-s"><span>Subtotal</span><b>${rupees(b.subtotal)}</b></div>${b.service ? `<div class="tbb-s"><span>Service charge (${b.service_percent}%)</span><b>${rupees(b.service)}</b></div>` : ''}${b.gst ? `<div class="tbb-s"><span>GST (${b.gst_percent}%)</span><b>${rupees(b.gst)}</b></div>` : ''}${b.tip ? `<div class="tbb-s"><span>Tip</span><b>${rupees(b.tip)}</b></div>` : ''}<div class="tbb-s tot"><span>Paid</span><b>${rupees(b.total)}</b></div></div></div>` });
+});
+/* ---------- parcel menu: shown only while the restaurant accepts parcel orders ---------- */
+const pc = { es: null, n: 0 };
+function syncParcel(st) {
+  const on = !profile.grocery && !!st?.parcel_enabled && !!st?.ordering_enabled && featOn('ordering');
+  $('#parcelTab').classList.toggle('hidden', !on);
+  if (!on) { pc.es?.close(); pc.es = null; if (!document.querySelector('[data-panel="parcel"]').classList.contains('hidden')) showTab?.('items'); return; }
+  if (pc.es || !('EventSource' in window)) return;
+  pc.es = new EventSource('/api/v1/staff/stream'); // a new parcel order: a note and a badge on the Parcel menu
+  pc.es.addEventListener('attention', (e) => { const a = JSON.parse(e.data); if (a.kind !== 'new-order' || !a.parcel || $('#parcelTab').classList.contains('on')) return; pc.n++; $('#parcelBadge').textContent = pc.n; $('#parcelBadge').classList.remove('hidden'); toast(`New parcel order ${a.number}`); });
+}
 let showTab;
 (async () => {
   const me = await requireRole('owner'); mountProfile(me, { before: document.querySelector('.side .logout') });
   profile = await api('/api/v1/restaurant'); fillProfile(); renderQr();
   if (profile.grocery) document.body.classList.add('grocery'); // grocery: no tables, and the pages ask for what a store needs
   if (profile.demo) { // a marketing member's practice restaurant: say so, and let them put the sample information back before a demo
-    $('#demoBar').classList.remove('hidden');
-    $('#pf').insertAdjacentHTML('afterbegin', '<p class="demo-note"><b>Demo:</b> change the logo and any detail here to show how it works. It only changes this practice restaurant and is cleared by “Reset demo data”.</p>');
+    $('#pf').before($('#demoBar')); $('#demoBar').classList.remove('hidden'); // shown in Restaurant details only
+    $('#pf').insertAdjacentHTML('afterbegin', '<p class="demo-note"><b>Demo:</b> change the logo and any detail here to show how it works. It only changes this practice restaurant.</p>');
     $('#demoReset').addEventListener('click', async () => {
-      if (!(await confirmDialog({ title: 'Reset the demo data?', message: 'Everything you added or changed here is removed and the sample information is put back.', confirmText: 'Reset demo data' }))) return;
+      if (!(await confirmDialog({ title: 'Reset the demo data?', message: 'The table orders and table billing data are removed. Your name, menu, team, payment settings and other details stay as they are.', confirmText: 'Reset demo data' }))) return;
       const b = $('#demoReset'); b.disabled = true; b.textContent = 'Resetting…';
       try { await api('/api/v1/demo/reset', 'POST'); location.reload(); } catch (er) { toast(er.message); b.disabled = false; b.textContent = 'Reset demo data'; }
     });
   }
-  subTabs(); await loadAll();
-  showTab = tabs($('#tabs'), (n) => { if (n === 'payment') loadPayment().catch((er) => toast(er.message)); if (n === 'qr') renderQr(); if (n === 'orders') loadOrdering().catch((er) => toast(er.message)); if (n === 'billing') openBilling(); if (n === 'tablebill') openTableBilling(); if (n === 'tableorders') { const f = $('#toFrame'); if (!f.getAttribute('src')) f.src = '/staff?embed=1'; } });
+  subTabs(); await loadAll(); api('/api/v1/ordering/settings').then(syncParcel).catch(() => {});
+  showTab = tabs($('#tabs'), (n) => { if (n === 'payment') loadPayment().catch((er) => toast(er.message)); if (n === 'qr') renderQr(); if (n === 'orders') loadOrdering().catch((er) => toast(er.message)); if (n === 'billing') openBilling(); if (n === 'tablebill') openTableBilling(); if (n === 'allbilling') abLoad(); if (n === 'parcel') { pc.n = 0; $('#parcelBadge').classList.add('hidden'); const f = $('#pcFrame'); if (!f.getAttribute('src')) f.src = '/staff?embed=1&parcel=1'; } });
 })();
 </script>
 </body></html>

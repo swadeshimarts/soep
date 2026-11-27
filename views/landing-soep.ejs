@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swadeshi Marts · Scan, Order, Eat, Pay</title>
+<meta name="description" content="Scan the QR, order from your phone, eat, and pay. Swadeshi Marts digital menu and ordering.">
+<link rel="icon" type="image/png" href="/img/soep-icon-64.png"><link rel="apple-touch-icon" href="/img/soep-apple-touch-icon.png">
+<style>
+:root{--c1:#0b55b8;--c2:#4d8fe0;--c3:#06295f;--ink:#10213f;--muted:#5a6b88;--bg:#f5f8fd;--line:#dbe5f4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.55 Inter,Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+a{color:inherit;text-decoration:none}
+.bar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,5vw,56px);z-index:2}
+.bar img{height:48px;width:auto;border-radius:10px;display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:12px 26px;font-weight:700;border:2px solid transparent;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.w{background:#fff;color:var(--c1)}.btn.o{border-color:rgba(255,255,255,.6);color:#fff}
+.hero{background:radial-gradient(120% 95% at 50% 22%,var(--c2) 0%,var(--c1) 50%,var(--c3) 100%);color:#fff;text-align:center;padding:150px clamp(16px,5vw,56px) 110px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 46%,transparent 0 96px,rgba(255,255,255,.1) 97px 98px);pointer-events:none}
+.hero>*{position:relative}
+.hero img.big{width:min(520px,86vw);height:auto;border-radius:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
+.hero h1{font-size:clamp(32px,6vw,58px);line-height:1.1;letter-spacing:-.03em;margin:34px auto 14px;max-width:820px}
+.hero p{font-size:clamp(16px,2.2vw,20px);max-width:620px;margin:0 auto 28px;color:rgba(255,255,255,.9)}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.steps{max-width:1080px;margin:-56px auto 0;padding:0 clamp(16px,4vw,32px);display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;position:relative}
+.step{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 22px;box-shadow:0 18px 40px -26px rgba(6,41,95,.45);border-top:6px solid var(--t)}
+.step b{display:block;font-size:22px;color:var(--t);margin-bottom:6px}.step span{color:var(--muted);font-size:15px}
+.step i{font-style:normal;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--t);color:#fff;font-weight:800;margin-bottom:12px}
+.about{max-width:760px;margin:70px auto;padding:0 20px;text-align:center}
+.about h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.02em;margin:0 0 12px;color:var(--c3)}.about p{color:var(--muted);margin:0 0 22px}
+.about .btn{background:var(--c1);color:#fff}
+footer{background:var(--c3);color:#c9d8f0;text-align:center;padding:26px 16px;font-size:14px}footer a{color:#fff;font-weight:600}
+</style></head>
+<body>
+<div class="bar"><img src="/img/soep-logo.jpg" alt="SOEP" width="1600" height="557"><a class="btn w" href="/login">Login</a></div>
+<header class="hero">
+  <img class="big" src="/img/soep-logo.jpg" alt="SOEP: Scan, Order, Eat, Pay" width="1600" height="557">
+  <h1>Scan. Order. Eat. Pay.</h1>
+  <p>Guests scan the QR on the table, order from their phone and pay, with no waiting and no app to install.</p>
+  <div class="cta">
+    <a class="btn w" href="/login">Restaurant login</a>
+    <% if (whatsapp && whatsapp !== '919840195428') { %><a class="btn o" href="https://wa.me/<%= whatsapp %>" target="_blank" rel="noopener">WhatsApp us</a><% } else if (contact) { %><a class="btn o" href="mailto:<%= contact %>">Contact us</a><% } %>
+  </div>
+</header>
+<section class="steps">
+  <div class="step" style="--t:#1c64d6"><i>1</i><b>Scan</b><span>Scan the QR code on your table with your phone camera.</span></div>
+  <div class="step" style="--t:#22a822"><i>2</i><b>Order</b><span>Pick your dishes from the menu and place the order.</span></div>
+  <div class="step" style="--t:#f07a10"><i>3</i><b>Eat</b><span>Your food is prepared and served at your table.</span></div>
+  <div class="step" style="--t:#7a3fd1"><i>4</i><b>Pay</b><span>Pay by UPI or card, right from your phone.</span></div>
+</section>
+<section class="about">
+  <h2>Run your menu from anywhere</h2>
+  <p>Add dishes, update prices and share one QR code with your guests. Restaurants are onboarded by our team, and your login is shared with you after onboarding.</p>
+  <a class="btn" href="/login">Go to login</a>
+</section>
+<footer>© <%= new Date().getFullYear() %> Swadeshi Marts · <a href="https://falfox.com" target="_blank" rel="noopener">Powered by Falfox</a></footer>
+</body></html>

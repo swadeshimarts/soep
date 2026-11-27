@@ -39,6 +39,7 @@ module.exports = function ordersRoutes(auth) {
     res.status(duplicate ? 200 : 201).json({ order: orders.customerView(order), token });
   });
   const lookupLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 60, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many checks. Please wait a few minutes.' } });
+  router.get('/public/menu/:slug/guest-name', lookupLimiter, noStore, async (req, res) => res.json(await orders.nameByMobile(req.params.slug, req.query.mobile)));
   router.get('/public/menu/:slug/orders/lookup', lookupLimiter, noStore, async (req, res) => res.json({ orders: await orders.lookupByMobile(req.params.slug, req.query.mobile) }));
   router.get('/public/orders/:id', noStore, async (req, res) => res.json({ order: orders.customerView(await orders.ofCustomer(req.params.id, tokenOf(req))) }));
   router.get('/public/orders/:id/stream', async (req, res) => {
@@ -102,7 +103,8 @@ module.exports = function ordersRoutes(auth) {
   router.post('/staff/orders/:id/reject', ...staffAct(MANAGE, async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.reject(req.user, id(req), req.body.reason)) })));
   router.patch('/staff/orders/:id/items', ...staffAct(CONFIRMERS, async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.editItems(req.user, id(req), req.body.version, req.body.items)) })));
   router.post('/staff/orders/:id/ready', ...staffAct(['owner', 'manager', 'kitchen'], async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.foodReady(req.user, id(req))) })));
-  router.post('/staff/orders/:id/served', ...staffAct(['owner', 'manager', 'waiter'], async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.delivered(req.user, id(req))) })));
+  router.post('/staff/orders/:id/item-done', ...staffAct(['owner', 'manager', 'kitchen'], async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.itemDone(req.user, id(req), req.body.index, req.body.done)) })));
+  router.post('/staff/orders/:id/served', ...staffAct(['owner', 'manager', 'waiter', 'kitchen'], async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.delivered(req.user, id(req))) })));
   router.post('/staff/orders/:id/pay/reject', ...staffAct(MANAGE, async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.rejectUpiPayment(req.user, id(req))) })));
   router.post('/staff/orders/:id/paid', ...staffAct(MANAGE, async (req, res) => res.json({ order: orders.view(viewRole(req), await orders.markPaidAtCounter(req.user, id(req), req.body)) })));
 

@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fff5e9" id="themeMeta">
+<meta name="theme-color" content="#f5f8fd" id="themeMeta">
 <title>Menu</title>
-<link rel="icon" type="image/png" href="/img/food-lens-icon-64.png"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png"><link rel="stylesheet" href="/style.css">
+<link rel="icon" type="image/png" href="/img/soep-icon-64.png"><link rel="apple-touch-icon" href="/img/soep-apple-touch-icon.png"><link rel="stylesheet" href="/style.css">
 </head>
 <body class="menu-page">
 <div id="app"><div class="skel skel-hero"></div><div style="max-width:1080px;margin:0 auto;padding:14px 12px"><div class="skel skel-row" style="border-radius:99px"></div><div class="m-grid" style="margin-top:18px"><div class="skel skel-card"></div><div class="skel skel-card"></div><div class="skel skel-card"></div><div class="skel skel-card"></div></div></div></div>
@@ -54,10 +54,10 @@ function setActive(id, scroll = true) {
 function openItem(id) {
   const i = data.categories.flatMap((c) => c.items).find((x) => x.id === id); if (!i) return;
   const el = document.createElement('div'); el.className = 'sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
-  el.innerHTML = `<div class="sheet-wrap"><button class="sheet-close" aria-label="Close">✕</button><div class="sheet-box">${thumb(i)}<div class="sheet-body"><h2>${esc(i.name)}</h2>${bw(i)}<div class="pr" data-pr="${i.id}">${rupees(price(i))}</div>${i.description ? `<p>${esc(i.description)}</p>` : ''}${i.model && FoodAR.mobile ? '<button type="button" class="ar-btn" data-ar>📱 View in AR</button>' : ''}${ordering() ? Ordering.sheetControl(i) : ''}</div></div></div>`;
+  el.innerHTML = `<div class="sheet-wrap"><button class="sheet-close" aria-label="Close">✕</button><div class="sheet-box">${thumb(i)}<div class="sheet-body"><h2>${esc(i.name)}</h2>${bw(i)}<div class="pr" data-pr="${i.id}">${rupees(price(i))}</div>${i.description ? `<p>${esc(i.description)}</p>` : ''}${ordering() ? Ordering.sheetControl(i) : ''}</div></div></div>`;
   const close = () => { el.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', onKey); };
   const onKey = (e) => { if (e.key === 'Escape') close(); };
-  el.addEventListener('click', (e) => { if (e.target.closest('[data-ar]')) { FoodAR.open(i); return; } if (ordering() && Ordering.handle(e)) return; if (e.target === el || e.target.closest('.sheet-close')) close(); });
+  el.addEventListener('click', (e) => { if (ordering() && Ordering.handle(e)) return; if (e.target === el || e.target.closest('.sheet-close')) close(); });
   document.addEventListener('keydown', onKey); document.body.appendChild(el); document.body.style.overflow = 'hidden';
 }
 
@@ -106,11 +106,11 @@ function infoBlock(r) {
   const r = data.restaurant;
   document.title = `${r.name} · Menu`;
   $('#app').innerHTML = `
-    <header class="m-hero">${r.logo ? `<img src="${esc(r.logo)}" alt="">` : ''}<h1>${esc(r.name)}</h1>${r.tagline ? `<p>${esc(r.tagline)}</p>` : ''}${r.city ? `<div class="small">${esc(r.city)}</div>` : ''}${(() => { const st = openState(r.hours); return st ? `<button type="button" class="m-open ${st.open ? 'on' : ''}" id="openPill" aria-haspopup="dialog">${CLOCK}<span id="openText">${esc(st.text)}</span><i aria-hidden="true">Timings ›</i></button>` : ''; })()}</header>
+    <header class="m-hero m-top">${r.logo ? `<img src="${esc(r.logo)}" alt="">` : ''}<h1>${esc(r.name)}</h1><div class="m-acts">${(() => { const st = openState(r.hours); return st ? `<button type="button" class="m-open ${st.open ? 'on' : ''}" id="openPill" title="${esc(st.text)}" aria-haspopup="dialog">${CLOCK}<span id="openText">Timings</span></button>` : ''; })()}</div></header>
     <div class="m-bar"><div class="m-search"><input type="search" id="q" placeholder="Search dishes" aria-label="Search dishes" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" inputmode="search"><div id="layout"></div></div><div class="m-chips" id="chips" role="tablist"></div></div>
     <main class="m-wrap" id="sections"></main>
     ${infoBlock(r)}
-    <footer class="m-foot">${r.address ? esc(r.address) + '<br>' : ''}${r.phone ? `<a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>` : ''}<br><a class="m-pow" href="/" target="_blank" rel="noopener" aria-label="Powered by Food Lens"><span>Powered by</span><img src="/img/food-lens-logo-dark.png" alt="Food Lens" width="720" height="144"></a><br><a class="fx" href="https://falfox.com" target="_blank" rel="noopener">A <b>Falfox</b> Product</a></footer>`;
+    <footer class="m-foot">${r.address ? esc(r.address) + '<br>' : ''}${r.phone ? `<a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>` : ''}</footer>`;
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-copywifi]'); if (b) { navigator.clipboard?.writeText(b.dataset.copywifi).then(() => { b.textContent = 'Copied ✓'; }).catch(() => {}); } });
   const F = r.features || {}; // what the admin switched off in Setup control
   if (F.search === false) $('#q').style.display = 'none';
@@ -123,7 +123,7 @@ function infoBlock(r) {
   }, { passive: true });
   if (r.hours) {
     $('#openPill')?.addEventListener('click', () => openHours(r));
-    setInterval(() => { const st = openState(r.hours), pill = $('#openPill'); if (st && pill) { $('#openText').textContent = st.text; pill.classList.toggle('on', st.open); } }, 60000); // "Open now" stays right while the page is left open
+    setInterval(() => { const st = openState(r.hours), pill = $('#openPill'); if (st && pill) { pill.title = st.text; pill.classList.toggle('on', st.open); } }, 60000); // "Open now" stays right while the page is left open
   }
   FoodMobile.watchBar();
   let qt; $('#q').addEventListener('input', (e) => { clearTimeout(qt); const v = e.target.value; qt = setTimeout(() => render(v), 120); }); // one redraw after the typing pauses, easier on low-end phones

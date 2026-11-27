@@ -58,10 +58,11 @@ router.get('/openapi.json', (req, res) => res.json({ ...require('../lib/openapi'
 
 // ---- public ----
 router.get('/public/menu/:slug', async (req, res) => {
+  res.set('Cache-Control', 'no-store'); // the guest always sees the menu as it is now (dishes hidden at their daily limit, prices)
   const m = await svc.getMenu(req.params.slug);
   if (!m) throw new HttpError(404, 'Menu not available');
   const r = m.restaurant;
-  res.set('Cache-Control', 'public, max-age=30');
+  res.set('Cache-Control', 'no-store');
   const f = await features.effective(r), call = (v) => (f.menu_contact ? v : ''); // what the admin switched off is simply not sent to the guest
   res.json({
     restaurant: {
@@ -71,8 +72,8 @@ router.get('/public/menu/:slug', async (req, res) => {
       wifi_name: f.menu_wifi ? r.wifi_name || '' : '', wifi_password: f.menu_wifi ? r.wifi_password || '' : '',
       gst_number: f.menu_legal ? r.gst_number || '' : '', fssai_number: f.menu_legal ? r.fssai_number || '' : '', hours: f.menu_hours ? r.hours || null : null,
       gst_percent: f.bills_tax && !r.tax_inclusive ? r.gst_percent || 0 : 0, service_percent: f.bills_tax && !r.tax_inclusive ? r.service_percent || 0 : 0,
-      grocery: require('../lib/brand').GROCERY, delivery_pins: r.delivery_pins || [],
-      ordering: !!r.ordering_enabled && f.ordering, table_count: r.table_count || 0, pay_online: !!(r.rzp_key_id && r.rzp_secret_enc) && f.online_payments && f.ordering, upi: f.ordering && f.upi_pay ? require('../lib/upi').forGuest(r) : null, pay_mode: r.pay_mode === 'now' ? 'now' : 'later', order_type: r.order_type === 'counter' ? 'counter' : 'table',
+      demo: !!r.demo, grocery: require('../lib/brand').GROCERY, delivery_pins: r.delivery_pins || [],
+      ordering: !!r.ordering_enabled && f.ordering, table_count: r.table_count || 0, pay_online: !!(r.rzp_key_id && r.rzp_secret_enc) && f.online_payments && f.ordering, upi: f.ordering && f.upi_pay ? require('../lib/upi').forGuest(r) : null, pay_mode: r.pay_mode === 'now' ? 'now' : 'later', order_type: r.order_type === 'counter' ? 'counter' : 'table', parcel: !!r.parcel_enabled, counter_pay: !!r.counter_pay,
       features: { search: f.menu_search, layout: f.menu_layout, ar: f.menu_ar, track: f.menu_track && f.ordering },
     },
     categories: m.sections.map(s => ({ id: s.id, name: s.name, items: s.items.map(i => { const o = svc.itemOut(i); return f.menu_ar ? o : { ...o, model: null }; }) })),
@@ -197,9 +198,6 @@ admin.post('/restaurants/:id/reveal-password', async (req, res) => {
 // ---- pricing plans: prices and what each plan includes (also shown on the website) ----
 admin.get('/plans', async (req, res) => res.json({ plans: await require('../lib/plans').load(), registry: features.REGISTRY.map(({ key, name, area, group }) => ({ key, name, area, group })) }));
 admin.put('/plans', async (req, res) => res.json({ plans: await require('../lib/plans').save(req.body.plans) }));
-// ---- the cities offered when onboarding a restaurant ----
-admin.get('/cities', async (req, res) => res.json({ cities: await require('../lib/cities').list() }));
-admin.put('/cities', async (req, res) => res.json({ cities: await require('../lib/cities').save(req.body.cities) }));
 // ---- setup control: which features each restaurant has ----
 admin.get('/setup', async (req, res) => res.json(await features.adminView()));
 admin.put('/setup', async (req, res) => res.json(await features.setDefaults(req.body)));
